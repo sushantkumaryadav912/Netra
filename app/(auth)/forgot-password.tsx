@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, KeyboardAvoidingView, ScrollView, Platform } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Mail, ArrowLeft, CheckCircle } from 'lucide-react-native';
@@ -22,44 +22,55 @@ export default function ForgotPasswordScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <IconButton onPress={() => router.back()} icon={<ArrowLeft color={colors.textPrimary} size={22} />} />
-        <Text style={styles.headerTitle}>Reset Password</Text>
-        <View style={{ width: 44 }} />
-      </View>
-
-      <View style={styles.body}>
-        {sent ? (
-          <View style={styles.sentContainer}>
-            <CheckCircle color={colors.success[500]} size={64} />
-            <Text style={styles.sentTitle}>Check your email</Text>
-            <Text style={styles.sentMessage}>
-              We've sent a password reset link to {email}. Follow the instructions in the email to
-              reset your password.
-            </Text>
-            <Button label="Back to Sign In" onPress={() => router.replace('/(auth)/login')} fullWidth size="lg" />
+      <KeyboardAvoidingView
+        style={styles.keyboardView}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.header}>
+            <IconButton onPress={() => router.back()} icon={<ArrowLeft color={colors.textPrimary} size={22} />} />
+            <Text style={styles.headerTitle}>Reset Password</Text>
+            <View style={{ width: 44 }} />
           </View>
-        ) : (
-          <>
-            <Text style={styles.title}>Forgot password?</Text>
-            <Text style={styles.subtitle}>
-              Enter your email address and we'll send you a link to reset your password.
-            </Text>
-            <View style={styles.form}>
-              <Input
-                label="Email"
-                value={email}
-                onChangeText={(text) => { setEmail(text); clearError(); }}
-                placeholder="you@example.com"
-                keyboardType="email-address"
-                leftIcon={<Mail color={colors.textTertiary} size={20} />}
-              />
-              {error && <Text style={styles.errorText}>{error}</Text>}
-              <Button label={isLoading ? 'Sending...' : 'Send Reset Link'} onPress={handleReset} loading={isLoading} fullWidth size="lg" />
-            </View>
-          </>
-        )}
-      </View>
+
+          <View style={styles.body}>
+            {sent ? (
+              <View style={styles.sentContainer}>
+                <CheckCircle color={colors.success[500]} size={64} />
+                <Text style={styles.sentTitle}>Check your email</Text>
+                <Text style={styles.sentMessage}>
+                  We've sent a password reset link to {email}. Follow the instructions in the email to
+                  reset your password.
+                </Text>
+                <Button label="Back to Sign In" onPress={() => router.replace('/(auth)/login')} fullWidth size="lg" />
+              </View>
+            ) : (
+              <>
+                <Text style={styles.title}>Forgot password?</Text>
+                <Text style={styles.subtitle}>
+                  Enter your email address and we'll send you a link to reset your password.
+                </Text>
+                <View style={styles.form}>
+                  <Input
+                    label="Email"
+                    value={email}
+                    onChangeText={(text) => { setEmail(text); clearError(); }}
+                    placeholder="you@example.com"
+                    keyboardType="email-address"
+                    leftIcon={<Mail color={colors.textTertiary} size={20} />}
+                  />
+                  {error && <Text style={styles.errorText}>{error}</Text>}
+                  <Button label={isLoading ? 'Sending...' : 'Send Reset Link'} onPress={handleReset} loading={isLoading} fullWidth size="lg" />
+                </View>
+              </>
+            )}
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -68,6 +79,13 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  keyboardView: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingBottom: spacing[24],
   },
   header: {
     flexDirection: 'row',

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, Text, StyleSheet, Pressable, KeyboardAvoidingView, ScrollView, Platform } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Mail, Lock, ArrowLeft } from 'lucide-react-native';
@@ -28,70 +28,81 @@ export default function LoginScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <IconButton onPress={() => { clearError(); router.back(); }} icon={<ArrowLeft color={colors.textPrimary} size={22} />} />
-        <Text style={styles.headerTitle}>Sign In</Text>
-        <View style={{ width: 44 }} />
-      </View>
-
-      <View style={styles.body}>
-        <Text style={styles.title}>Welcome back</Text>
-        <Text style={styles.subtitle}>Sign in to continue navigating SIT Pune.</Text>
-
-        <View style={styles.form}>
-          <Input
-            label="Email"
-            value={email}
-            onChangeText={(text) => { setEmail(text); clearError(); }}
-            placeholder="you@example.com"
-            keyboardType="email-address"
-            leftIcon={<Mail color={colors.textTertiary} size={20} />}
-          />
-          <Input
-            label="Password"
-            value={password}
-            onChangeText={(text) => { setPassword(text); clearError(); }}
-            placeholder="Enter your password"
-            secureTextEntry
-            leftIcon={<Lock color={colors.textTertiary} size={20} />}
-          />
-
-          {error && <Text style={styles.errorText}>{error}</Text>}
-
-          <Pressable onPress={() => router.push('/(auth)/forgot-password')}>
-            <Text style={styles.forgotText}>Forgot password?</Text>
-          </Pressable>
-
-          <Button
-            label={isLoading ? 'Signing in...' : 'Sign In'}
-            onPress={handleSignIn}
-            loading={isLoading}
-            fullWidth
-            size="lg"
-          />
-
-          <View style={styles.divider}>
-            <View style={styles.dividerLine} />
-            <Text style={styles.dividerText}>or</Text>
-            <View style={styles.dividerLine} />
+      <KeyboardAvoidingView
+        style={styles.keyboardView}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.header}>
+            <IconButton onPress={() => { clearError(); router.back(); }} icon={<ArrowLeft color={colors.textPrimary} size={22} />} />
+            <Text style={styles.headerTitle}>Sign In</Text>
+            <View style={{ width: 44 }} />
           </View>
 
-          <Button
-            label="Continue with Google"
-            onPress={handleGoogle}
-            variant="outline"
-            fullWidth
-            size="lg"
-          />
-        </View>
+          <View style={styles.body}>
+            <Text style={styles.title}>Welcome back</Text>
+            <Text style={styles.subtitle}>Sign in to continue navigating SIT Pune.</Text>
 
-        <Text style={styles.signUpText}>
-          Don't have an account?{' '}
-          <Text style={styles.signUpLink} onPress={() => router.push('/(auth)/register')}>
-            Create one
-          </Text>
-        </Text>
-      </View>
+            <View style={styles.form}>
+              <Input
+                label="Email"
+                value={email}
+                onChangeText={(text) => { setEmail(text); clearError(); }}
+                placeholder="you@example.com"
+                keyboardType="email-address"
+                leftIcon={<Mail color={colors.textTertiary} size={20} />}
+              />
+              <Input
+                label="Password"
+                value={password}
+                onChangeText={(text) => { setPassword(text); clearError(); }}
+                placeholder="Enter your password"
+                secureTextEntry
+                leftIcon={<Lock color={colors.textTertiary} size={20} />}
+              />
+
+              {error && <Text style={styles.errorText}>{error}</Text>}
+
+              <Pressable onPress={() => router.push('/(auth)/forgot-password')}>
+                <Text style={styles.forgotText}>Forgot password?</Text>
+              </Pressable>
+
+              <Button
+                label={isLoading ? 'Signing in...' : 'Sign In'}
+                onPress={handleSignIn}
+                loading={isLoading}
+                fullWidth
+                size="lg"
+              />
+
+              <View style={styles.divider}>
+                <View style={styles.dividerLine} />
+                <Text style={styles.dividerText}>or</Text>
+                <View style={styles.dividerLine} />
+              </View>
+
+              <Button
+                label="Continue with Google"
+                onPress={handleGoogle}
+                variant="outline"
+                fullWidth
+                size="lg"
+              />
+            </View>
+
+            <Text style={styles.signUpText}>
+              Don't have an account?{' '}
+              <Text style={styles.signUpLink} onPress={() => router.push('/(auth)/register')}>
+                Create one
+              </Text>
+            </Text>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -100,6 +111,13 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  keyboardView: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingBottom: spacing[24],
   },
   header: {
     flexDirection: 'row',
