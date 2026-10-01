@@ -1,0 +1,26 @@
+[
+  {
+    "id": "floor-1",
+    "number": 1,
+    "name": "Ground Floor",
+    "wings": ["A", "B", "C", "D", "E"]
+  },
+  {
+    "id": "floor-2",
+    "number": 2,
+    "name": "Second Floor",
+    "wings": ["A", "B", "C", "D", "E"]
+  },
+  {
+    "id": "floor-3",
+    "number": 3,
+    "name": "Third Floor",
+    "wings": ["A", "B", "C", "D", "E"]
+  },
+  {
+    "id": "floor-4",
+    "number": 4,
+    "name": "Fourth Floor",
+    "wings": ["A", "B", "C", "D", "E"]
+  }
+]

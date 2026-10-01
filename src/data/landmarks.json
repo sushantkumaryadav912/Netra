@@ -1,0 +1,8 @@
+[
+  { "id": "LM-C403", "name": "Room C403 Door Sign", "floor": 4, "wing": "C", "position": { "x": 35, "y": 12 }, "referenceText": "C403" },
+  { "id": "LM-C404", "name": "Room C404 Door Sign", "floor": 4, "wing": "C", "position": { "x": 42.5, "y": 20 }, "referenceText": "C404" },
+  { "id": "LM-LIFT-C", "name": "Lift C-Wing Panel", "floor": 4, "wing": "C", "position": { "x": 12, "y": 6 }, "referenceText": "LIFT" },
+  { "id": "LM-STAIR-C1", "name": "Staircase C-1 Sign", "floor": 4, "wing": "C", "position": { "x": 10, "y": 6 }, "referenceText": "STAIRCASE" },
+  { "id": "LM-LIB", "name": "Library Entrance Sign", "floor": 4, "wing": "B", "position": { "x": 65, "y": 22 }, "referenceText": "LIBRARY" },
+  { "id": "LM-CAF", "name": "Cafeteria Sign", "floor": 4, "wing": "D", "position": { "x": 5, "y": 42 }, "referenceText": "CAFETERIA" }
+]
