@@ -38,13 +38,18 @@ export default function HomeScreen() {
     <SafeAreaView style={styles.container}>
       <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
-          <View>
+          <Pressable onPress={() => router.push('/(tabs)/profile')}>
             <Text style={styles.greeting}>{greeting},</Text>
             <Text style={styles.userName}>{firstName}</Text>
-          </View>
-          <View style={styles.avatar}>
+          </Pressable>
+          <Pressable
+            style={({ pressed }) => [styles.avatar, pressed && { opacity: 0.8 }]}
+            onPress={() => router.push('/(tabs)/profile')}
+            accessibilityRole="button"
+            accessibilityLabel="Open Profile"
+          >
             <Text style={styles.avatarText}>{firstName.charAt(0).toUpperCase()}</Text>
-          </View>
+          </Pressable>
         </View>
 
         <View style={styles.searchContainer}>

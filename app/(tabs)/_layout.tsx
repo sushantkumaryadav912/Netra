@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { Home, Map, Navigation, History, User } from 'lucide-react-native';
+import { Home, Map, Navigation, History } from 'lucide-react-native';
 import { colors } from '@/src/theme';
 
 export default function TabLayout() {
@@ -54,8 +54,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: 'Me',
-          tabBarIcon: ({ color, size }) => <User color={color} size={size} />,
+          href: null,
         }}
       />
     </Tabs>
