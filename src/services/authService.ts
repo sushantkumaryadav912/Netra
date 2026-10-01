@@ -13,22 +13,37 @@ import type { User, RoutePreference } from '@/src/types';
 
 export async function registerUser(name: string, email: string, password: string): Promise<User> {
   const credential = await createUserWithEmailAndPassword(auth, email, password);
-  await updateProfile(credential.user, { displayName: name });
+  try {
+    await updateProfile(credential.user, { displayName: name });
+  } catch (e) {
+    console.warn('Update profile warning:', e);
+  }
 
   const userDoc = createUserDoc(credential.user.uid, name, email);
-  await setDoc(doc(db, 'users', credential.user.uid), userDoc);
+  try {
+    await setDoc(doc(db, 'users', credential.user.uid), userDoc);
+  } catch (e) {
+    console.warn('Firestore setDoc warning (check Firestore security rules):', e);
+  }
 
   return mapFirebaseUser(credential.user, name);
 }
 
 export async function signInUser(email: string, password: string): Promise<User> {
   const credential = await signInWithEmailAndPassword(auth, email, password);
-  const profileDoc = await getDoc(doc(db, 'users', credential.user.uid));
-  const name = profileDoc.exists() ? profileDoc.data()?.name ?? credential.user.displayName ?? '' : credential.user.displayName ?? '';
+  let name = credential.user.displayName ?? '';
 
-  await updateDoc(doc(db, 'users', credential.user.uid), {
-    lastLoginAt: serverTimestamp(),
-  });
+  try {
+    const profileDoc = await getDoc(doc(db, 'users', credential.user.uid));
+    if (profileDoc.exists()) {
+      name = profileDoc.data()?.name ?? name;
+    }
+    await updateDoc(doc(db, 'users', credential.user.uid), {
+      lastLoginAt: serverTimestamp(),
+    });
+  } catch (e) {
+    console.warn('Firestore signInUser warning (check Firestore security rules):', e);
+  }
 
   return mapFirebaseUser(credential.user, name);
 }
@@ -42,29 +57,42 @@ export async function resetPassword(email: string): Promise<void> {
 }
 
 export async function fetchUserProfile(uid: string): Promise<User | null> {
-  const profileDoc = await getDoc(doc(db, 'users', uid));
-  if (!profileDoc.exists()) return null;
-  const data = profileDoc.data();
-  return {
-    uid,
-    name: data.name ?? '',
-    email: data.email ?? '',
-    photoURL: data.photoURL ?? null,
-    createdAt: data.createdAt?.toDate?.()?.toISOString() ?? new Date().toISOString(),
-    lastLoginAt: data.lastLoginAt?.toDate?.()?.toISOString() ?? new Date().toISOString(),
-    preferences: data.preferences ?? defaultPreferences(),
-  };
+  try {
+    const profileDoc = await getDoc(doc(db, 'users', uid));
+    if (!profileDoc.exists()) return null;
+    const data = profileDoc.data();
+    return {
+      uid,
+      name: data.name ?? '',
+      email: data.email ?? '',
+      photoURL: data.photoURL ?? null,
+      createdAt: data.createdAt?.toDate?.()?.toISOString() ?? new Date().toISOString(),
+      lastLoginAt: data.lastLoginAt?.toDate?.()?.toISOString() ?? new Date().toISOString(),
+      preferences: data.preferences ?? defaultPreferences(),
+    };
+  } catch (e) {
+    console.warn('Firestore fetchUserProfile warning:', e);
+    return null;
+  }
 }
 
 export async function updateUserProfile(uid: string, updates: Partial<User>): Promise<void> {
-  await updateDoc(doc(db, 'users', uid), updates);
+  try {
+    await updateDoc(doc(db, 'users', uid), updates);
+  } catch (e) {
+    console.warn('Firestore updateUserProfile warning:', e);
+  }
 }
 
 export async function updateUserPreferences(
   uid: string,
   preferences: Partial<User['preferences']>
 ): Promise<void> {
-  await updateDoc(doc(db, 'users', uid), { preferences });
+  try {
+    await updateDoc(doc(db, 'users', uid), { preferences });
+  } catch (e) {
+    console.warn('Firestore updateUserPreferences warning:', e);
+  }
 }
 
 export function onAuthChange(callback: (user: User | null) => void): () => void {
