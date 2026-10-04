@@ -1,9 +1,26 @@
 import { useState, useMemo } from 'react';
-import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, Pressable, ScrollView, TextInput } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import { Search, Navigation, Clock, MapPin, ChevronRight, X } from 'lucide-react-native';
+import {
+  Search,
+  Navigation,
+  Clock,
+  MapPin,
+  ChevronRight,
+  X,
+  BookOpen,
+  FlaskConical,
+  Library,
+  Utensils,
+  Sparkles,
+  Compass,
+  ScanLine,
+  Building2,
+  Layers,
+  CheckCircle2,
+} from 'lucide-react-native';
 import { Card, Badge } from '@/src/components/ui';
 import { useAuthStore } from '@/src/store/authStore';
 import { useHistoryStore } from '@/src/store/historyStore';
@@ -12,14 +29,64 @@ import { searchLocations, getLocationTypeLabel, formatLocationSubtitle } from '@
 import { colors, typography, spacing, radius } from '@/src/theme';
 import type { Location } from '@/src/types';
 
+const QUICK_CATEGORIES = [
+  {
+    id: 'classroom',
+    title: 'Classrooms',
+    subtitle: 'Lecture halls & rooms',
+    icon: BookOpen,
+    bgColor: '#EEF2FF',
+    borderColor: '#C7D2FE',
+    iconColor: '#4F46E5',
+    accentColor: '#3730A3',
+  },
+  {
+    id: 'lab',
+    title: 'Computer Labs',
+    subtitle: 'CS & Hardware labs',
+    icon: FlaskConical,
+    bgColor: '#ECFDF5',
+    borderColor: '#A7F3D0',
+    iconColor: '#059669',
+    accentColor: '#065F46',
+  },
+  {
+    id: 'library',
+    title: 'Central Library',
+    subtitle: 'Study zones & stacks',
+    icon: Library,
+    bgColor: '#FEF3C7',
+    borderColor: '#FDE68A',
+    iconColor: '#D97706',
+    accentColor: '#92400E',
+  },
+  {
+    id: 'cafeteria',
+    title: 'Cafeteria & Food',
+    subtitle: 'Dining & break areas',
+    icon: Utensils,
+    bgColor: '#FFF1F2',
+    borderColor: '#FECDD3',
+    iconColor: '#E11D48',
+    accentColor: '#9F1239',
+  },
+];
+
+const POPULAR_IDS = ['C404', 'CSE-LAB-3', 'LIB-4F', 'STAIR-C-1'];
+
 export default function HomeScreen() {
   const user = useAuthStore((s) => s.user);
   const historyEntries = useHistoryStore((s) => s.entries);
   const [searchQuery, setSearchQuery] = useState('');
-  const [showResults, setShowResults] = useState(false);
 
   const provider = getMapDataProvider();
-  const allLocations = useMemo(() => provider.getLocations(), []);
+  const allLocations = useMemo(() => provider.getLocations(), [provider]);
+
+  const popularLocations = useMemo(() => {
+    return POPULAR_IDS.map((id) => provider.getLocationById(id)).filter(
+      (location): location is Location => Boolean(location)
+    );
+  }, [provider]);
 
   const searchResults = useMemo(() => {
     if (!searchQuery.trim()) return [];
@@ -31,80 +98,241 @@ export default function HomeScreen() {
 
   const handleSelectLocation = (location: Location) => {
     setSearchQuery('');
-    setShowResults(false);
     router.push({ pathname: '/(tabs)/navigate', params: { destinationId: location.id } });
   };
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       <StatusBar style="dark" animated />
-      <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scrollContent}>
+        
+        {/* Top Header Bar */}
         <View style={styles.header}>
           <Pressable onPress={() => router.push('/(tabs)/profile')}>
+            <View style={styles.statusChip}>
+              <View style={styles.statusDot} />
+              <Text style={styles.statusText}>SIT Campus · Floor 4</Text>
+            </View>
             <Text style={styles.greeting}>{greeting},</Text>
             <Text style={styles.userName}>{firstName}</Text>
           </Pressable>
-          <Pressable
-            style={({ pressed }) => [styles.avatar, pressed && { opacity: 0.8 }]}
-            onPress={() => router.push('/(tabs)/profile')}
-            accessibilityRole="button"
-            accessibilityLabel="Open Profile"
-          >
-            <Text style={styles.avatarText}>{firstName.charAt(0).toUpperCase()}</Text>
-          </Pressable>
+
+          <View style={styles.headerActions}>
+            <Pressable
+              style={({ pressed }) => [styles.scanHeaderBtn, pressed && { opacity: 0.8 }]}
+              onPress={() => router.push('/(tabs)/navigate')}
+            >
+              <ScanLine color={colors.primary[600]} size={20} />
+            </Pressable>
+
+            <Pressable
+              style={({ pressed }) => [styles.avatar, pressed && { opacity: 0.8 }]}
+              onPress={() => router.push('/(tabs)/profile')}
+              accessibilityRole="button"
+              accessibilityLabel="Open Profile"
+            >
+              <Text style={styles.avatarText}>{firstName.charAt(0).toUpperCase()}</Text>
+            </Pressable>
+          </View>
         </View>
 
+        {/* Search Container with Live Results Dropdown */}
         <View style={styles.searchContainer}>
           <View style={styles.searchBar}>
-            <Search color={colors.textTertiary} size={20} />
-            <Text style={styles.searchPlaceholder}>Search classroom or place</Text>
+            <Search color={colors.primary[500]} size={20} />
+            <TextInput
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              placeholder="Search classroom, lab, or destination"
+              placeholderTextColor={colors.textTertiary}
+              style={styles.searchInput}
+            />
+            {searchQuery.length > 0 ? (
+              <Pressable onPress={() => setSearchQuery('')}>
+                <X color={colors.neutral[400]} size={18} />
+              </Pressable>
+            ) : (
+              <Sparkles color={colors.accent[500]} size={18} />
+            )}
           </View>
-          {showResults && searchResults.length > 0 && (
+
+          {/* Search Dropdown Results */}
+          {searchQuery.trim().length > 0 && (
             <View style={styles.searchResults}>
-              {searchResults.map((result) => (
-                <Pressable
-                  key={result.location.id}
-                  style={styles.searchResult}
-                  onPress={() => handleSelectLocation(result.location)}
-                >
-                  <View style={styles.searchResultIcon}>
-                    <MapPin color={colors.primary[500]} size={18} />
-                  </View>
-                  <View style={styles.searchResultInfo}>
-                    <Text style={styles.searchResultName}>{result.location.name}</Text>
-                    <Text style={styles.searchResultSubtitle}>
-                      {getLocationTypeLabel(result.location.type)} · {formatLocationSubtitle(result.location)}
-                    </Text>
-                  </View>
-                  <ChevronRight color={colors.neutral[400]} size={20} />
-                </Pressable>
-              ))}
+              {searchResults.length > 0 ? (
+                searchResults.map((result) => (
+                  <Pressable
+                    key={result.location.id}
+                    style={styles.searchResult}
+                    onPress={() => handleSelectLocation(result.location)}
+                  >
+                    <View style={styles.searchResultIcon}>
+                      <MapPin color={colors.primary[500]} size={18} />
+                    </View>
+                    <View style={styles.searchResultInfo}>
+                      <Text style={styles.searchResultName}>{result.location.name}</Text>
+                      <Text style={styles.searchResultSubtitle}>
+                        {getLocationTypeLabel(result.location.type)} · {formatLocationSubtitle(result.location)}
+                      </Text>
+                    </View>
+                    <ChevronRight color={colors.neutral[400]} size={20} />
+                  </Pressable>
+                ))
+              ) : (
+                <View style={styles.emptySearchDropdown}>
+                  <Text style={styles.emptySearchText}>No destinations matched "{searchQuery}"</Text>
+                </View>
+              )}
             </View>
           )}
         </View>
 
+        {/* Hero Navigation Banner Card */}
         <Pressable
-          style={styles.startNavCard}
+          style={({ pressed }) => [styles.heroNavCard, pressed && { opacity: 0.94 }]}
           onPress={() => router.push('/(tabs)/navigate')}
         >
-          <View style={styles.startNavIcon}>
-            <Navigation color={colors.textInverse} size={28} />
+          <View style={styles.heroGlowCircle} />
+          <View style={styles.heroNavTop}>
+            <View style={styles.heroBadge}>
+              <Sparkles color="#FFFFFF" size={13} />
+              <Text style={styles.heroBadgeText}>3D AR GUIDANCE ACTIVE</Text>
+            </View>
+            <View style={styles.heroIconWrap}>
+              <Compass color="#FFFFFF" size={26} />
+            </View>
           </View>
-          <View style={styles.startNavText}>
-            <Text style={styles.startNavTitle}>Start Navigation</Text>
-            <Text style={styles.startNavSubtitle}>Find your way around SIT</Text>
+
+          <Text style={styles.heroNavTitle}>Start AR Navigation</Text>
+          <Text style={styles.heroNavSubtitle}>
+            Point your camera to view dynamic 3D floor arrows and reach your room in real-time.
+          </Text>
+
+          <View style={styles.heroCtaRow}>
+            <Text style={styles.heroCtaText}>Launch Navigation</Text>
+            <View style={styles.heroCtaArrow}>
+              <ChevronRight color="#1C3D70" size={18} />
+            </View>
           </View>
-          <ChevronRight color={colors.textInverse} size={24} />
         </Pressable>
 
+        {/* Campus Overview Stats Bar */}
+        <View style={styles.statsBar}>
+          <View style={styles.statItem}>
+            <Building2 color={colors.primary[500]} size={18} />
+            <Text style={styles.statNumber}>36</Text>
+            <Text style={styles.statLabel}>Rooms</Text>
+          </View>
+          <View style={styles.statDivider} />
+          <View style={styles.statItem}>
+            <Layers color={colors.accent[600]} size={18} />
+            <Text style={styles.statNumber}>Floor 4</Text>
+            <Text style={styles.statLabel}>Active Level</Text>
+          </View>
+          <View style={styles.statDivider} />
+          <View style={styles.statItem}>
+            <CheckCircle2 color={colors.success[600]} size={18} />
+            <Text style={styles.statNumber}>98%</Text>
+            <Text style={styles.statLabel}>AR Accuracy</Text>
+          </View>
+        </View>
+
+        {/* Popular Destinations Carousel */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Recent</Text>
+          <View style={styles.sectionHeaderRow}>
+            <View>
+              <Text style={styles.sectionTitle}>Popular Destinations</Text>
+              <Text style={styles.sectionSubtitle}>Most visited rooms in Wing C</Text>
+            </View>
+          </View>
+
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.popularCarousel}>
+            {popularLocations.map((location) => (
+              <Pressable
+                key={location.id}
+                style={({ pressed }) => [styles.popularCard, pressed && { opacity: 0.9 }]}
+                onPress={() => handleSelectLocation(location)}
+              >
+                <View style={styles.popularIconWrap}>
+                  <MapPin color={colors.primary[500]} size={18} />
+                </View>
+                <Text style={styles.popularName} numberOfLines={1}>{location.name}</Text>
+                <Text style={styles.popularMeta}>Floor {location.floor} · Wing {location.wing}</Text>
+                <View style={styles.popularNavPill}>
+                  <Text style={styles.popularNavPillText}>Navigate</Text>
+                  <Navigation color={colors.primary[600]} size={12} fill={colors.primary[600]} />
+                </View>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </View>
+
+        {/* Quick Access Grid Section */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeaderRow}>
+            <View>
+              <Text style={styles.sectionTitle}>Quick Access</Text>
+              <Text style={styles.sectionSubtitle}>Browse SIT campus facilities</Text>
+            </View>
+            <Pressable onPress={() => router.push('/(tabs)/map')} style={styles.viewAllBtn}>
+              <Text style={styles.viewAllText}>View Map</Text>
+              <ChevronRight color={colors.primary[600]} size={16} />
+            </Pressable>
+          </View>
+
+          <View style={styles.quickGrid}>
+            {QUICK_CATEGORIES.map((item) => {
+              const IconComponent = item.icon;
+              const count = allLocations.filter((l) => l.type === item.id).length;
+              return (
+                <Pressable
+                  key={item.id}
+                  style={({ pressed }) => [
+                    styles.quickCardEnhanced,
+                    { borderColor: item.borderColor },
+                    pressed && styles.quickCardPressed,
+                  ]}
+                  onPress={() => router.push({ pathname: '/(tabs)/map', params: { filter: item.id } })}
+                >
+                  <View style={styles.quickCardTop}>
+                    <View style={[styles.quickIconContainer, { backgroundColor: item.bgColor }]}>
+                      <IconComponent color={item.iconColor} size={22} />
+                    </View>
+
+                    <View style={[styles.quickCountPill, { backgroundColor: item.bgColor }]}>
+                      <Text style={[styles.quickCountText, { color: item.accentColor }]}>{count}</Text>
+                    </View>
+                  </View>
+
+                  <View style={styles.quickCardBottom}>
+                    <Text style={styles.quickTitleEnhanced}>{item.title}</Text>
+                    <Text style={styles.quickSubtitleEnhanced}>{item.subtitle}</Text>
+                  </View>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+
+        {/* Recent Destinations Section */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeaderRow}>
+            <View>
+              <Text style={styles.sectionTitle}>Recent History</Text>
+              <Text style={styles.sectionSubtitle}>Your past navigation routes</Text>
+            </View>
+            <Pressable onPress={() => router.push('/(tabs)/history')} style={styles.viewAllBtn}>
+              <Text style={styles.viewAllText}>Full History</Text>
+              <ChevronRight color={colors.primary[600]} size={16} />
+            </Pressable>
+          </View>
+
           {historyEntries.length === 0 ? (
             <Card>
               <Text style={styles.emptyText}>No recent destinations yet.</Text>
             </Card>
           ) : (
-            historyEntries.slice(0, 5).map((entry) => (
+            historyEntries.slice(0, 4).map((entry) => (
               <Pressable
                 key={entry.id}
                 style={styles.recentItem}
@@ -127,28 +355,6 @@ export default function HomeScreen() {
           )}
         </View>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Quick Access</Text>
-          <View style={styles.quickGrid}>
-            {[
-              { label: 'Classrooms', type: 'classroom' },
-              { label: 'Labs', type: 'lab' },
-              { label: 'Library', type: 'library' },
-              { label: 'Cafeteria', type: 'cafeteria' },
-            ].map((item) => (
-              <Pressable
-                key={item.type}
-                style={styles.quickCard}
-                onPress={() => router.push({ pathname: '/(tabs)/map', params: { filter: item.type } })}
-              >
-                <Badge label={item.label} variant="primary" size="md" />
-                <Text style={styles.quickCount}>
-                  {allLocations.filter((l) => l.type === item.type).length} locations
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -176,6 +382,9 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
+  scrollContent: {
+    paddingBottom: 110,
+  },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -184,6 +393,29 @@ const styles = StyleSheet.create({
     paddingTop: spacing[16],
     paddingBottom: spacing[8],
   },
+  statusChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: colors.primary[50],
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: radius.full,
+    marginBottom: spacing[4],
+    alignSelf: 'flex-start',
+  },
+  statusDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: colors.success[500],
+  },
+  statusText: {
+    ...typography.caption,
+    color: colors.primary[700],
+    fontWeight: '700',
+    fontSize: 11,
+  },
   greeting: {
     ...typography.body,
     color: colors.textSecondary,
@@ -191,6 +423,21 @@ const styles = StyleSheet.create({
   userName: {
     ...typography.heading1,
     color: colors.textPrimary,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[12],
+  },
+  scanHeaderBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   avatar: {
     width: 44,
@@ -211,15 +458,18 @@ const styles = StyleSheet.create({
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.neutral[100],
+    backgroundColor: colors.surface,
     borderRadius: radius.lg,
+    borderWidth: 1.5,
+    borderColor: colors.primary[200],
     paddingHorizontal: spacing[16],
     paddingVertical: spacing[12],
-    gap: spacing[12],
+    gap: 10,
   },
-  searchPlaceholder: {
+  searchInput: {
+    flex: 1,
     ...typography.body,
-    color: colors.textTertiary,
+    color: colors.textPrimary,
   },
   searchResults: {
     marginTop: spacing[8],
@@ -228,6 +478,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     overflow: 'hidden',
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 4,
   },
   searchResult: {
     flexDirection: 'row',
@@ -256,44 +511,265 @@ const styles = StyleSheet.create({
     ...typography.caption,
     color: colors.textSecondary,
   },
-  startNavCard: {
-    flexDirection: 'row',
+  emptySearchDropdown: {
+    padding: spacing[16],
     alignItems: 'center',
-    backgroundColor: colors.primary[500],
-    borderRadius: radius.lg,
+  },
+  emptySearchText: {
+    ...typography.caption,
+    color: colors.textSecondary,
+  },
+  heroNavCard: {
+    backgroundColor: '#1C3D70',
+    borderRadius: radius.xl,
     padding: spacing[20],
     marginHorizontal: spacing[20],
-    marginBottom: spacing[8],
+    marginTop: spacing[8],
+    position: 'relative',
+    overflow: 'hidden',
   },
-  startNavIcon: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+  heroGlowCircle: {
+    position: 'absolute',
+    right: -40,
+    top: -40,
+    width: 160,
+    height: 160,
+    borderRadius: 80,
+    backgroundColor: 'rgba(59, 130, 246, 0.25)',
+  },
+  heroNavTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: spacing[12],
+  },
+  heroBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: radius.full,
+  },
+  heroBadgeText: {
+    ...typography.caption,
+    color: '#FFFFFF',
+    fontWeight: '800',
+    fontSize: 10,
+    letterSpacing: 0.6,
+  },
+  heroIconWrap: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: spacing[16],
   },
-  startNavText: {
-    flex: 1,
+  heroNavTitle: {
+    ...typography.heading1,
+    color: '#FFFFFF',
+    fontSize: 22,
   },
-  startNavTitle: {
-    ...typography.title,
-    color: colors.textInverse,
+  heroNavSubtitle: {
+    ...typography.body,
+    color: 'rgba(255, 255, 255, 0.8)',
+    marginTop: spacing[4],
+    lineHeight: 20,
+    fontSize: 13,
   },
-  startNavSubtitle: {
+  heroCtaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 8,
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: radius.full,
+    marginTop: spacing[16],
+  },
+  heroCtaText: {
+    ...typography.bodyMedium,
+    color: '#1C3D70',
+    fontWeight: '800',
+    fontSize: 13,
+  },
+  heroCtaArrow: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: '#EFF6FF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  statsBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    backgroundColor: colors.surface,
+    marginHorizontal: spacing[20],
+    marginTop: spacing[16],
+    borderRadius: radius.lg,
+    paddingVertical: 14,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  statItem: {
+    alignItems: 'center',
+    gap: 3,
+  },
+  statNumber: {
+    ...typography.bodyMedium,
+    color: colors.textPrimary,
+    fontWeight: '800',
+  },
+  statLabel: {
     ...typography.caption,
-    color: 'rgba(255,255,255,0.8)',
-    marginTop: spacing[2],
+    color: colors.textSecondary,
+    fontSize: 11,
+  },
+  statDivider: {
+    width: 1,
+    height: 28,
+    backgroundColor: colors.border,
   },
   section: {
     paddingHorizontal: spacing[20],
     paddingTop: spacing[24],
   },
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: spacing[12],
+  },
   sectionTitle: {
     ...typography.title,
     color: colors.textPrimary,
-    marginBottom: spacing[12],
+  },
+  sectionSubtitle: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    marginTop: 2,
+  },
+  viewAllBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+  },
+  viewAllText: {
+    ...typography.caption,
+    color: colors.primary[600],
+    fontWeight: '700',
+  },
+  popularCarousel: {
+    gap: spacing[12],
+    paddingRight: spacing[20],
+  },
+  popularCard: {
+    width: 145,
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: colors.border,
+    gap: 6,
+  },
+  popularIconWrap: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: colors.primary[50],
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 4,
+  },
+  popularName: {
+    ...typography.bodyMedium,
+    color: colors.textPrimary,
+    fontWeight: '700',
+    fontSize: 14,
+  },
+  popularMeta: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    fontSize: 11,
+  },
+  popularNavPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: colors.primary[50],
+    paddingHorizontal: 8,
+    paddingVertical: 5,
+    borderRadius: radius.sm,
+    marginTop: 4,
+  },
+  popularNavPillText: {
+    ...typography.caption,
+    color: colors.primary[700],
+    fontWeight: '700',
+    fontSize: 11,
+  },
+  quickGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing[12],
+  },
+  quickCardEnhanced: {
+    width: '48%',
+    backgroundColor: colors.surface,
+    borderRadius: radius.xl,
+    padding: spacing[16],
+    borderWidth: 1.5,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 2,
+    gap: 12,
+  },
+  quickCardPressed: {
+    opacity: 0.88,
+    transform: [{ scale: 0.98 }],
+  },
+  quickCardTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  quickIconContainer: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  quickCountPill: {
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: radius.full,
+  },
+  quickCountText: {
+    ...typography.caption,
+    fontWeight: '800',
+    fontSize: 12,
+  },
+  quickCardBottom: {
+    gap: 3,
+  },
+  quickTitleEnhanced: {
+    ...typography.bodyMedium,
+    color: colors.textPrimary,
+    fontWeight: '700',
+    fontSize: 15,
+  },
+  quickSubtitleEnhanced: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    fontSize: 11,
   },
   emptyText: {
     ...typography.body,
@@ -331,23 +807,5 @@ const styles = StyleSheet.create({
     ...typography.caption,
     color: colors.textSecondary,
     marginTop: spacing[2],
-  },
-  quickGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing[12],
-  },
-  quickCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    padding: spacing[16],
-    borderWidth: 1,
-    borderColor: colors.border,
-    minWidth: 140,
-  },
-  quickCount: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    marginTop: spacing[8],
   },
 });

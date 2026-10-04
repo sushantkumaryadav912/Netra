@@ -78,18 +78,41 @@ export default function ProfileScreen() {
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       <StatusBar style="dark" animated />
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 110 }}>
+        {/* Enhanced Profile Hero Card */}
         <View style={styles.profileHeader}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>
-              {user?.name?.charAt(0).toUpperCase() || 'U'}
-            </Text>
+          <View style={styles.avatarWrap}>
+            <View style={styles.avatar}>
+              <Text style={styles.avatarText}>
+                {user?.name?.charAt(0).toUpperCase() || 'U'}
+              </Text>
+            </View>
+            <View style={styles.onlineDot} />
           </View>
           <Text style={styles.profileName}>{user?.name || 'User'}</Text>
           <Text style={styles.profileEmail}>{user?.email || 'No email'}</Text>
+
           <View style={styles.domainBadge}>
             <ShieldCheck color={colors.primary[600]} size={14} />
-            <Text style={styles.domainBadgeText}>SIT Ecosystem Verified</Text>
+            <Text style={styles.domainBadgeText}>SIT Ecosystem Verified Student</Text>
+          </View>
+
+          {/* Quick Profile Campus Meta Grid */}
+          <View style={styles.profileStatsRow}>
+            <View style={styles.profileStatChip}>
+              <Text style={styles.profileStatValue}>SIT Pune</Text>
+              <Text style={styles.profileStatLabel}>Campus</Text>
+            </View>
+            <View style={styles.profileStatDivider} />
+            <View style={styles.profileStatChip}>
+              <Text style={styles.profileStatValue}>Floor 4</Text>
+              <Text style={styles.profileStatLabel}>Active Zone</Text>
+            </View>
+            <View style={styles.profileStatDivider} />
+            <View style={styles.profileStatChip}>
+              <Text style={styles.profileStatValue}>AR Ready</Text>
+              <Text style={styles.profileStatLabel}>Navigation</Text>
+            </View>
           </View>
         </View>
 
@@ -575,24 +598,46 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingTop: spacing[24],
     paddingBottom: spacing[20],
+    paddingHorizontal: spacing[20],
+  },
+  avatarWrap: {
+    position: 'relative',
+    marginBottom: spacing[12],
   },
   avatar: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: colors.primary[500],
+    width: 84,
+    height: 84,
+    borderRadius: 42,
+    backgroundColor: colors.primary[600],
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: spacing[12],
+    shadowColor: colors.primary[500],
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    elevation: 6,
   },
   avatarText: {
     ...typography.heading1,
     color: colors.textInverse,
-    fontSize: 32,
+    fontSize: 34,
+    fontWeight: '800',
+  },
+  onlineDot: {
+    position: 'absolute',
+    bottom: 2,
+    right: 2,
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: '#10B981',
+    borderWidth: 2.5,
+    borderColor: colors.surface,
   },
   profileName: {
     ...typography.heading2,
     color: colors.textPrimary,
+    fontWeight: '800',
   },
   profileEmail: {
     ...typography.body,
@@ -604,15 +649,56 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing[4],
     backgroundColor: colors.primary[50],
-    paddingHorizontal: 10,
-    paddingVertical: spacing[4],
+    paddingHorizontal: 12,
+    paddingVertical: 5,
     borderRadius: radius.full,
     marginTop: spacing[8],
+    borderWidth: 1,
+    borderColor: colors.primary[200],
   },
   domainBadgeText: {
     ...typography.caption,
     color: colors.primary[700],
-    fontWeight: '600',
+    fontWeight: '700',
+    fontSize: 11,
+  },
+  profileStatsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: '100%',
+    backgroundColor: colors.surface,
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingVertical: 14,
+    paddingHorizontal: 12,
+    marginTop: spacing[16],
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  profileStatChip: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  profileStatValue: {
+    ...typography.bodyMedium,
+    color: colors.textPrimary,
+    fontWeight: '800',
+    fontSize: 13,
+  },
+  profileStatLabel: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    fontSize: 10,
+    marginTop: 2,
+  },
+  profileStatDivider: {
+    height: 28,
+    width: 1,
+    backgroundColor: colors.border,
   },
   section: {
     paddingHorizontal: spacing[20],

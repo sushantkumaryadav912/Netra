@@ -2,28 +2,39 @@ import { useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, ScrollView, TextInput, Modal } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, G, Image as SvgImage, Line, Path, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
+import { CameraView, useCameraPermissions } from 'expo-camera';
+import { Magnetometer } from 'expo-sensors';
+import Svg, { Circle, Defs, G, Image as SvgImage, Line, LinearGradient, Path, Polygon, Polyline, RadialGradient, Rect, Stop, Text as SvgText } from 'react-native-svg';
 
 const SIT_4TH_FLOOR_IMAGE = require('@/assets/images/sit_fourth_floor.jpg');
 import {
   ArrowLeft,
   ArrowRight,
+  BookOpen,
   Camera,
   Check,
   CheckCircle2,
   ChevronRight,
   Clock3,
   Compass,
+  FlaskConical,
+  Home,
+  Layers3,
+  Library,
   LocateFixed,
   Map as MapIcon,
   MapPin,
   Navigation,
   Play,
+  Plus,
   Route as RouteIcon,
   ScanLine,
   Search,
   ShieldCheck,
   Sparkles,
+  Trash2,
+  User,
+  Utensils,
   X,
 } from 'lucide-react-native';
 import { Badge, Button, Card, IconButton } from '@/src/components/ui';
@@ -82,8 +93,19 @@ export default function NavigateScreen() {
     return () => clearInterval(timer);
   }, [immersive, step, trackingState]);
 
-  const selectDestination = (destination: Location) => {
-    const startNode = graph.nodes.find((node) => node.type === 'entrance' && node.floor === destination.floor);
+  const selectDestination = (destination: Location, startLandmarkId?: string) => {
+    let startNode = startLandmarkId
+      ? graph.nodes.find((node) => node.locationId === startLandmarkId || node.id === startLandmarkId)
+      : null;
+
+    if (!startNode && locationResult?.landmark) {
+      startNode = graph.nodes.find((node) => node.locationId === locationResult.landmark || node.id === locationResult.landmark);
+    }
+
+    if (!startNode) {
+      startNode = graph.nodes.find((node) => node.type === 'entrance' && node.floor === destination.floor) || graph.nodes[0];
+    }
+
     const destinationNode = graph.nodes.find((node) => node.locationId === destination.id);
     if (!startNode || !destinationNode) return;
     const nextRoute = findRoute(graph, startNode.id, destinationNode.id);
@@ -96,7 +118,34 @@ export default function NavigateScreen() {
     setStep('preview');
   };
 
+  const handleConfirmLocation = () => {
+    const targetDest = selectedDestination || locations.find((l) => l.id === 'C404') || locations[0];
+    if (targetDest) {
+      selectDestination(targetDest, locationResult?.landmark);
+      beginNavigation();
+    }
+  };
+
+  const handleSkipLocalize = () => {
+    if (selectedDestination && route) {
+      setStep('preview');
+    } else {
+      const fallbackTarget = locations.find((l) => l.id === 'C404') || locations[0];
+      if (fallbackTarget) {
+        selectDestination(fallbackTarget);
+      } else {
+        setStep('search');
+      }
+    }
+  };
+
   const beginNavigation = () => {
+    if (!selectedDestination || !route) {
+      const fallbackDest = selectedDestination || locations.find((l) => l.id === 'C404') || locations[0];
+      if (fallbackDest) {
+        selectDestination(fallbackDest, locationResult?.landmark);
+      }
+    }
     startNavigation();
     setStep('navigating');
     setTrackingState('normal');
@@ -133,23 +182,42 @@ export default function NavigateScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
-      {step === 'search' && <SearchStep query={query} setQuery={setQuery} results={searchResults} popular={popular} onSelect={selectDestination} />}
-      {step === 'preview' && selectedDestination && route && <PreviewStep destination={selectedDestination} route={route} onBack={finishNavigation} onStart={beginNavigation} onScan={() => setStep('localize')} />}
-      {step === 'localize' && <LocalizeStep isScanning={isScanning} onScan={scanLocation} onSkip={() => setStep('preview')} />}
-      {step === 'confirm' && locationResult && <ConfirmStep result={locationResult} onConfirm={beginNavigation} onRescan={() => { setLocationResult(null); setStep('localize'); }} />}
-      {step === 'navigating' && selectedDestination && route && (
-        <ActiveNavigation
-          destination={selectedDestination}
-          route={route}
-          progress={progress}
-          currentWaypointIndex={currentWaypointIndex}
-          remainingDistance={remainingDistance}
-          trackingState={trackingState}
-          onOpenImmersive={() => setImmersive(true)}
-          onTrackingChange={setTrackingState}
-          onArrive={() => { setProgress(1); saveArrival(); setStep('arrived'); }}
-          onCancel={() => setShowCancel(true)}
+      {step === 'search' && (
+        <SearchStep
+          query={query}
+          setQuery={setQuery}
+          results={searchResults}
+          popular={popular}
+          onSelect={selectDestination}
+          onScan={() => setStep('localize')}
         />
+      )}
+      {step === 'preview' && (
+        selectedDestination && route ? (
+          <PreviewStep destination={selectedDestination} route={route} onBack={finishNavigation} onStart={beginNavigation} onScan={() => setStep('localize')} />
+        ) : (
+          <SearchStep query={query} setQuery={setQuery} results={searchResults} popular={popular} onSelect={selectDestination} onScan={() => setStep('localize')} />
+        )
+      )}
+      {step === 'localize' && <LocalizeStep isScanning={isScanning} onScan={scanLocation} onSkip={handleSkipLocalize} />}
+      {step === 'confirm' && locationResult && <ConfirmStep result={locationResult} onConfirm={handleConfirmLocation} onRescan={() => { setLocationResult(null); setStep('localize'); }} />}
+      {step === 'navigating' && (
+        selectedDestination && route ? (
+          <ActiveNavigation
+            destination={selectedDestination}
+            route={route}
+            progress={progress}
+            currentWaypointIndex={currentWaypointIndex}
+            remainingDistance={remainingDistance}
+            trackingState={trackingState}
+            onOpenImmersive={() => setImmersive(true)}
+            onTrackingChange={setTrackingState}
+            onArrive={() => { setProgress(1); saveArrival(); setStep('arrived'); }}
+            onCancel={() => setShowCancel(true)}
+          />
+        ) : (
+          <SearchStep query={query} setQuery={setQuery} results={searchResults} popular={popular} onSelect={selectDestination} onScan={() => setStep('localize')} />
+        )
       )}
       {step === 'arrived' && selectedDestination && <ArrivalStep destination={selectedDestination} onDone={finishNavigation} />}
 
@@ -183,21 +251,253 @@ export default function NavigateScreen() {
   );
 }
 
-function SearchStep({ query, setQuery, results, popular, onSelect }: { query: string; setQuery: (value: string) => void; results: ReturnType<typeof searchLocations>; popular: Location[]; onSelect: (location: Location) => void }) {
+function formatTimeAgo(timestampStr: string): string {
+  try {
+    const diff = Math.floor((Date.now() - new Date(timestampStr).getTime()) / 1000);
+    if (diff < 60) return 'Just now';
+    if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+    return `${Math.floor(diff / 86400)}d ago`;
+  } catch {
+    return 'Recently';
+  }
+}
+
+function HistoryTypeIcon({ type }: { type: string }) {
+  if (type === 'lab') return <FlaskConical color="#059669" size={18} />;
+  if (type === 'library') return <Library color="#D97706" size={18} />;
+  if (type === 'staircase' || type === 'exit') return <Layers3 color="#DC2626" size={18} />;
+  return <MapPin color={colors.primary[500]} size={18} />;
+}
+
+function SearchStep({
+  query,
+  setQuery,
+  results,
+  popular,
+  onSelect,
+  onScan,
+}: {
+  query: string;
+  setQuery: (value: string) => void;
+  results: ReturnType<typeof searchLocations>;
+  popular: Location[];
+  onSelect: (location: Location) => void;
+  onScan: () => void;
+}) {
+  const provider = getMapDataProvider();
+  const locations = useMemo(() => provider.getLocations(), [provider]);
+  const historyEntries = useHistoryStore((s) => s.entries);
+  const clearHistory = useHistoryStore((s) => s.clearHistory);
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+
+  const categories = [
+    { label: 'All', type: null },
+    { label: 'Classrooms', type: 'classroom' },
+    { label: 'Labs', type: 'lab' },
+    { label: 'Library', type: 'library' },
+    { label: 'Stairs', type: 'staircase' },
+  ];
+
+  const filteredResults = useMemo(() => {
+    if (!query.trim()) return [];
+    if (!selectedCategory) return results;
+    return results.filter((r) => r.location.type === selectedCategory);
+  }, [query, results, selectedCategory]);
+
   return (
     <ScrollView style={styles.screenScroll} contentContainerStyle={styles.searchContent} showsVerticalScrollIndicator={false}>
-      <View style={styles.searchHeading}><View><Text style={styles.eyebrow}>NAVIGATION</Text><Text style={styles.pageTitle}>Where are you going?</Text><Text style={styles.pageSubtitle}>Choose a destination inside SIT.</Text></View><View style={styles.headingMark}><Navigation color={colors.textInverse} size={22} /></View></View>
-      <View style={styles.searchBox}><Search color={colors.textTertiary} size={20} /><TextInput value={query} onChangeText={setQuery} placeholder="Search classroom, lab, or facility" placeholderTextColor={colors.textTertiary} style={styles.searchInput} /><MapPin color={colors.primary[500]} size={18} /></View>
-      {query.trim() ? <View style={styles.resultsSection}><Text style={styles.sectionTitle}>Search results</Text>{results.length ? results.map((result) => <DestinationRow key={result.location.id} location={result.location} onPress={() => onSelect(result.location)} />) : <EmptySearch />}</View> : <><View style={styles.quickBanner}><View style={styles.quickIcon}><Sparkles color={colors.accent[600]} size={20} /></View><View style={styles.quickCopy}><Text style={styles.quickTitle}>Find your way around Floor 4</Text><Text style={styles.quickText}>Search by room number or tap a popular destination.</Text></View></View><View style={styles.resultsSection}><Text style={styles.sectionTitle}>Popular destinations</Text>{popular.map((location) => <DestinationRow key={location.id} location={location} onPress={() => onSelect(location)} />)}</View></>}
+      {/* Navigation Header */}
+      <View style={styles.searchHeading}>
+        <View style={{ flex: 1, marginRight: spacing[12] }}>
+          <Text style={styles.eyebrow}>INDOOR AR NAVIGATION</Text>
+          <Text style={styles.pageTitle}>Where are you going?</Text>
+          <Text style={styles.pageSubtitle}>Search room numbers, labs, or pick from recent history.</Text>
+        </View>
+        <View style={styles.headingMark}>
+          <Navigation color={colors.textInverse} size={22} />
+        </View>
+      </View>
+
+      {/* Search Input Bar */}
+      <View style={styles.searchBox}>
+        <Search color={colors.primary[500]} size={20} />
+        <TextInput
+          value={query}
+          onChangeText={setQuery}
+          placeholder="Search classroom, lab, or facility (e.g. C404)"
+          placeholderTextColor={colors.textTertiary}
+          style={styles.searchInput}
+        />
+        {query.length > 0 ? (
+          <Pressable onPress={() => setQuery('')}>
+            <X color={colors.neutral[400]} size={18} />
+          </Pressable>
+        ) : (
+          <Pressable onPress={onScan} style={styles.scanInputBtn}>
+            <ScanLine color={colors.primary[600]} size={18} />
+          </Pressable>
+        )}
+      </View>
+
+      {/* Quick Category Filter Pills */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryPillsScroll}>
+        {categories.map((cat) => {
+          const active = selectedCategory === cat.type || (cat.type === null && !selectedCategory);
+          return (
+            <Pressable
+              key={cat.label}
+              onPress={() => setSelectedCategory(active && cat.type !== null ? null : cat.type)}
+              style={[styles.categoryPill, active && styles.categoryPillActive]}
+            >
+              <Text style={[styles.categoryPillText, active && styles.categoryPillTextActive]}>{cat.label}</Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+
+      {query.trim() ? (
+        /* Search Results List */
+        <View style={styles.resultsSection}>
+          <Text style={styles.sectionTitle}>
+            SEARCH RESULTS ({filteredResults.length})
+          </Text>
+          {filteredResults.length ? (
+            filteredResults.map((result) => (
+              <DestinationRow
+                key={result.location.id}
+                location={result.location}
+                onPress={() => onSelect(result.location)}
+              />
+            ))
+          ) : (
+            <EmptySearch />
+          )}
+        </View>
+      ) : (
+        <>
+          {/* AI Scan Surroundings Hero Banner */}
+          <Pressable onPress={onScan} style={({ pressed }) => [styles.quickBanner, pressed && { opacity: 0.92 }]}>
+            <View style={styles.quickIcon}>
+              <ScanLine color={colors.primary[600]} size={22} />
+            </View>
+            <View style={styles.quickCopy}>
+              <Text style={styles.quickTitle}>Scan Surroundings for Instant Positioning</Text>
+              <Text style={styles.quickText}>Point camera at door numbers or corridor signs to auto-detect your location.</Text>
+            </View>
+            <ChevronRight color={colors.primary[500]} size={20} />
+          </Pressable>
+
+          {/* Recent Navigation History Section */}
+          <View style={styles.historySection}>
+            <View style={styles.historyHeaderRow}>
+              <View style={styles.historyTitleWrap}>
+                <Clock3 color={colors.primary[500]} size={16} />
+                <Text style={styles.historySectionTitle}>RECENT NAVIGATION HISTORY</Text>
+              </View>
+              {historyEntries.length > 0 && (
+                <Pressable onPress={clearHistory} style={styles.clearHistoryBtn}>
+                  <Trash2 color={colors.textTertiary} size={13} />
+                  <Text style={styles.clearHistoryText}>Clear History</Text>
+                </Pressable>
+              )}
+            </View>
+
+            {historyEntries.length > 0 ? (
+              <View style={styles.historyList}>
+                {historyEntries.slice(0, 4).map((entry) => {
+                  const matchingLoc = locations.find((l) => l.id === entry.destinationId);
+                  return (
+                    <Pressable
+                      key={entry.id}
+                      style={({ pressed }) => [styles.historyCard, pressed && { opacity: 0.88 }]}
+                      onPress={() => {
+                        if (matchingLoc) {
+                          onSelect(matchingLoc);
+                        } else {
+                          const fallbackLoc = provider.getLocationById(entry.destinationId);
+                          if (fallbackLoc) onSelect(fallbackLoc);
+                        }
+                      }}
+                    >
+                      <View style={styles.historyIconBox}>
+                        <HistoryTypeIcon type={entry.destinationType} />
+                      </View>
+                      <View style={styles.historyInfo}>
+                        <View style={styles.historyTopRow}>
+                          <Text style={styles.historyName} numberOfLines={1}>
+                            {entry.destinationName}
+                          </Text>
+                          <Text style={styles.historyTime}>{formatTimeAgo(entry.timestamp)}</Text>
+                        </View>
+                        <Text style={styles.historyMeta}>
+                          {getLocationTypeLabel(entry.destinationType)}
+                          {entry.distance ? ` · ${Math.round(entry.distance)}m` : ''}
+                          {entry.duration ? ` · ~${entry.duration}s` : ''}
+                        </Text>
+                      </View>
+                      <View style={styles.historyNavBtn}>
+                        <Navigation color="#FFFFFF" size={13} />
+                        <Text style={styles.historyNavBtnText}>Go</Text>
+                      </View>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            ) : (
+              <View style={styles.emptyHistoryCard}>
+                <Clock3 color={colors.neutral[400]} size={20} />
+                <Text style={styles.emptyHistoryText}>
+                  No recent navigation history yet. Destinations you navigate to will appear here.
+                </Text>
+              </View>
+            )}
+          </View>
+
+          {/* Popular Destinations */}
+          <View style={styles.resultsSection}>
+            <View style={styles.sectionHeaderRow}>
+              <Text style={styles.sectionTitle}>POPULAR DESTINATIONS</Text>
+              <Badge label="SIT Main" variant="primary" />
+            </View>
+            <View style={styles.popularGrid}>
+              {popular.map((location) => (
+                <DestinationRow key={location.id} location={location} onPress={() => onSelect(location)} />
+              ))}
+            </View>
+          </View>
+        </>
+      )}
     </ScrollView>
   );
 }
 
 function DestinationRow({ location, onPress }: { location: Location; onPress: () => void }) {
-  return <Pressable style={styles.destinationRow} onPress={onPress}><View style={styles.destinationIcon}><MapPin color={colors.primary[500]} size={18} /></View><View style={styles.destinationCopy}><Text style={styles.destinationName}>{location.name}</Text><Text style={styles.destinationMeta}>{getLocationTypeLabel(location.type)} · {formatLocationSubtitle(location)}</Text></View><ChevronRight color={colors.neutral[400]} size={19} /></Pressable>;
+  return (
+    <Pressable style={({ pressed }) => [styles.destinationRow, pressed && { opacity: 0.9 }]} onPress={onPress}>
+      <View style={styles.destinationIcon}>
+        <HistoryTypeIcon type={location.type} />
+      </View>
+      <View style={styles.destinationCopy}>
+        <Text style={styles.destinationName}>{location.name}</Text>
+        <Text style={styles.destinationMeta}>
+          {getLocationTypeLabel(location.type)} · {formatLocationSubtitle(location)}
+        </Text>
+      </View>
+      <ChevronRight color={colors.neutral[400]} size={19} />
+    </Pressable>
+  );
 }
 
-function EmptySearch() { return <View style={styles.emptySearch}><Search color={colors.neutral[400]} size={24} /><Text style={styles.emptyTitle}>No destination found</Text><Text style={styles.emptyText}>Try a room number such as C404 or search for a lab.</Text></View>; }
+function EmptySearch() {
+  return (
+    <View style={styles.emptySearch}>
+      <Search color={colors.neutral[400]} size={28} />
+      <Text style={styles.emptyTitle}>No destination found</Text>
+      <Text style={styles.emptyText}>Try searching by room code like C404 or lab name.</Text>
+    </View>
+  );
+}
 
 function PreviewStep({ destination, route, onBack, onStart, onScan }: { destination: Location; route: Route; onBack: () => void; onStart: () => void; onScan: () => void }) {
   return <ScrollView style={styles.screenScroll} contentContainerStyle={styles.previewContent} showsVerticalScrollIndicator={false}><View style={styles.topBar}><IconButton onPress={onBack} icon={<ArrowLeft color={colors.textPrimary} size={21} />} /><Text style={styles.topBarTitle}>Route preview</Text><View style={{ width: 40 }} /></View><Card style={styles.destinationCard}><View style={styles.destinationPin}><MapPin color={colors.textInverse} size={22} /></View><View style={styles.destinationCardCopy}><Text style={styles.cardEyebrow}>DESTINATION</Text><Text style={styles.cardTitle}>{destination.name}</Text><Text style={styles.cardMeta}>{getLocationTypeLabel(destination.type)} · {formatLocationSubtitle(destination)}</Text></View></Card><RoutePreviewMap route={route} destination={destination} /><View style={styles.statsCard}><Stat icon={<RouteIcon color={colors.primary[500]} size={18} />} value={`${route.distance}m`} label="Distance" /><View style={styles.statDivider} /><Stat icon={<Clock3 color={colors.accent[600]} size={18} />} value={`~${route.estimatedTime}s`} label="Walking time" /><View style={styles.statDivider} /><Stat icon={<ShieldCheck color={colors.success[600]} size={18} />} value="Indoor" label="Route type" /></View><Text style={styles.sectionTitle}>Route waypoints</Text><WaypointList route={route} currentIndex={-1} /><View style={styles.previewActions}><Button label="Start navigation" onPress={onStart} fullWidth size="lg" icon={<Play color={colors.textInverse} size={18} />} /><Button label="Scan my location first" onPress={onScan} variant="outline" fullWidth size="md" icon={<ScanLine color={colors.primary[500]} size={18} />} /></View></ScrollView>;
@@ -243,6 +543,19 @@ function RoutePreviewMap({ route, destination }: { route: Route; destination: Lo
 function WaypointList({ route, currentIndex }: { route: Route; currentIndex: number }) { return <View style={styles.waypointList}>{route.waypoints.map((waypoint, index) => { const complete = currentIndex >= 0 && index < currentIndex; const active = index === currentIndex; return <View key={waypoint.nodeId} style={styles.waypointRow}><View style={styles.waypointRail}>{complete ? <View style={styles.completeDot}><Check color={colors.textInverse} size={10} /></View> : <View style={[styles.waypointDot, active && styles.activeWaypointDot]} />}{index < route.waypoints.length - 1 && <View style={[styles.waypointLine, complete && styles.completeLine]} />}</View><Text style={[styles.waypointText, active && styles.activeWaypointText]}>{waypoint.label}</Text>{active && <Badge label="Next" variant="primary" />}</View>; })}</View>; }
 
 function LocalizeStep({ isScanning, onScan, onSkip }: { isScanning: boolean; onScan: () => void; onSkip: () => void }) {
+  const [permission, requestPermission] = useCameraPermissions();
+
+  const handleStartScan = () => {
+    if (!permission?.granted) {
+      requestPermission().then((res) => {
+        if (res.granted) onScan();
+        else onScan();
+      });
+    } else {
+      onScan();
+    }
+  };
+
   return (
     <ScrollView style={styles.screenScroll} contentContainerStyle={styles.centerStepContent} showsVerticalScrollIndicator={false}>
       <View style={styles.topBar}>
@@ -256,26 +569,29 @@ function LocalizeStep({ isScanning, onScan, onSkip }: { isScanning: boolean; onS
         <Text style={styles.pageSubtitle}>Point your camera at a room number, sign, or landmark.</Text>
       </View>
       <View style={[styles.cameraFrame, isScanning && styles.cameraFrameScanning]}>
+        {permission?.granted ? (
+          <CameraView style={StyleSheet.absoluteFill} facing="back" />
+        ) : null}
         <View style={styles.cameraCornerTopLeft} />
         <View style={styles.cameraCornerTopRight} />
         <View style={styles.cameraCornerBottomLeft} />
         <View style={styles.cameraCornerBottomRight} />
         {isScanning ? (
-          <>
-            <ScanLine color={colors.accent[500]} size={54} />
+          <View style={styles.scanOverlayContent}>
+            <ScanLine color={colors.accent[400]} size={54} />
             <Text style={styles.scanStatus}>Analyzing your surroundings...</Text>
             <Text style={styles.scanHint}>Keep the camera steady</Text>
-          </>
+          </View>
         ) : (
-          <>
-            <Camera color={colors.neutral[400]} size={48} />
-            <Text style={styles.cameraPlaceholderText}>Camera preview</Text>
-            <Text style={styles.scanHint}>Your camera will open when you start</Text>
-          </>
+          <View style={styles.scanOverlayContent}>
+            <Camera color={colors.neutral[300]} size={44} />
+            <Text style={styles.cameraPlaceholderText}>{permission?.granted ? 'Live Camera Feed Active' : 'Camera Preview'}</Text>
+            <Text style={styles.scanHint}>Tap below to start AI scanning</Text>
+          </View>
         )}
       </View>
       <View style={styles.bottomActions}>
-        <Button label={isScanning ? 'Scanning...' : 'Start scan'} onPress={onScan} loading={isScanning} fullWidth size="lg" />
+        <Button label={isScanning ? 'Scanning...' : 'Start scan'} onPress={handleStartScan} loading={isScanning} fullWidth size="lg" />
         <Button label="Skip and use demo location" onPress={onSkip} variant="ghost" fullWidth size="md" />
       </View>
     </ScrollView>
@@ -322,6 +638,150 @@ function ConfirmRow({ label, value }: { label: string; value: string }) {
   );
 }
 
+function getCardinalDirection(angle: number): string {
+  const norm = ((angle % 360) + 360) % 360;
+  if (norm >= 337.5 || norm < 22.5) return 'E';
+  if (norm >= 22.5 && norm < 67.5) return 'SE';
+  if (norm >= 67.5 && norm < 112.5) return 'S';
+  if (norm >= 112.5 && norm < 157.5) return 'SW';
+  if (norm >= 157.5 && norm < 202.5) return 'W';
+  if (norm >= 202.5 && norm < 247.5) return 'NW';
+  if (norm >= 247.5 && norm < 292.5) return 'N';
+  return 'NE';
+}
+
+function GoogleMapsNavGuideMap({
+  route,
+  destination,
+  progress,
+}: {
+  route: Route;
+  destination: Location;
+  progress: number;
+}) {
+  const [deviceHeading, setDeviceHeading] = useState<number | null>(null);
+
+  useEffect(() => {
+    let subscription: any;
+    Magnetometer.isAvailableAsync().then((available) => {
+      if (available) {
+        Magnetometer.setUpdateInterval(100);
+        subscription = Magnetometer.addListener((data) => {
+          let angle = Math.atan2(data.y, data.x) * (180 / Math.PI);
+          if (angle < 0) angle += 360;
+          setDeviceHeading(angle);
+        });
+      }
+    });
+    return () => {
+      if (subscription && subscription.remove) subscription.remove();
+    };
+  }, []);
+
+  const toX = (val: number) => (val / 100) * 758;
+  const toY = (val: number) => (val / 100) * 707;
+  const points = route.waypoints.map((waypoint) => `${toX(waypoint.position.x)},${toY(waypoint.position.y)}`).join(' ');
+
+  let userPx = toX(route.waypoints[0].position.x);
+  let userPy = toY(route.waypoints[0].position.y);
+  let destPx = toX(destination.position.x);
+  let destPy = toY(destination.position.y);
+  let targetNextPx = destPx;
+  let targetNextPy = destPy;
+
+  if (route.waypoints.length > 1) {
+    const numSegments = route.waypoints.length - 1;
+    const rawIdx = Math.min(progress * numSegments, numSegments);
+    const segIdx = Math.min(Math.floor(rawIdx), numSegments - 1);
+    const segT = rawIdx - segIdx;
+    const p1 = route.waypoints[segIdx].position;
+    const p2 = route.waypoints[segIdx + 1].position;
+    const userX = p1.x + (p2.x - p1.x) * segT;
+    const userY = p1.y + (p2.y - p1.y) * segT;
+    userPx = toX(userX);
+    userPy = toY(userY);
+
+    targetNextPx = toX(p2.x);
+    targetNextPy = toY(p2.y);
+  }
+
+  // Segment direction vector heading angle in degrees
+  const dx = targetNextPx - userPx;
+  const dy = targetNextPy - userPy;
+  const segmentAngleDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
+
+  const activeHeadingAngle = deviceHeading !== null ? deviceHeading : segmentAngleDeg;
+  const cardinalStr = getCardinalDirection(activeHeadingAngle);
+
+  // Compute dynamic viewBox zoomed in on active route corridor like Google Maps
+  const minX = Math.max(0, Math.min(userPx, destPx) - 160);
+  const minY = Math.max(0, Math.min(userPy, destPy) - 160);
+  const maxX = Math.min(758, Math.max(userPx, destPx) + 160);
+  const maxY = Math.min(707, Math.max(userPy, destPy) + 160);
+  const width = Math.max(340, maxX - minX);
+  const height = Math.max(260, maxY - minY);
+  const viewBoxStr = `${minX} ${minY} ${width} ${height}`;
+
+  return (
+    <View style={styles.googleNavMapContainer}>
+      <Svg width="100%" height="100%" viewBox={viewBoxStr} preserveAspectRatio="xMidYMid slice">
+        <Defs>
+          <RadialGradient id="gyroRadarBeam" cx="0%" cy="50%" r="100%" fx="0%" fy="50%">
+            <Stop offset="0%" stopColor="#2563EB" stopOpacity="0.65" />
+            <Stop offset="70%" stopColor="#60A5FA" stopOpacity="0.35" />
+            <Stop offset="100%" stopColor="#2563EB" stopOpacity="0" />
+          </RadialGradient>
+        </Defs>
+
+        <SvgImage href={SIT_4TH_FLOOR_IMAGE} x="0" y="0" width={758} height={707} preserveAspectRatio="xMidYMid slice" />
+
+        {/* Outer Glow Route Polyline */}
+        <Polyline points={points} fill="none" stroke="#2563EB" strokeWidth={16} strokeLinecap="round" strokeLinejoin="round" opacity={0.8} />
+        {/* Inner Core Bright Polyline */}
+        <Polyline points={points} fill="none" stroke="#60A5FA" strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" />
+
+        {/* Start Point Marker */}
+        <Circle cx={toX(route.waypoints[0].position.x)} cy={toY(route.waypoints[0].position.y)} r="12" fill="#10B981" stroke="#FFFFFF" strokeWidth="3" />
+
+        {/* Destination Red Pin */}
+        <Circle cx={destPx} cy={destPy} r="16" fill="#DC2626" stroke="#FFFFFF" strokeWidth="3" />
+        <Rect x={destPx + 12} y={destPy - 16} width={64} height={22} fill="rgba(15, 23, 42, 0.9)" rx={4} />
+        <SvgText x={destPx + 44} y={destPy - 2} fill="#FFFFFF" fontSize="12" fontWeight="800" textAnchor="middle">
+          {destination.id}
+        </SvgText>
+
+        {/* Gyroscope / Compass Directional Field-Of-View Radar Cone Beam & Motion Arrow Marker */}
+        <G transform={`rotate(${activeHeadingAngle}, ${userPx}, ${userPy})`}>
+          {/* Directional Radar Beam Cone pointing forward in heading direction */}
+          <Path
+            d={`M ${userPx} ${userPy} L ${userPx + 85} ${userPy - 45} A 95 95 0 0 1 ${userPx + 85} ${userPy + 45} Z`}
+            fill="url(#gyroRadarBeam)"
+          />
+          {/* Outer Pulsing Accuracy Aura */}
+          <Circle cx={userPx} cy={userPy} r="26" fill="rgba(37, 99, 235, 0.22)" />
+          {/* Blue Navigation Dot */}
+          <Circle cx={userPx} cy={userPy} r="13" fill="#2563EB" stroke="#FFFFFF" strokeWidth="3.5" />
+          <Circle cx={userPx} cy={userPy} r="4" fill="#FFFFFF" />
+
+          {/* White Directional Pointer Arrow indicating walking heading */}
+          <Polygon
+            points={`${userPx + 18},${userPy} ${userPx + 7},${userPy - 6} ${userPx + 10},${userPy} ${userPx + 7},${userPy + 6}`}
+            fill="#FFFFFF"
+          />
+        </G>
+      </Svg>
+
+      {/* Google Maps Live GPS & Gyroscope Status Badge */}
+      <View style={styles.googleMapLiveTag}>
+        <View style={styles.googleMapLiveDot} />
+        <Text style={styles.googleMapLiveText}>
+          GPS & GYRO GUIDE · {Math.round(activeHeadingAngle)}° {cardinalStr}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
 function ActiveNavigation({
   destination,
   route,
@@ -345,6 +805,7 @@ function ActiveNavigation({
   onArrive: () => void;
   onCancel: () => void;
 }) {
+  const insets = useSafeAreaInsets();
   const instruction =
     trackingState === 'off-route'
       ? 'You are off route'
@@ -355,69 +816,80 @@ function ActiveNavigation({
       : 'Continue straight';
 
   return (
-    <ScrollView style={styles.screenScroll} contentContainerStyle={styles.activeScrollContent} showsVerticalScrollIndicator={false}>
-      <View style={styles.activeHeader}>
-        <View>
-          <Text style={styles.cardEyebrow}>NAVIGATING TO</Text>
-          <Text style={styles.activeDestination}>{destination.name}</Text>
-          <Text style={styles.activeMeta}>Floor {destination.floor} · Wing {destination.wing}</Text>
-        </View>
-        <Pressable onPress={onCancel} style={styles.closeButton}>
-          <X color={colors.textSecondary} size={19} />
-        </Pressable>
-      </View>
+    <Modal visible transparent={false} animationType="fade" statusBarTranslucent onRequestClose={onCancel}>
+      <View style={styles.splitNavContainer}>
+        {/* TOP 70%: AR Camera Live View with 3D Blue Pathway Ribbon & White Arrows */}
+        <View style={styles.splitArSection}>
+          <ArPreview route={route} progress={progress} destination={destination} />
 
-      <Pressable onPress={onOpenImmersive} style={styles.activePreview}>
-        <ArPreview route={route} progress={progress} destination={destination} compact />
-        <View style={styles.tapToOpen}>
-          <MaximizeIcon />
-          <Text style={styles.tapText}>Tap to open AR navigation</Text>
-        </View>
-      </Pressable>
+          {/* Floating Top Navy Header Bar */}
+          <View style={[styles.immersiveTopNavyHeader, { paddingTop: Math.max(insets.top, 28) }]}>
+            <Pressable onPress={onCancel} style={styles.headerBackBtn}>
+              <ArrowLeft color="#FFFFFF" size={22} />
+            </Pressable>
+            <View style={styles.headerTitleWrap}>
+              <Text style={styles.headerTitleText} numberOfLines={1}>
+                {destination.id} · {destination.name}
+              </Text>
+              <Text style={styles.headerSubtitleText}>
+                Floor {destination.floor} · Wing {destination.wing}
+              </Text>
+            </View>
+            <View style={styles.headerDistancePill}>
+              <Text style={styles.headerDistanceValue}>{remainingDistance}m</Text>
+              <Text style={styles.headerDistanceLabel}>left</Text>
+            </View>
+          </View>
 
-      <View style={styles.instructionCard}>
-        <View style={[styles.instructionIcon, trackingState !== 'normal' && styles.instructionWarning]}>
-          {trackingState === 'normal' ? <ArrowRight color={colors.textInverse} size={24} /> : <ScanLine color={colors.textInverse} size={24} />}
+          {/* Floating Navigation Instruction Banner */}
+          <View style={[styles.arInstructionFloating, { top: Math.max(insets.top, 28) + 64 }]}>
+            <View style={[styles.arInstructionIcon, trackingState !== 'normal' && styles.instructionWarning]}>
+              {trackingState === 'normal' ? <ArrowRight color="#FFFFFF" size={22} /> : <ScanLine color="#FFFFFF" size={22} />}
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.arInstructionTitle}>{instruction}</Text>
+              <Text style={styles.arInstructionMeta}>
+                {trackingState === 'normal' ? `${remainingDistance} m remaining` : 'Scan surroundings'}
+              </Text>
+            </View>
+          </View>
         </View>
-        <View style={styles.instructionCopy}>
-          <Text style={styles.instructionTitle}>{instruction}</Text>
-          <Text style={styles.instructionDistance}>
-            {trackingState === 'normal' ? `${remainingDistance} m remaining` : 'Move your camera slowly to continue'}
-          </Text>
-        </View>
-        <Text style={styles.progressPercent}>{Math.round(progress * 100)}%</Text>
-      </View>
 
-      <View style={styles.progressTrack}>
-        <View style={[styles.progressFill, { width: `${Math.max(progress * 100, 5)}%` }]} />
-      </View>
+        {/* BOTTOM 30%: 2D Floor Map Guide like Google Maps */}
+        <View style={[styles.splitMapSection, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+          <View style={styles.splitMapHeader}>
+            <View style={styles.splitMapHeaderLeft}>
+              <Compass color={colors.primary[500]} size={16} />
+              <Text style={styles.splitMapTitle}>2D GOOGLE MAPS INDOOR GUIDE</Text>
+            </View>
+            <Badge label={`Step ${currentWaypointIndex + 1}/${route.waypoints.length}`} variant="primary" />
+          </View>
 
-      <View style={styles.activeWaypoints}>
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Route progress</Text>
-          <Text style={styles.remainingText}>{remainingDistance}m left</Text>
-        </View>
-        <WaypointList route={route} currentIndex={currentWaypointIndex} />
-      </View>
+          {/* 2D Evacuation Map View with Dynamic User Position Marker */}
+          <View style={styles.splitMapContainer}>
+            <GoogleMapsNavGuideMap route={route} destination={destination} progress={progress} />
+          </View>
 
-      <View style={styles.activeActions}>
-        <Button label="I've arrived" onPress={onArrive} variant="success" fullWidth size="lg" />
-        <View style={styles.secondaryActions}>
-          <Pressable onPress={() => onTrackingChange('normal')} style={styles.actionPill}>
-            <LocateFixed color={colors.primary[500]} size={17} />
-            <Text style={styles.actionPillText}>Recenter</Text>
-          </Pressable>
-          <Pressable onPress={() => onTrackingChange(trackingState === 'off-route' ? 'normal' : 'off-route')} style={styles.actionPill}>
-            <RouteIcon color={colors.primary[500]} size={17} />
-            <Text style={styles.actionPillText}>{trackingState === 'off-route' ? 'Continue' : 'Test off route'}</Text>
-          </Pressable>
-          <Pressable onPress={onCancel} style={styles.actionPill}>
-            <X color={colors.textSecondary} size={17} />
-            <Text style={styles.actionPillText}>Cancel</Text>
-          </Pressable>
+          {/* Bottom Action Controls */}
+          <View style={styles.splitActionRow}>
+            <Pressable onPress={() => onTrackingChange('normal')} style={styles.splitActionPill}>
+              <LocateFixed color={colors.primary[500]} size={16} />
+              <Text style={styles.splitActionPillText}>Recenter</Text>
+            </Pressable>
+
+            <Pressable onPress={onArrive} style={styles.splitArrivedBtn}>
+              <CheckCircle2 color="#FFFFFF" size={18} />
+              <Text style={styles.splitArrivedText}>I've Arrived</Text>
+            </Pressable>
+
+            <Pressable onPress={onCancel} style={styles.splitActionPill}>
+              <X color={colors.textSecondary} size={16} />
+              <Text style={styles.splitActionPillText}>End</Text>
+            </Pressable>
+          </View>
         </View>
       </View>
-    </ScrollView>
+    </Modal>
   );
 }
 
@@ -445,82 +917,117 @@ function ImmersiveNavigation({
   onArrive: () => void;
 }) {
   const insets = useSafeAreaInsets();
-  const instruction = trackingState === 'off-route' ? 'You are off route' : trackingState === 'tracking-lost' ? 'Tracking lost' : 'Continue straight';
+  const instruction =
+    trackingState === 'off-route'
+      ? 'You are off route'
+      : trackingState === 'tracking-lost'
+      ? 'Tracking lost'
+      : 'Continue straight';
 
   return (
-    <View style={styles.immersive}>
-      <View style={[styles.immersiveTop, { paddingTop: insets.top + spacing[8] }]}>
-        <IconButton onPress={onClose} icon={<ArrowLeft color={colors.textInverse} size={21} />} />
-        <View style={styles.immersiveTitle}>
-          <Text style={styles.immersiveDestination}>{destination.id}</Text>
-          <Text style={styles.immersiveMeta}>Floor {destination.floor} · Wing {destination.wing}</Text>
+    <Modal visible transparent={false} animationType="fade" statusBarTranslucent onRequestClose={onClose}>
+      <View style={styles.immersiveModalContainer}>
+        {/* 100% Full-Screen Live AR Camera */}
+        <View style={StyleSheet.absoluteFill}>
+          <ArPreview route={route} progress={progress} destination={destination} />
         </View>
-        <View style={styles.distancePill}>
-          <Text style={styles.distancePillValue}>{remainingDistance}m</Text>
-          <Text style={styles.distancePillLabel}>left</Text>
+
+        {/* Top Solid Navy Header Bar Matching Reference Photo */}
+        <View style={[styles.immersiveTopNavyHeader, { paddingTop: Math.max(insets.top, 28) }]}>
+          <Pressable onPress={onClose} style={styles.headerBackBtn}>
+            <ArrowLeft color="#FFFFFF" size={22} />
+          </Pressable>
+          <View style={styles.headerTitleWrap}>
+            <Text style={styles.headerTitleText} numberOfLines={1}>
+              {destination.id} · {destination.name}
+            </Text>
+            <Text style={styles.headerSubtitleText}>
+              Floor {destination.floor} · Wing {destination.wing}
+            </Text>
+          </View>
+          <View style={styles.headerDistancePill}>
+            <Text style={styles.headerDistanceValue}>{remainingDistance}m</Text>
+            <Text style={styles.headerDistanceLabel}>left</Text>
+          </View>
         </View>
-      </View>
-      <View style={styles.arView}>
-        <ArPreview route={route} progress={progress} destination={destination} />
-        <View style={styles.arTopLabel}>
-          <View style={styles.arLiveDot} />
-          <Text style={styles.arLiveText}>AR PREVIEW</Text>
-        </View>
-        <View style={styles.arInstruction}>
+
+        {/* Floating Instruction Banner Overlay */}
+        <View style={[styles.arInstructionFloating, { top: Math.max(insets.top, 28) + 64 }]}>
           <View style={[styles.arInstructionIcon, trackingState !== 'normal' && styles.instructionWarning]}>
-            {trackingState === 'normal' ? <ArrowRight color={colors.textInverse} size={25} /> : <ScanLine color={colors.textInverse} size={25} />}
+            {trackingState === 'normal' ? <ArrowRight color="#FFFFFF" size={22} /> : <ScanLine color="#FFFFFF" size={22} />}
           </View>
-          <View>
+          <View style={{ flex: 1 }}>
             <Text style={styles.arInstructionTitle}>{instruction}</Text>
-            <Text style={styles.arInstructionMeta}>{trackingState === 'normal' ? `${remainingDistance} m` : 'Scan your surroundings'}</Text>
+            <Text style={styles.arInstructionMeta}>{trackingState === 'normal' ? `${remainingDistance} m remaining` : 'Scan surroundings'}</Text>
           </View>
         </View>
-      </View>
-      <View style={[styles.miniMapPanel, { paddingBottom: Math.max(insets.bottom, spacing[16]) }]}>
-        <View style={styles.miniMapHeader}>
-          <Text style={styles.miniMapTitle}>2D FLOOR MAP</Text>
-          <Text style={styles.miniMapMeta}>Floor 4 · Wing {destination.wing}</Text>
-        </View>
-        <RoutePreviewMap route={route} destination={destination} />
-        <View style={styles.miniMapActions}>
-          <Pressable onPress={onRecenter} style={styles.mapAction}>
-            <LocateFixed color={colors.primary[500]} size={16} />
-            <Text style={styles.mapActionText}>Recenter</Text>
+
+        {/* Bottom Solid Navy Footer Bar Matching Reference Photo */}
+        <View style={[styles.immersiveNavyFooter, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+          <Pressable onPress={() => { onClose(); router.push('/(tabs)/home'); }} style={styles.footerIconBtn}>
+            <Home color="#FFFFFF" size={26} />
           </Pressable>
-          <Pressable onPress={() => onTrackingChange(trackingState === 'tracking-lost' ? 'normal' : 'tracking-lost')} style={styles.mapAction}>
-            <ScanLine color={colors.primary[500]} size={16} />
-            <Text style={styles.mapActionText}>{trackingState === 'tracking-lost' ? 'Resume tracking' : 'Tracking'}</Text>
+          <Pressable onPress={() => { onClose(); router.push('/(tabs)/profile'); }} style={styles.footerIconBtn}>
+            <User color="#FFFFFF" size={26} />
           </Pressable>
-          <Pressable onPress={onArrive} style={styles.mapAction}>
-            <CheckCircle2 color={colors.success[600]} size={16} />
-            <Text style={styles.mapActionText}>Arrived</Text>
+          <Pressable onPress={onRecenter} style={styles.footerIconBtn}>
+            <Plus color="#FFFFFF" size={26} />
+          </Pressable>
+          <Pressable onPress={onArrive} style={styles.footerArrivedBtn}>
+            <CheckCircle2 color="#FFFFFF" size={20} />
+            <Text style={styles.footerArrivedText}>Arrived</Text>
           </Pressable>
         </View>
       </View>
-    </View>
+    </Modal>
   );
 }
 
 function ArPreview({ route, progress, destination, compact = false }: { route: Route; progress: number; destination: Location; compact?: boolean }) {
-  const current = route.waypoints[Math.min(route.waypoints.length - 1, Math.floor(progress * route.waypoints.length))];
+  const [permission, requestPermission] = useCameraPermissions();
+
+  useEffect(() => {
+    if (!compact && permission && !permission.granted) {
+      requestPermission();
+    }
+  }, [compact, permission]);
+
+  const renderArHud = () => (
+    <View style={StyleSheet.absoluteFill}>
+      <Svg style={StyleSheet.absoluteFill} viewBox="0 0 400 800" preserveAspectRatio="none">
+        {/* Bold 3D Blue Perspective Pathway Ribbon extending down the hallway floor */}
+        <Polygon points="10,780 390,780 235,420 165,420" fill="#1E64B0" opacity={0.96} />
+        <Polygon points="20,780 380,780 232,422 168,422" fill="#2563EB" opacity={0.65} />
+
+        {/* White Sequential Directional Arrows pointing straight forward */}
+        {/* Arrow 1 (Bottom / Nearest - Largest) */}
+        <Path d="M 200 660 L 224 692 H 212 V 724 H 188 V 692 H 176 Z" fill="#FFFFFF" />
+        {/* Arrow 2 (Middle) */}
+        <Path d="M 200 535 L 216 560 H 208 V 584 H 192 V 560 H 184 Z" fill="#FFFFFF" />
+        {/* Arrow 3 (Horizon / Furthest - Smallest) */}
+        <Path d="M 200 435 L 209 452 H 204 V 468 H 196 V 452 H 191 Z" fill="#FFFFFF" />
+
+        {/* Floating Target Horizon Line & Destination Door Badge */}
+        <Line x1="140" y1="410" x2="260" y2="410" stroke="#FFFFFF" strokeWidth="2" strokeDasharray="4,4" />
+        <Rect x="120" y="365" width="160" height="34" rx="17" fill="#1C3D70" stroke="#FFFFFF" strokeWidth="1.5" />
+        <SvgText x="200" y="387" fill="#FFFFFF" fontSize="13" fontWeight="800" textAnchor="middle">
+          {destination.id} Door
+        </SvgText>
+      </Svg>
+    </View>
+  );
+
   return (
     <View style={[styles.arCanvas, compact && styles.arCanvasCompact]}>
-      <View style={styles.arGlow} />
-      <View style={styles.arCorridorLine} />
-      <View style={styles.arArrowLarge}>
-        <Navigation color="#FFFFFF" size={compact ? 34 : 64} fill="#2F8BF3" />
-      </View>
-      <View style={styles.arMarker}>
-        <MapPin color="#FFFFFF" size={compact ? 16 : 22} fill="#EF4444" />
-        <Text style={styles.arMarkerText}>{destination.id} · {current?.label ?? 'Route'}</Text>
-      </View>
-      <View style={styles.arChevronOne}>
-        <ChevronRight color="#8BC4FF" size={compact ? 30 : 48} />
-      </View>
-      <View style={styles.arChevronTwo}>
-        <ChevronRight color="#4AA4FF" size={compact ? 24 : 40} />
-      </View>
-      <Text style={styles.arDistance}>{Math.max(0, Math.round(41 * (1 - progress)))}m</Text>
+      {permission?.granted ? (
+        <CameraView style={StyleSheet.absoluteFill} facing="back">
+          {renderArHud()}
+        </CameraView>
+      ) : (
+        <Pressable onPress={() => requestPermission()} style={StyleSheet.absoluteFill}>
+          {renderArHud()}
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -559,7 +1066,7 @@ function ArrivalStep({ destination, onDone }: { destination: Location; onDone: (
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   screenScroll: { flex: 1 },
-  searchContent: { paddingHorizontal: spacing[20], paddingTop: spacing[16], paddingBottom: spacing[32] },
+  searchContent: { paddingHorizontal: spacing[20], paddingTop: spacing[16], paddingBottom: 110 },
   searchHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing[24] },
   eyebrow: { ...typography.label, color: colors.primary[500], letterSpacing: 1.1 },
   pageTitle: { ...typography.heading1, color: colors.textPrimary, marginTop: spacing[4] },
@@ -567,12 +1074,175 @@ const styles = StyleSheet.create({
   headingMark: { width: 46, height: 46, borderRadius: 23, backgroundColor: colors.primary[500], alignItems: 'center', justifyContent: 'center' },
   searchBox: { flexDirection: 'row', alignItems: 'center', gap: spacing[8], paddingHorizontal: spacing[16], paddingVertical: spacing[16], backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.primary[200], borderRadius: radius.lg },
   searchInput: { flex: 1, ...typography.body, color: colors.textPrimary },
-  quickBanner: { flexDirection: 'row', alignItems: 'center', gap: spacing[12], backgroundColor: colors.primary[50], borderRadius: radius.lg, padding: spacing[16], marginTop: spacing[20] },
-  quickIcon: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  scanInputBtn: {
+    padding: 4,
+  },
+  categoryPillsScroll: {
+    gap: spacing[8],
+    paddingTop: spacing[12],
+    paddingBottom: spacing[4],
+  },
+  categoryPill: {
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: radius.full,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  categoryPillActive: {
+    backgroundColor: colors.primary[500],
+    borderColor: colors.primary[600],
+  },
+  categoryPillText: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    fontWeight: '600',
+  },
+  categoryPillTextActive: {
+    color: '#FFFFFF',
+    fontWeight: '700',
+  },
+  quickBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[12],
+    backgroundColor: colors.primary[50],
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderColor: colors.primary[200],
+    padding: spacing[16],
+    marginTop: spacing[16],
+  },
+  quickIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   quickCopy: { flex: 1 },
-  quickTitle: { ...typography.bodyMedium, color: colors.primary[700] },
-  quickText: { ...typography.caption, color: colors.primary[600], marginTop: spacing[4] },
-  resultsSection: { marginTop: spacing[24] },
+  quickTitle: { ...typography.bodyMedium, color: colors.primary[700], fontWeight: '700' },
+  quickText: { ...typography.caption, color: colors.primary[600], marginTop: 2, fontSize: 11 },
+  historySection: {
+    marginTop: spacing[20],
+  },
+  historyHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 10,
+  },
+  historyTitleWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  historySectionTitle: {
+    ...typography.label,
+    color: colors.textSecondary,
+    letterSpacing: 0.8,
+    fontSize: 11,
+  },
+  clearHistoryBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  clearHistoryText: {
+    ...typography.caption,
+    color: colors.textTertiary,
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  historyList: {
+    gap: spacing[8],
+  },
+  historyCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
+    padding: spacing[12],
+    gap: spacing[12],
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.03,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  historyIconBox: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: colors.primary[50],
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  historyInfo: {
+    flex: 1,
+  },
+  historyTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  historyName: {
+    ...typography.bodyMedium,
+    color: colors.textPrimary,
+    fontWeight: '700',
+    flex: 1,
+    marginRight: 8,
+  },
+  historyTime: {
+    ...typography.caption,
+    color: colors.textTertiary,
+    fontSize: 11,
+  },
+  historyMeta: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    fontSize: 11,
+    marginTop: 2,
+  },
+  historyNavBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: colors.primary[500],
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: radius.full,
+  },
+  historyNavBtnText: {
+    ...typography.caption,
+    color: '#FFFFFF',
+    fontWeight: '700',
+    fontSize: 11,
+  },
+  emptyHistoryCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
+    padding: spacing[16],
+  },
+  emptyHistoryText: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    flex: 1,
+  },
+  resultsSection: { marginTop: spacing[20] },
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 10,
+  },
+  popularGrid: {
+    gap: spacing[8],
+  },
   sectionTitle: { ...typography.label, color: colors.textSecondary, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: spacing[8] },
   destinationRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg, padding: spacing[12], marginBottom: spacing[8] },
   destinationIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primary[50], alignItems: 'center', justifyContent: 'center', marginRight: spacing[12] },
@@ -582,7 +1252,7 @@ const styles = StyleSheet.create({
   emptySearch: { alignItems: 'center', paddingVertical: spacing[40], paddingHorizontal: spacing[24] },
   emptyTitle: { ...typography.title, color: colors.textPrimary, marginTop: spacing[12] },
   emptyText: { ...typography.caption, color: colors.textSecondary, textAlign: 'center', marginTop: spacing[4] },
-  previewContent: { paddingHorizontal: spacing[20], paddingBottom: spacing[32] },
+  previewContent: { paddingHorizontal: spacing[20], paddingBottom: 110 },
   topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: spacing[8], marginBottom: spacing[12] },
   topBarTitle: { ...typography.title, color: colors.textPrimary },
   destinationCard: { flexDirection: 'row', alignItems: 'center', padding: spacing[16], marginBottom: spacing[16] },
@@ -591,9 +1261,9 @@ const styles = StyleSheet.create({
   cardEyebrow: { ...typography.label, color: colors.textSecondary, letterSpacing: 0.7 },
   cardTitle: { ...typography.title, color: colors.textPrimary, marginTop: spacing[4] },
   cardMeta: { ...typography.caption, color: colors.textSecondary, marginTop: spacing[4] },
-  previewMap: { height: 155, backgroundColor: '#F2F6F8', borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg, overflow: 'hidden', marginBottom: spacing[16] },
-  mapOverlayLabel: { position: 'absolute', left: spacing[12], bottom: spacing[8], flexDirection: 'row', alignItems: 'center', gap: spacing[4], backgroundColor: 'rgba(255,255,255,0.94)', paddingHorizontal: spacing[8], paddingVertical: spacing[4], borderRadius: radius.full },
-  mapOverlayText: { ...typography.caption, color: colors.primary[600], fontWeight: '600' },
+  previewMap: { height: 180, backgroundColor: '#F2F6F8', borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg, overflow: 'hidden', marginBottom: spacing[16] },
+  mapOverlayLabel: { position: 'absolute', right: 10, top: 10, flexDirection: 'row', alignItems: 'center', gap: spacing[4], backgroundColor: 'rgba(255,255,255,0.92)', paddingHorizontal: 10, paddingVertical: spacing[4], borderRadius: radius.full, zIndex: 5 },
+  mapOverlayText: { ...typography.caption, color: colors.primary[700], fontWeight: '700', fontSize: 11 },
   statsCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg, paddingVertical: spacing[16], marginBottom: spacing[24] },
   stat: { flex: 1, alignItems: 'center', gap: spacing[4] },
   statValue: { ...typography.bodyMedium, color: colors.textPrimary },
@@ -610,7 +1280,7 @@ const styles = StyleSheet.create({
   waypointText: { ...typography.body, color: colors.textSecondary, flex: 1, marginLeft: spacing[8] },
   activeWaypointText: { color: colors.textPrimary, fontWeight: '600' },
   previewActions: { gap: spacing[8], marginTop: spacing[4] },
-  centerStepContent: { paddingHorizontal: spacing[20], paddingTop: spacing[8], paddingBottom: spacing[32] },
+  centerStepContent: { paddingHorizontal: spacing[20], paddingTop: spacing[8], paddingBottom: 110 },
   centerIntro: { alignItems: 'center', paddingTop: spacing[12] },
   scanIcon: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.primary[50], alignItems: 'center', justifyContent: 'center', marginBottom: spacing[12] },
   cameraFrame: { height: 210, backgroundColor: '#17232D', borderRadius: radius.xl, marginVertical: spacing[16], alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
@@ -630,14 +1300,14 @@ const styles = StyleSheet.create({
   confirmLabel: { ...typography.body, color: colors.textSecondary },
   confirmValue: { ...typography.bodyMedium, color: colors.textPrimary },
   confirmDivider: { height: 1, backgroundColor: colors.border },
-  activeScrollContent: { paddingHorizontal: spacing[20], paddingTop: spacing[8], paddingBottom: spacing[32] },
+  activeScrollContent: { paddingHorizontal: spacing[20], paddingTop: spacing[8], paddingBottom: 110 },
   activeHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: spacing[8] },
   activeDestination: { ...typography.title, color: colors.textPrimary, marginTop: spacing[4] },
   activeMeta: { ...typography.caption, color: colors.textSecondary, marginTop: spacing[4] },
   closeButton: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.neutral[100], alignItems: 'center', justifyContent: 'center' },
-  activePreview: { height: 190, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: '#0F2031', position: 'relative', marginTop: spacing[8] },
-  tapToOpen: { position: 'absolute', bottom: spacing[12], alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: spacing[8], backgroundColor: 'rgba(0,0,0,0.48)', paddingHorizontal: spacing[12], paddingVertical: spacing[8], borderRadius: radius.full },
-  tapText: { ...typography.caption, color: colors.textInverse, fontWeight: '600' },
+  activePreview: { height: 180, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: '#0F2031', position: 'relative', marginTop: spacing[8] },
+  tapToOpen: { position: 'absolute', bottom: 10, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(15, 23, 42, 0.85)', borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.15)', paddingHorizontal: 14, paddingVertical: 7, borderRadius: radius.full },
+  tapText: { ...typography.caption, color: colors.textInverse, fontWeight: '600', fontSize: 12 },
   maximizeIcon: { width: 13, height: 13, flexDirection: 'row', flexWrap: 'wrap', gap: 3 },
   instructionCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg, padding: spacing[12], marginTop: spacing[12] },
   instructionIcon: { width: 45, height: 45, borderRadius: 23, backgroundColor: colors.primary[500], alignItems: 'center', justifyContent: 'center', marginRight: spacing[12] },
@@ -652,43 +1322,165 @@ const styles = StyleSheet.create({
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   remainingText: { ...typography.caption, color: colors.primary[500], fontWeight: '600' },
   activeActions: { marginTop: spacing[8], gap: spacing[8] },
-  secondaryActions: { flexDirection: 'row', justifyContent: 'space-between' },
-  actionPill: { flexDirection: 'row', alignItems: 'center', gap: spacing[4], paddingVertical: spacing[8], paddingHorizontal: spacing[8] },
-  actionPillText: { ...typography.caption, color: colors.textSecondary },
-  immersive: { ...StyleSheet.absoluteFill, backgroundColor: '#07131F', zIndex: 10 },
-  immersiveTop: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing[16], paddingBottom: spacing[12] },
-  immersiveTitle: { flex: 1, marginLeft: spacing[8] },
-  immersiveDestination: { ...typography.title, color: colors.textInverse },
-  immersiveMeta: { ...typography.caption, color: colors.neutral[300], marginTop: spacing[2] },
-  distancePill: { alignItems: 'flex-end' },
-  distancePillValue: { ...typography.heading2, color: colors.textInverse },
-  distancePillLabel: { ...typography.caption, color: colors.neutral[400] },
-  arView: { flex: 1, position: 'relative', overflow: 'hidden' },
-  arTopLabel: { position: 'absolute', top: spacing[12], left: spacing[16], flexDirection: 'row', alignItems: 'center', gap: spacing[4], backgroundColor: 'rgba(0,0,0,0.38)', paddingHorizontal: spacing[8], paddingVertical: spacing[4], borderRadius: radius.full },
-  arLiveDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.success[400] },
-  arLiveText: { ...typography.caption, color: colors.textInverse, fontWeight: '600' },
-  arInstruction: { position: 'absolute', top: spacing[56], alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: spacing[8], backgroundColor: 'rgba(0,0,0,0.48)', paddingHorizontal: spacing[16], paddingVertical: spacing[8], borderRadius: radius.lg },
+  secondaryActions: { flexDirection: 'row', justifyContent: 'space-between', marginTop: spacing[4] },
+  actionPill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 10, paddingHorizontal: 14, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.full },
+  splitNavContainer: { flex: 1, backgroundColor: '#0A192F', position: 'relative' },
+  splitArSection: { height: '70%', position: 'relative', overflow: 'hidden' },
+  splitMapSection: {
+    height: '30%',
+    backgroundColor: colors.surface,
+    borderTopLeftRadius: radius.xl,
+    borderTopRightRadius: radius.xl,
+    paddingHorizontal: spacing[16],
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    justifyContent: 'space-between',
+  },
+  splitMapHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
+  splitMapHeaderLeft: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  splitMapTitle: { ...typography.label, color: colors.textPrimary, letterSpacing: 0.8, fontSize: 11 },
+  splitMapMeta: { ...typography.caption, color: colors.textSecondary, fontSize: 11 },
+  splitMapContainer: { flex: 1, borderRadius: radius.lg, overflow: 'hidden', marginBottom: 6, borderWidth: 1, borderColor: colors.border },
+  googleNavMapContainer: { flex: 1, backgroundColor: '#F2F6F8', borderRadius: radius.lg, overflow: 'hidden', position: 'relative' },
+  googleMapLiveTag: {
+    position: 'absolute',
+    top: 8,
+    left: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(15, 23, 42, 0.85)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: radius.full,
+  },
+  googleMapLiveDot: { width: 7, height: 7, borderRadius: 3.5, backgroundColor: '#10B981' },
+  googleMapLiveText: { ...typography.caption, color: '#FFFFFF', fontSize: 10, fontWeight: '700' },
+  splitActionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', gap: spacing[8], paddingTop: 2 },
+  splitActionPill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, paddingHorizontal: 14, backgroundColor: colors.neutral[100], borderRadius: radius.full },
+  splitActionPillText: { ...typography.caption, color: colors.textPrimary, fontWeight: '700', fontSize: 12 },
+  splitArrivedBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.success[600], paddingHorizontal: spacing[16], paddingVertical: 10, borderRadius: radius.full },
+  splitArrivedText: { ...typography.bodyMedium, color: '#FFFFFF', fontWeight: '700', fontSize: 13 },
+  immersiveModalContainer: { flex: 1, backgroundColor: '#0A192F', position: 'relative' },
+  immersiveTopNavyHeader: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#1C3D70',
+    paddingHorizontal: spacing[16],
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255, 255, 255, 0.15)',
+    zIndex: 50,
+  },
+  headerBackBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: spacing[12],
+  },
+  headerTitleWrap: { flex: 1 },
+  headerTitleText: { ...typography.title, color: '#FFFFFF', fontSize: 17 },
+  headerSubtitleText: { ...typography.caption, color: 'rgba(255, 255, 255, 0.75)', marginTop: 2 },
+  headerDistancePill: {
+    alignItems: 'flex-end',
+    backgroundColor: 'rgba(255, 255, 255, 0.18)',
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: radius.md,
+  },
+  headerDistanceValue: { ...typography.bodyMedium, color: '#FFFFFF', fontWeight: '800' },
+  headerDistanceLabel: { ...typography.caption, color: 'rgba(255, 255, 255, 0.75)', fontSize: 10 },
+  arInstructionFloating: { position: 'absolute', alignSelf: 'center', width: '88%', flexDirection: 'row', alignItems: 'center', gap: spacing[12], backgroundColor: 'rgba(15, 30, 55, 0.88)', borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.2)', paddingHorizontal: spacing[16], paddingVertical: 10, borderRadius: radius.xl, zIndex: 10 },
   arInstructionIcon: { width: 38, height: 38, borderRadius: 19, backgroundColor: '#2F8BF3', alignItems: 'center', justifyContent: 'center' },
   arInstructionTitle: { ...typography.bodyMedium, color: colors.textInverse },
   arInstructionMeta: { ...typography.caption, color: colors.neutral[300], marginTop: spacing[2] },
-  miniMapPanel: { backgroundColor: colors.surface, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, paddingHorizontal: spacing[16], paddingTop: spacing[12] },
-  miniMapHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  miniMapTitle: { ...typography.label, color: colors.textPrimary, letterSpacing: 0.8 },
-  miniMapMeta: { ...typography.caption, color: colors.textSecondary },
-  miniMapActions: { flexDirection: 'row', justifyContent: 'space-between', marginTop: spacing[8] },
-  mapAction: { flexDirection: 'row', alignItems: 'center', gap: spacing[4], paddingVertical: spacing[8] },
-  mapActionText: { ...typography.caption, color: colors.textSecondary },
-  arCanvas: { flex: 1, backgroundColor: '#13283A', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
-  arCanvasCompact: { height: 190 },
+  immersiveNavyFooter: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    backgroundColor: '#1C3D70',
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255, 255, 255, 0.15)',
+    paddingHorizontal: spacing[16],
+    paddingTop: 14,
+    zIndex: 10,
+  },
+  scanOverlayContent: { alignItems: 'center', zIndex: 10 },
+  footerIconBtn: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  footerArrivedBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: colors.success[600],
+    paddingHorizontal: spacing[16],
+    paddingVertical: 12,
+    borderRadius: radius.full,
+  },
+  footerArrivedText: { ...typography.bodyMedium, color: '#FFFFFF', fontWeight: '700' },
+  arCanvas: { flex: 1, backgroundColor: '#0F2031', overflow: 'hidden', alignItems: 'center', justifyContent: 'center', position: 'relative' },
+  arCanvasCompact: { height: 180 },
   arGlow: { position: 'absolute', width: '90%', height: '55%', bottom: '-5%', backgroundColor: '#1D5B8B', opacity: 0.46, transform: [{ perspective: 500 }, { rotateX: '58deg' }], borderRadius: radius.xl },
   arCorridorLine: { position: 'absolute', width: 3, height: '74%', backgroundColor: '#4AA4FF', opacity: 0.65, top: '12%' },
-  arArrowLarge: { width: 86, height: 86, borderRadius: 43, backgroundColor: '#2F8BF3', alignItems: 'center', justifyContent: 'center', shadowColor: '#2F8BF3', shadowOpacity: 0.8, shadowRadius: 20, elevation: 8 },
-  arMarker: { position: 'absolute', top: '25%', alignItems: 'center', gap: spacing[4] },
-  arMarkerText: { ...typography.caption, color: colors.textInverse, backgroundColor: 'rgba(0,0,0,0.42)', paddingHorizontal: spacing[8], paddingVertical: spacing[4], borderRadius: radius.sm },
+  arArrowLarge: { width: 72, height: 72, borderRadius: 36, backgroundColor: '#2F8BF3', alignItems: 'center', justifyContent: 'center', shadowColor: '#2F8BF3', shadowOpacity: 0.8, shadowRadius: 16, elevation: 6 },
+  arMarker: { position: 'absolute', top: spacing[12], alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(15, 23, 42, 0.78)', borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.2)', paddingHorizontal: spacing[12], paddingVertical: 5, borderRadius: radius.full, zIndex: 10 },
+  arMarkerText: { ...typography.caption, color: colors.textInverse, fontWeight: '700', fontSize: 11 },
+  ar3dNodePin: {
+    position: 'absolute',
+    top: '32%',
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(37, 99, 235, 0.88)',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: radius.full,
+    shadowColor: '#2563EB',
+    shadowOpacity: 0.6,
+    shadowRadius: 10,
+    elevation: 8,
+    zIndex: 12,
+  },
+  ar3dNodeDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#FFFFFF' },
+  ar3dNodeText: { ...typography.caption, color: colors.textInverse, fontWeight: '700', fontSize: 11 },
+  arDistancePill: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
+    backgroundColor: 'rgba(15, 23, 42, 0.85)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.2)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: radius.md,
+    zIndex: 10,
+  },
+  arDistanceText: { ...typography.caption, color: colors.textInverse, fontWeight: '700' },
   arChevronOne: { position: 'absolute', bottom: '24%', transform: [{ rotate: '90deg' }] },
   arChevronTwo: { position: 'absolute', bottom: '12%', transform: [{ rotate: '90deg' }] },
-  arDistance: { position: 'absolute', bottom: spacing[20], right: spacing[20], ...typography.heading2, color: colors.textInverse },
-  arrivalContent: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing[32], paddingVertical: spacing[32] },
+  arDistance: { position: 'absolute', top: spacing[12], right: spacing[12], ...typography.heading2, color: colors.textInverse, backgroundColor: 'rgba(15, 23, 42, 0.75)', paddingHorizontal: 10, paddingVertical: spacing[4], borderRadius: radius.md, zIndex: 10 },
+  arrivalContent: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing[32], paddingVertical: 110 },
   arrivalIcon: { width: 112, height: 112, borderRadius: 56, backgroundColor: colors.success[50], alignItems: 'center', justifyContent: 'center' },
   arrivalTitle: { ...typography.display, color: colors.textPrimary, textAlign: 'center', marginTop: spacing[24] },
   arrivalName: { ...typography.heading1, color: colors.primary[500], textAlign: 'center', marginTop: spacing[8] },
