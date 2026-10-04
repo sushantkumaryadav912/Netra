@@ -10,8 +10,9 @@ import {
   Plus,
   Search,
   X,
+  Info,
 } from 'lucide-react-native';
-import Svg, { Circle, G, Line, Polygon, Rect, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, G, Line, Path, Polygon, Rect, Text as SvgText } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Card, IconButton } from '@/src/components/ui';
 import { getMapDataProvider } from '@/src/data/MapDataProvider';
@@ -21,9 +22,7 @@ import type { Location, LocationType } from '@/src/types';
 
 const MAP_WIDTH = 900;
 const MAP_HEIGHT = 560;
-const SCALE = 9.2;
-const ORIGIN_X = 0;
-const ORIGIN_Y = -4;
+const SCALE = 8.8;
 
 const TYPE_COLORS: Record<LocationType, string> = {
   classroom: colors.primary[500],
@@ -46,7 +45,7 @@ const TYPE_COLORS: Record<LocationType, string> = {
 const FILTERS: Array<{ label: string; type: LocationType }> = [
   { label: 'Classrooms', type: 'classroom' },
   { label: 'Labs', type: 'lab' },
-  { label: 'Facilities', type: 'library' },
+  { label: 'Facilities', type: 'other' },
   { label: 'Stairs & lifts', type: 'staircase' },
 ];
 
@@ -75,8 +74,8 @@ export default function MapScreen() {
     });
   }, [graph, selectedFloor]);
 
-  const toX = (value: number) => (value - ORIGIN_X) * SCALE * zoom + 32;
-  const toY = (value: number) => (value - ORIGIN_Y) * SCALE * zoom + 24;
+  const toX = (value: number) => value * SCALE * zoom + 50;
+  const toY = (value: number) => value * SCALE * zoom + 20;
 
   const openNavigation = (location: Location) => {
     router.push({ pathname: '/(tabs)/navigate', params: { destinationId: location.id } });
@@ -122,62 +121,141 @@ export default function MapScreen() {
           <View style={styles.mapTopBar}>
             <View style={styles.mapTitleRow}>
               <View style={styles.liveDot} />
-              <Text style={styles.mapTopTitle}>Interactive floor plan</Text>
+              <Text style={styles.mapTopTitle}>Symbiosis Institute of Technology</Text>
             </View>
-            <Text style={styles.mapTopMeta}>Wing A–E</Text>
+            <Text style={styles.mapTopMeta}>Fourth Floor Evacuation Plan</Text>
           </View>
           <View style={styles.mapViewport}>
-            <Svg width="100%" height={360} viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}>
-              <Rect width={MAP_WIDTH} height={MAP_HEIGHT} fill="#EEF3F6" />
-              <Polygon points="92,52 620,52 778,160 778,430 116,430" fill="#FFFDF5" stroke="#D9CDB8" strokeWidth={4} />
-              <Polygon points="115,76 610,76 710,150 710,184 164,184" fill="#F1D9D5" stroke="#C8AAA2" strokeWidth={2} />
-              <Polygon points="165,184 710,184 710,397 165,397" fill="#F2D9D4" stroke="#C8AAA2" strokeWidth={2} />
-              <Polygon points="165,184 710,184 676,340 232,340" fill="#F4E98A" stroke="#D2C56D" strokeWidth={2} />
-              <Polygon points="92,300 178,300 178,396 116,430 76,382" fill="#D2E8F2" stroke="#A2C0CE" strokeWidth={2} />
-              <Polygon points="76,382 150,348 198,430 116,430" fill="#263C76" opacity={0.95} />
-              <Polygon points="82,200 170,184 202,285 120,320" fill="#2E8B6A" opacity={0.95} />
+            <Svg width="100%" height={380} viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}>
+              {/* Background Canvas */}
+              <Rect width={MAP_WIDTH} height={MAP_HEIGHT} fill="#F8FAFC" rx={12} />
 
+              {/* Red Evacuation Frame */}
+              <Rect x="15" y="15" width="870" height="530" fill="none" stroke="#B91C1C" strokeWidth={3} rx={8} />
+
+              {/* Central Yellow Open Space Courtyard */}
+              <Polygon
+                points="330,110 670,170 650,410 400,410 310,310"
+                fill="#FACC15"
+                stroke="#CA8A04"
+                strokeWidth={3}
+              />
+              <SvgText x="470" y="260" fill="#854D0E" fontSize="16" fontWeight="700" textAnchor="middle">
+                OPEN SPACE
+              </SvgText>
+
+              {/* Computer Science Dept Wings (Pink Areas) */}
+              <Polygon points="210,270 340,90 400,50 440,80 320,290" fill="#F43F5E" fillOpacity={0.4} stroke="#E11D48" strokeWidth={2} />
+              <Polygon points="400,50 710,130 760,170 720,210 440,80" fill="#F43F5E" fillOpacity={0.4} stroke="#E11D48" strokeWidth={2} />
+              <Polygon points="710,130 840,170 840,460 770,460 770,200" fill="#F43F5E" fillOpacity={0.4} stroke="#E11D48" strokeWidth={2} />
+              <Polygon points="770,410 840,460 380,460 380,410 700,410" fill="#F43F5E" fillOpacity={0.4} stroke="#E11D48" strokeWidth={2} />
+
+              {/* Wing E Circular Sector Complex (Bottom Left Hub) */}
+              <Circle cx="200" cy="390" r="110" fill="#EFEFEF" stroke="#94A3B8" strokeWidth={3} />
+              <Path d="M 200 390 L 95 340 A 110 110 0 0 1 200 280 Z" fill="#DC2626" stroke="#FFFFFF" strokeWidth={2} />
+              <Path d="M 200 390 L 200 280 A 110 110 0 0 1 310 380 Z" fill="#15803D" stroke="#FFFFFF" strokeWidth={2} />
+              <Path d="M 200 390 L 310 380 A 110 110 0 0 1 230 498 Z" fill="#64748B" stroke="#FFFFFF" strokeWidth={2} />
+              <Path d="M 200 390 L 230 498 A 110 110 0 0 1 95 340 Z" fill="#1E3A8A" stroke="#FFFFFF" strokeWidth={2} />
+
+              <Rect x="160" y="350" width="80" height="80" fill="#FFFFFF" stroke="#475569" strokeWidth={2} />
+              <Rect x="175" y="365" width="50" height="50" fill="#CBD5E1" stroke="#64748B" strokeWidth={1.5} />
+
+              {/* Main White Corridors */}
+              <Polygon points="240,300 370,110 400,130 270,320" fill="#FFFFFF" stroke="#334155" strokeWidth={2} />
+              <Polygon points="370,110 680,175 670,200 380,135" fill="#FFFFFF" stroke="#334155" strokeWidth={2} />
+              <Polygon points="680,175 710,185 710,425 680,425" fill="#FFFFFF" stroke="#334155" strokeWidth={2} />
+              <Polygon points="710,400 710,425 330,425 330,400" fill="#FFFFFF" stroke="#334155" strokeWidth={2} />
+
+              {/* Lifts & Exits / Staircases (Purple & Striped Blocks) */}
+              <G transform="translate(325,175) rotate(-55)">
+                <Rect x="0" y="0" width="45" height="28" fill="#FFFFFF" stroke="#DC2626" strokeWidth={2} />
+                <Line x1="10" y1="0" x2="10" y2="28" stroke="#94A3B8" strokeWidth={1.5} />
+                <Line x1="20" y1="0" x2="20" y2="28" stroke="#94A3B8" strokeWidth={1.5} />
+                <Line x1="30" y1="0" x2="30" y2="28" stroke="#94A3B8" strokeWidth={1.5} />
+                <Rect x="45" y="0" width="22" height="28" fill="#9333EA" stroke="#FFFFFF" strokeWidth={1} />
+                <SvgText x="56" y="19" fill="#FFFFFF" fontSize="10" fontWeight="700" textAnchor="middle">LIFT</SvgText>
+              </G>
+
+              <G transform="translate(640,280)">
+                <Rect x="0" y="0" width="40" height="38" fill="#FFFFFF" stroke="#DC2626" strokeWidth={2} />
+                <Line x1="0" y1="10" x2="40" y2="10" stroke="#94A3B8" strokeWidth={1.5} />
+                <Line x1="0" y1="20" x2="40" y2="20" stroke="#94A3B8" strokeWidth={1.5} />
+                <Line x1="0" y1="30" x2="40" y2="30" stroke="#94A3B8" strokeWidth={1.5} />
+                <Rect x="0" y="38" width="40" height="22" fill="#9333EA" stroke="#FFFFFF" strokeWidth={1} />
+                <SvgText x="20" y="53" fill="#FFFFFF" fontSize="10" fontWeight="700" textAnchor="middle">LIFT</SvgText>
+              </G>
+
+              <G transform="translate(450,360)">
+                <Rect x="0" y="0" width="40" height="38" fill="#FFFFFF" stroke="#DC2626" strokeWidth={2} />
+                <Line x1="10" y1="0" x2="10" y2="38" stroke="#94A3B8" strokeWidth={1.5} />
+                <Line x1="20" y1="0" x2="20" y2="38" stroke="#94A3B8" strokeWidth={1.5} />
+                <Line x1="30" y1="0" x2="30" y2="38" stroke="#94A3B8" strokeWidth={1.5} />
+                <Rect x="-22" y="0" width="22" height="38" fill="#9333EA" stroke="#FFFFFF" strokeWidth={1} />
+                <SvgText x="-11" y="24" fill="#FFFFFF" fontSize="10" fontWeight="700" textAnchor="middle">LIFT</SvgText>
+              </G>
+
+              {/* Red Wing Letters on Corridors */}
+              <SvgText x="325" y="210" fill="#DC2626" fontSize="24" fontWeight="900" textAnchor="middle">A</SvgText>
+              <SvgText x="520" y="145" fill="#DC2626" fontSize="24" fontWeight="900" textAnchor="middle">B</SvgText>
+              <SvgText x="715" y="305" fill="#DC2626" fontSize="24" fontWeight="900" textAnchor="middle">C</SvgText>
+              <SvgText x="560" y="435" fill="#DC2626" fontSize="24" fontWeight="900" textAnchor="middle">D</SvgText>
+              <SvgText x="195" y="405" fill="#DC2626" fontSize="24" fontWeight="900" textAnchor="middle">E</SvgText>
+
+              {/* Wing E Sector Labels */}
+              <SvgText x="135" y="325" fill="#FFFFFF" fontSize="10" fontWeight="700">Drawing Hall</SvgText>
+              <SvgText x="215" y="335" fill="#FFFFFF" fontSize="10" fontWeight="700">Student Activity</SvgText>
+              <SvgText x="215" y="475" fill="#FFFFFF" fontSize="10" fontWeight="700">Admission Cell</SvgText>
+              <SvgText x="110" y="465" fill="#FFFFFF" fontSize="10" fontWeight="700">Conference Hall</SvgText>
+
+              {/* Red EXIT markers */}
+              <SvgText x="300" y="235" fill="#DC2626" fontSize="12" fontWeight="800" transform="rotate(-55 300 235)">EXIT ➔</SvgText>
+              <SvgText x="715" y="260" fill="#DC2626" fontSize="12" fontWeight="800" transform="rotate(90 715 260)">EXIT ➔</SvgText>
+              <SvgText x="430" y="420" fill="#DC2626" fontSize="12" fontWeight="800">⬅ EXIT</SvgText>
+
+              {/* Navigation Graph Edges */}
               {floorEdges.map(({ from, to }, index) => (
-                <Line key={`edge-${index}`} x1={toX(from.position.x)} y1={toY(from.position.y)} x2={toX(to.position.x)} y2={toY(to.position.y)} stroke="#B3B9BE" strokeWidth={2.5} strokeDasharray="8 6" />
+                <Line key={`edge-${index}`} x1={toX(from.position.x)} y1={toY(from.position.y)} x2={toX(to.position.x)} y2={toY(to.position.y)} stroke="#3B82F6" strokeWidth={3} strokeDasharray="6 4" />
               ))}
 
-              <Line x1="145" y1="206" x2="690" y2="206" stroke="#FFFFFF" strokeWidth={20} opacity={0.95} />
-              <Line x1="145" y1="281" x2="690" y2="281" stroke="#FFFFFF" strokeWidth={14} opacity={0.95} />
-              <Line x1="145" y1="360" x2="690" y2="360" stroke="#FFFFFF" strokeWidth={14} opacity={0.95} />
-              <Line x1="420" y1="90" x2="420" y2="390" stroke="#FFFFFF" strokeWidth={16} opacity={0.95} />
-
-              <SvgText x="272" y="124" fill="#8A625A" fontSize="16" fontWeight="700">WING B</SvgText>
-              <SvgText x="302" y="240" fill="#8A625A" fontSize="16" fontWeight="700">WING C</SvgText>
-              <SvgText x="278" y="324" fill="#8A625A" fontSize="16" fontWeight="700">WING D</SvgText>
-              <SvgText x="100" y="365" fill="#FFFFFF" fontSize="14" fontWeight="700">WING E</SvgText>
-              <SvgText x="702" y="270" fill="#8A625A" fontSize="14" fontWeight="700">WING A</SvgText>
-
+              {/* Interactive Location Pins */}
               {floorLocations.map((location) => {
                 const x = toX(location.position.x);
                 const y = toY(location.position.y);
                 const selected = selectedLocation?.id === location.id;
                 return (
                   <G key={location.id} onPress={() => setSelectedLocation(location)}>
-                    {selected && <Circle cx={x} cy={y} r={22} fill={TYPE_COLORS[location.type]} opacity={0.18} />}
+                    {selected && <Circle cx={x} cy={y} r={22} fill={TYPE_COLORS[location.type]} opacity={0.25} />}
                     <Circle cx={x} cy={y} r={selected ? 10 : 7} fill={TYPE_COLORS[location.type]} stroke="#FFFFFF" strokeWidth={2} />
-                    {(location.type === 'classroom' || location.type === 'lab') && (
-                      <SvgText x={x} y={y - 13} fill="#374151" fontSize="10" fontWeight="700" textAnchor="middle">{location.id.replace('CSE-LAB-', 'L')}</SvgText>
-                    )}
+                    <SvgText x={x} y={y - 12} fill="#0F172A" fontSize="10" fontWeight="700" textAnchor="middle">
+                      {location.id}
+                    </SvgText>
                   </G>
                 );
               })}
-
-              <Circle cx={toX(12)} cy={toY(2)} r={11} fill={colors.primary[500]} stroke="#FFFFFF" strokeWidth={3} />
-              <Circle cx={toX(12)} cy={toY(2)} r={4} fill="#FFFFFF" />
             </Svg>
+
             <View style={styles.mapControls}>
               <IconButton onPress={() => setZoom((value) => Math.min(value + 0.15, 1.5))} icon={<Plus color={colors.textPrimary} size={18} />} size={38} />
               <IconButton onPress={() => setZoom((value) => Math.max(value - 0.15, 0.75))} icon={<Minus color={colors.textPrimary} size={18} />} size={38} />
               <IconButton onPress={() => setZoom(1)} icon={<LocateFixed color={colors.primary[500]} size={18} />} size={38} />
             </View>
-            <View style={styles.mapBadge}><Layers3 color={colors.primary[500]} size={15} /><Text style={styles.mapBadgeText}>Floor plan</Text></View>
+            <View style={styles.mapBadge}><Layers3 color={colors.primary[500]} size={15} /><Text style={styles.mapBadgeText}>SIT 4th Floor</Text></View>
           </View>
         </View>
+
+        {/* --- OFFICIAL EVACUATION PLAN LEGEND --- */}
+        <Card style={styles.legendCard}>
+          <Text style={styles.legendTitle}>Evacuation Plan Color Legend</Text>
+          <View style={styles.legendGrid}>
+            <View style={styles.legendGridItem}><View style={[styles.legendBox, { backgroundColor: '#F43F5E' }]} /><Text style={styles.legendBoxText}>Computer Science Dept</Text></View>
+            <View style={styles.legendGridItem}><View style={[styles.legendBox, { backgroundColor: '#15803D' }]} /><Text style={styles.legendBoxText}>Student Activity</Text></View>
+            <View style={styles.legendGridItem}><View style={[styles.legendBox, { backgroundColor: '#DC2626' }]} /><Text style={styles.legendBoxText}>Drawing Hall</Text></View>
+            <View style={styles.legendGridItem}><View style={[styles.legendBox, { backgroundColor: '#64748B' }]} /><Text style={styles.legendBoxText}>Admission Cell</Text></View>
+            <View style={styles.legendGridItem}><View style={[styles.legendBox, { backgroundColor: '#FACC15' }]} /><Text style={styles.legendBoxText}>Open Space (Courtyard)</Text></View>
+            <View style={styles.legendGridItem}><View style={[styles.legendBox, { backgroundColor: '#9333EA' }]} /><Text style={styles.legendBoxText}>Lift / Staircase Exit</Text></View>
+            <View style={styles.legendGridItem}><View style={[styles.legendBox, { backgroundColor: '#1E3A8A' }]} /><Text style={styles.legendBoxText}>Conference Hall</Text></View>
+          </View>
+        </Card>
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
           {FILTERS.map((filter) => {
@@ -192,12 +270,6 @@ export default function MapScreen() {
           })}
         </ScrollView>
 
-        <View style={styles.legendRow}>
-          <View style={styles.legendItem}><View style={[styles.legendSwatch, { backgroundColor: colors.primary[500] }]} /><Text style={styles.legendText}>You are here</Text></View>
-          <View style={styles.legendItem}><View style={[styles.legendSwatch, { backgroundColor: colors.accent[600] }]} /><Text style={styles.legendText}>Destination types</Text></View>
-          <Text style={styles.locationCount}>{floorLocations.length} places</Text>
-        </View>
-
         {selectedLocation ? (
           <Card style={styles.selectedCard}>
             <View style={styles.selectedIcon}><Compass color={colors.primary[500]} size={22} /></View>
@@ -210,7 +282,7 @@ export default function MapScreen() {
             </Pressable>
           </Card>
         ) : (
-          <View style={styles.mapHint}><Text style={styles.mapHintText}>Tap any room or marker to see details and start a route.</Text></View>
+          <View style={styles.mapHint}><Text style={styles.mapHintText}>Tap any room pin or landmark to select and navigate.</Text></View>
         )}
       </ScrollView>
     </SafeAreaView>
@@ -240,22 +312,23 @@ const styles = StyleSheet.create({
   liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.success[500] },
   mapTopTitle: { ...typography.caption, color: colors.textPrimary, fontWeight: '600' },
   mapTopMeta: { ...typography.caption, color: colors.textSecondary },
-  mapViewport: { height: 360, backgroundColor: '#EEF3F6' },
+  mapViewport: { height: 380, backgroundColor: '#F8FAFC' },
   mapControls: { position: 'absolute', right: spacing[12], bottom: spacing[12], gap: spacing[8] },
   mapBadge: { position: 'absolute', left: spacing[12], top: spacing[12], flexDirection: 'row', alignItems: 'center', gap: spacing[4], paddingHorizontal: spacing[8], paddingVertical: spacing[8], backgroundColor: 'rgba(255,255,255,0.94)', borderRadius: radius.full },
   mapBadgeText: { ...typography.caption, color: colors.primary[500], fontWeight: '600' },
-  filters: { gap: spacing[8], paddingVertical: spacing[16] },
+  legendCard: { marginTop: spacing[16], padding: 14 },
+  legendTitle: { ...typography.label, color: colors.textSecondary, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: spacing[12] },
+  legendGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[8] },
+  legendGridItem: { flexDirection: 'row', alignItems: 'center', gap: 6, width: '48%' },
+  legendBox: { width: 12, height: 12, borderRadius: 3 },
+  legendBoxText: { ...typography.caption, color: colors.textPrimary, fontSize: 11 },
+  filters: { gap: spacing[8], paddingVertical: spacing[12] },
   filterChip: { flexDirection: 'row', alignItems: 'center', gap: spacing[4], borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, borderRadius: radius.full, paddingHorizontal: spacing[12], paddingVertical: spacing[8] },
   filterChipActive: { borderColor: colors.primary[300], backgroundColor: colors.primary[50] },
   filterDot: { width: 8, height: 8, borderRadius: 4 },
   filterText: { ...typography.caption, color: colors.textSecondary },
   filterTextActive: { color: colors.primary[600], fontWeight: '600' },
-  legendRow: { flexDirection: 'row', alignItems: 'center', gap: spacing[12], marginBottom: spacing[12] },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: spacing[4] },
-  legendSwatch: { width: 8, height: 8, borderRadius: 4 },
-  legendText: { ...typography.caption, color: colors.textSecondary },
-  locationCount: { ...typography.caption, color: colors.textTertiary, marginLeft: 'auto' },
-  selectedCard: { flexDirection: 'row', alignItems: 'center', padding: spacing[12] },
+  selectedCard: { flexDirection: 'row', alignItems: 'center', padding: spacing[12], marginTop: spacing[8] },
   selectedIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.primary[50], alignItems: 'center', justifyContent: 'center', marginRight: spacing[12] },
   selectedInfo: { flex: 1 },
   selectedName: { ...typography.bodyMedium, color: colors.textPrimary },
