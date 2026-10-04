@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, ScrollView, TextInput, Modal } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Line, Path, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, G, Image as SvgImage, Line, Path, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
+
+const SIT_4TH_FLOOR_IMAGE = require('@/assets/images/sit_fourth_floor.jpg');
 import {
   ArrowLeft,
   ArrowRight,
@@ -204,54 +206,29 @@ function PreviewStep({ destination, route, onBack, onStart, onScan }: { destinat
 function Stat({ icon, value, label }: { icon: React.ReactNode; value: string; label: string }) { return <View style={styles.stat}><View>{icon}</View><Text style={styles.statValue}>{value}</Text><Text style={styles.statLabel}>{label}</Text></View>; }
 
 function RoutePreviewMap({ route, destination }: { route: Route; destination: Location }) {
-  const toX = (value: number) => value * 8.8 + 50;
-  const toY = (value: number) => value * 8.8 + 20;
+  const toX = (val: number) => (val / 100) * 758;
+  const toY = (val: number) => (val / 100) * 707;
   const points = route.waypoints.map((waypoint) => `${toX(waypoint.position.x)},${toY(waypoint.position.y)}`).join(' ');
   return (
     <View style={styles.previewMap}>
-      <Svg width="100%" height={180} viewBox="0 0 900 560">
-        <Rect width="900" height="560" fill="#F8FAFC" rx={12} />
-        <Rect x="15" y="15" width="870" height="530" fill="none" stroke="#B91C1C" strokeWidth={3} rx={8} />
-
-        {/* Central Yellow Open Space Courtyard */}
-        <Polygon points="330,110 670,170 650,410 400,410 310,310" fill="#FACC15" stroke="#CA8A04" strokeWidth={3} />
-        <SvgText x="470" y="260" fill="#854D0E" fontSize="16" fontWeight="700" textAnchor="middle">
-          OPEN SPACE
-        </SvgText>
-
-        {/* Computer Science Dept Wings (Pink Areas) */}
-        <Polygon points="210,270 340,90 400,50 440,80 320,290" fill="#F43F5E" fillOpacity={0.4} stroke="#E11D48" strokeWidth={2} />
-        <Polygon points="400,50 710,130 760,170 720,210 440,80" fill="#F43F5E" fillOpacity={0.4} stroke="#E11D48" strokeWidth={2} />
-        <Polygon points="710,130 840,170 840,460 770,460 770,200" fill="#F43F5E" fillOpacity={0.4} stroke="#E11D48" strokeWidth={2} />
-        <Polygon points="770,410 840,460 380,460 380,410 700,410" fill="#F43F5E" fillOpacity={0.4} stroke="#E11D48" strokeWidth={2} />
-
-        {/* Wing E Circular Sector Complex */}
-        <Circle cx="200" cy="390" r="110" fill="#EFEFEF" stroke="#94A3B8" strokeWidth={3} />
-        <Path d="M 200 390 L 95 340 A 110 110 0 0 1 200 280 Z" fill="#DC2626" stroke="#FFFFFF" strokeWidth={2} />
-        <Path d="M 200 390 L 200 280 A 110 110 0 0 1 310 380 Z" fill="#15803D" stroke="#FFFFFF" strokeWidth={2} />
-        <Path d="M 200 390 L 310 380 A 110 110 0 0 1 230 498 Z" fill="#64748B" stroke="#FFFFFF" strokeWidth={2} />
-        <Path d="M 200 390 L 230 498 A 110 110 0 0 1 95 340 Z" fill="#1E3A8A" stroke="#FFFFFF" strokeWidth={2} />
-
-        {/* Main Corridors */}
-        <Polygon points="240,300 370,110 400,130 270,320" fill="#FFFFFF" stroke="#334155" strokeWidth={2} />
-        <Polygon points="370,110 680,175 670,200 380,135" fill="#FFFFFF" stroke="#334155" strokeWidth={2} />
-        <Polygon points="680,175 710,185 710,425 680,425" fill="#FFFFFF" stroke="#334155" strokeWidth={2} />
-        <Polygon points="710,400 710,425 330,425 330,400" fill="#FFFFFF" stroke="#334155" strokeWidth={2} />
-
-        {/* Red Wing Letters */}
-        <SvgText x="325" y="210" fill="#DC2626" fontSize="24" fontWeight="900" textAnchor="middle">A</SvgText>
-        <SvgText x="520" y="145" fill="#DC2626" fontSize="24" fontWeight="900" textAnchor="middle">B</SvgText>
-        <SvgText x="715" y="305" fill="#DC2626" fontSize="24" fontWeight="900" textAnchor="middle">C</SvgText>
-        <SvgText x="560" y="435" fill="#DC2626" fontSize="24" fontWeight="900" textAnchor="middle">D</SvgText>
-        <SvgText x="195" y="405" fill="#DC2626" fontSize="24" fontWeight="900" textAnchor="middle">E</SvgText>
+      <Svg width="100%" height={210} viewBox="0 0 758 707">
+        <SvgImage
+          href={SIT_4TH_FLOOR_IMAGE}
+          x="0"
+          y="0"
+          width={758}
+          height={707}
+          preserveAspectRatio="xMidYMid slice"
+        />
 
         {/* Calculated Route Line */}
-        <Polyline points={points} fill="none" stroke="#2563EB" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+        <Polyline points={points} fill="none" stroke="#2563EB" strokeWidth={10} strokeLinecap="round" strokeLinejoin="round" />
 
         {/* Start and Destination Waypoint Markers */}
-        <Circle cx={toX(route.waypoints[0].position.x)} cy={toY(route.waypoints[0].position.y)} r="12" fill="#2563EB" stroke="#FFFFFF" strokeWidth="3" />
-        <Circle cx={toX(destination.position.x)} cy={toY(destination.position.y)} r="14" fill="#DC2626" stroke="#FFFFFF" strokeWidth="3" />
-        <SvgText x={toX(destination.position.x) + 18} y={toY(destination.position.y) + 5} fill="#0F172A" fontSize="14" fontWeight="800">
+        <Circle cx={toX(route.waypoints[0].position.x)} cy={toY(route.waypoints[0].position.y)} r="14" fill="#2563EB" stroke="#FFFFFF" strokeWidth={4} />
+        <Circle cx={toX(destination.position.x)} cy={toY(destination.position.y)} r="16" fill="#DC2626" stroke="#FFFFFF" strokeWidth={4} />
+        <Rect x={toX(destination.position.x) + 12} y={toY(destination.position.y) - 16} width={64} height={22} fill="rgba(15, 23, 42, 0.9)" rx={4} />
+        <SvgText x={toX(destination.position.x) + 44} y={toY(destination.position.y) - 2} fill="#FFFFFF" fontSize="12" fontWeight="800" textAnchor="middle">
           {destination.id}
         </SvgText>
       </Svg>
