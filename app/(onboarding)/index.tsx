@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ScrollView } from 'react-native';
 import {
@@ -87,6 +88,7 @@ export default function OnboardingScreen() {
 
   return (
     <View style={styles.container}>
+      <StatusBar style="light" animated />
       <ScrollView
         ref={scrollRef}
         horizontal
@@ -107,7 +109,7 @@ export default function OnboardingScreen() {
             colors={slide.gradient}
             style={styles.slide}
           >
-            <SafeAreaView style={styles.slideSafe}>
+            <SafeAreaView style={styles.slideSafe} edges={['top', 'left', 'right']}>
               <View style={styles.slideContent}>
                 <View style={styles.iconCircle}>{slide.icon}</View>
                 <Text style={styles.slideTitle}>{slide.title}</Text>
@@ -118,7 +120,7 @@ export default function OnboardingScreen() {
         ))}
       </ScrollView>
 
-      <View style={styles.footer}>
+      <SafeAreaView style={styles.footer} edges={['bottom', 'left', 'right']}>
         <View style={styles.dots}>
           {SLIDES.map((_, i) => (
             <View
@@ -147,7 +149,7 @@ export default function OnboardingScreen() {
             <ChevronRight color={colors.textInverse} size={20} />
           </Pressable>
         </View>
-      </View>
+      </SafeAreaView>
     </View>
   );
 }

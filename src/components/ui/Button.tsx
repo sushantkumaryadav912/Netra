@@ -1,4 +1,4 @@
-import { Pressable, Text, StyleSheet, ActivityIndicator, ViewStyle, View } from 'react-native';
+import { Pressable, Text, StyleSheet, ActivityIndicator, ViewStyle, TextStyle, View } from 'react-native';
 import { colors, typography, radius, spacing } from '@/src/theme';
 
 type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'success';
@@ -13,6 +13,7 @@ interface ButtonProps {
   loading?: boolean;
   fullWidth?: boolean;
   style?: ViewStyle;
+  textStyle?: TextStyle;
   icon?: React.ReactNode;
 }
 
@@ -25,6 +26,7 @@ export function Button({
   loading = false,
   fullWidth = false,
   style,
+  textStyle,
   icon,
 }: ButtonProps) {
   const variantStyles = getVariantStyles(variant);
@@ -49,7 +51,7 @@ export function Button({
       ) : (
         <>
           {icon && <View style={styles.iconWrapper}>{icon}</View>}
-          <Text style={[styles.label, variantStyles.text, sizeStyles.text]}>{label}</Text>
+          <Text style={[styles.label, variantStyles.text, sizeStyles.text, textStyle]}>{label}</Text>
         </>
       )}
     </Pressable>

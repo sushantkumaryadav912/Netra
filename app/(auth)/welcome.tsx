@@ -1,6 +1,7 @@
-import { View, Text, StyleSheet, Image } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Navigation } from 'lucide-react-native';
 import { Button } from '@/src/components/ui';
@@ -12,7 +13,8 @@ export default function WelcomeScreen() {
       colors={[colors.primary[800], colors.primary[500]]}
       style={styles.container}
     >
-      <SafeAreaView style={styles.safe}>
+      <StatusBar hidden={true} />
+      <SafeAreaView style={styles.safe} edges={['top', 'bottom', 'left', 'right']}>
         <View style={styles.content}>
           <View style={styles.logoContainer}>
             <View style={styles.logoCircle}>
@@ -34,24 +36,20 @@ export default function WelcomeScreen() {
         <View style={styles.actions}>
           <Button
             label="Get Started"
-            onPress={() => router.push('/(auth)/login')}
+            onPress={() => router.push('/(auth)/register')}
             variant="secondary"
             size="lg"
             fullWidth
           />
           <Button
-            label="Continue with Google"
+            label="Sign In"
             onPress={() => router.push('/(auth)/login')}
             variant="ghost"
             size="lg"
             fullWidth
+            textStyle={styles.signInButtonText}
+            style={styles.signInButton}
           />
-          <Text style={styles.signInText}>
-            Already have an account?{' '}
-            <Text style={styles.signInLink} onPress={() => router.push('/(auth)/login')}>
-              Sign in
-            </Text>
-          </Text>
         </View>
       </SafeAreaView>
     </LinearGradient>
@@ -64,9 +62,9 @@ const styles = StyleSheet.create({
   },
   safe: {
     flex: 1,
-  paddingHorizontal: spacing[24],
-  paddingBottom: spacing[32],
-  justifyContent: 'space-between',
+    paddingHorizontal: spacing[24],
+    paddingBottom: spacing[32],
+    justifyContent: 'space-between',
   },
   content: {
     flex: 1,
@@ -115,14 +113,15 @@ const styles = StyleSheet.create({
   actions: {
     gap: spacing[12],
   },
-  signInText: {
-    ...typography.caption,
-    color: 'rgba(255,255,255,0.7)',
-    textAlign: 'center',
-    marginTop: spacing[8],
+  signInButton: {
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.3)',
   },
-  signInLink: {
-    color: colors.textInverse,
+  signInButtonText: {
+    color: '#FFFFFF',
     fontWeight: '600',
   },
 });
+
+

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
-import { Stack } from 'expo-router';
+import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
 import {
@@ -25,6 +26,8 @@ export default function RootLayout() {
   const isInitializing = useAuthStore((s) => s.isInitializing);
   const initAuth = useAuthStore((s) => s.initAuth);
   const hasCompletedOnboarding = useOnboardingStore((s) => s.hasCompletedOnboarding);
+  const segments = useSegments();
+  const router = useRouter();
 
   const [fontsLoaded, fontError] = useFonts({
     'Inter-Regular': Inter_400Regular,
@@ -46,6 +49,22 @@ export default function RootLayout() {
     }
   }, [fontsLoaded, fontError]);
 
+  useEffect(() => {
+    if (!fontsLoaded && !fontError) return;
+    if (isInitializing) return;
+
+    const inAuthGroup = segments[0] === '(auth)';
+    const inOnboardingGroup = segments[0] === '(onboarding)';
+
+    if (!isAuthenticated && !inAuthGroup) {
+      router.replace('/(auth)/welcome');
+    } else if (isAuthenticated && !hasCompletedOnboarding && !inOnboardingGroup) {
+      router.replace('/(onboarding)');
+    } else if (isAuthenticated && hasCompletedOnboarding && (inAuthGroup || inOnboardingGroup)) {
+      router.replace('/(tabs)/home');
+    }
+  }, [isAuthenticated, hasCompletedOnboarding, segments, isInitializing, fontsLoaded, fontError]);
+
   if (!fontsLoaded && !fontError) {
     return null;
   }
@@ -54,29 +73,18 @@ export default function RootLayout() {
     return null;
   }
 
-  const showOnboarding = isAuthenticated && !hasCompletedOnboarding;
-
   return (
-    <>
+    <SafeAreaProvider>
       <Stack screenOptions={{ headerShown: false }}>
-        {!isAuthenticated ? (
-          <>
-            <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-            <Stack.Screen name="+not-found" />
-          </>
-        ) : showOnboarding ? (
-          <>
-            <Stack.Screen name="(onboarding)" options={{ headerShown: false }} />
-            <Stack.Screen name="+not-found" />
-          </>
-        ) : (
-          <>
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            <Stack.Screen name="+not-found" />
-          </>
-        )}
+        <Stack.Screen name="index" />
+        <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+        <Stack.Screen name="(onboarding)" options={{ headerShown: false }} />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="+not-found" />
       </Stack>
-      <StatusBar style="auto" />
-    </>
+      <StatusBar style="dark" animated />
+    </SafeAreaProvider>
   );
 }
+
+

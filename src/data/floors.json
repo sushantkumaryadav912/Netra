@@ -1,26 +1,44 @@
 [
   {
+    "id": "floor-0",
+    "number": 0,
+    "name": "Ground Floor",
+    "wings": ["A", "B", "C", "D", "E"]
+  },
+  {
     "id": "floor-1",
     "number": 1,
-    "name": "Ground Floor",
+    "name": "1st Floor",
     "wings": ["A", "B", "C", "D", "E"]
   },
   {
     "id": "floor-2",
     "number": 2,
-    "name": "Second Floor",
+    "name": "2nd Floor",
     "wings": ["A", "B", "C", "D", "E"]
   },
   {
     "id": "floor-3",
     "number": 3,
-    "name": "Third Floor",
+    "name": "3rd Floor",
     "wings": ["A", "B", "C", "D", "E"]
   },
   {
     "id": "floor-4",
     "number": 4,
-    "name": "Fourth Floor",
+    "name": "4th Floor",
+    "wings": ["A", "B", "C", "D", "E"]
+  },
+  {
+    "id": "floor-5",
+    "number": 5,
+    "name": "5th Floor",
+    "wings": ["A", "B", "C", "D", "E"]
+  },
+  {
+    "id": "floor-6",
+    "number": 6,
+    "name": "6th Floor",
     "wings": ["A", "B", "C", "D", "E"]
   }
 ]

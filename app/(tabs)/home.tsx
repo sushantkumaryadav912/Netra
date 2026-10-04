@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
 import { Search, Navigation, Clock, MapPin, ChevronRight, X } from 'lucide-react-native';
 import { Card, Badge } from '@/src/components/ui';
 import { useAuthStore } from '@/src/store/authStore';
@@ -35,7 +36,8 @@ export default function HomeScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
+      <StatusBar style="dark" animated />
       <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
           <Pressable onPress={() => router.push('/(tabs)/profile')}>

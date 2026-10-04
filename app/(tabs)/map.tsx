@@ -1,27 +1,37 @@
-import { useState, useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
+import { router } from 'expo-router';
+import {
+  ArrowRight,
+  Compass,
+  Layers3,
+  LocateFixed,
+  Minus,
+  Plus,
+  Search,
+  X,
+} from 'lucide-react-native';
+import Svg, { Circle, G, Line, Polygon, Rect, Text as SvgText } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { MapPin, Layers, Maximize2, Minimize2, ZoomIn, ZoomOut, Locate } from 'lucide-react-native';
-import Svg, { Rect, Circle, Line, Text as SvgText, G } from 'react-native-svg';
-import { Card, Badge, IconButton } from '@/src/components/ui';
+import { Card, IconButton } from '@/src/components/ui';
 import { getMapDataProvider } from '@/src/data/MapDataProvider';
 import { getLocationTypeLabel, formatLocationSubtitle } from '@/src/utils/search';
-import { colors, typography, spacing, radius } from '@/src/theme';
+import { colors, radius, spacing, typography } from '@/src/theme';
 import type { Location, LocationType } from '@/src/types';
 
-const SCALE = 9;
+const MAP_WIDTH = 900;
+const MAP_HEIGHT = 560;
+const SCALE = 9.2;
 const ORIGIN_X = 0;
-const ORIGIN_Y = -10;
-const VIEW_WIDTH = 900;
-const VIEW_HEIGHT = 500;
+const ORIGIN_Y = -4;
 
 const TYPE_COLORS: Record<LocationType, string> = {
   classroom: colors.primary[500],
-  lab: colors.accent[500],
+  lab: colors.accent[600],
   office: colors.neutral[600],
   faculty_room: colors.neutral[600],
-  washroom: colors.neutral[400],
-  staircase: colors.warning[500],
+  washroom: colors.warning[500],
+  staircase: colors.error[500],
   lift: colors.warning[500],
   entrance: colors.success[500],
   exit: colors.error[500],
@@ -33,286 +43,224 @@ const TYPE_COLORS: Record<LocationType, string> = {
   other: colors.neutral[500],
 };
 
+const FILTERS: Array<{ label: string; type: LocationType }> = [
+  { label: 'Classrooms', type: 'classroom' },
+  { label: 'Labs', type: 'lab' },
+  { label: 'Facilities', type: 'library' },
+  { label: 'Stairs & lifts', type: 'staircase' },
+];
+
 export default function MapScreen() {
   const provider = getMapDataProvider();
   const floors = provider.getFloors();
-  const allLocations = provider.getLocations();
+  const locations = provider.getLocations();
   const graph = provider.getGraph();
   const [selectedFloor, setSelectedFloor] = useState(4);
-  const [zoom, setZoom] = useState(1);
   const [selectedLocation, setSelectedLocation] = useState<Location | null>(null);
   const [activeFilter, setActiveFilter] = useState<LocationType | null>(null);
+  const [zoom, setZoom] = useState(1);
 
-  const floorLocations = useMemo(() => {
-    let locs = allLocations.filter((l) => l.floor === selectedFloor);
-    if (activeFilter) {
-      locs = locs.filter((l) => l.type === activeFilter);
-    }
-    return locs;
-  }, [allLocations, selectedFloor, activeFilter]);
+  const floorLocations = useMemo(() => locations.filter((location) => {
+    if (location.floor !== selectedFloor) return false;
+    return !activeFilter || location.type === activeFilter;
+  }), [activeFilter, locations, selectedFloor]);
 
   const floorEdges = useMemo(() => {
-    const nodeMap = new Map(graph.nodes.map((n) => [n.id, n]));
-    return graph.edges
-      .filter((e) => {
-        const n1 = nodeMap.get(e.from);
-        const n2 = nodeMap.get(e.to);
-        return n1?.floor === selectedFloor && n2?.floor === selectedFloor;
-      })
-      .map((e) => {
-        const n1 = nodeMap.get(e.from)!;
-        const n2 = nodeMap.get(e.to)!;
-        return { x1: n1.position.x, y1: n1.position.y, x2: n2.position.x, y2: n2.position.y };
-      });
+    const nodes = new Map(graph.nodes.map((node) => [node.id, node]));
+    return graph.edges.flatMap((edge) => {
+      const from = nodes.get(edge.from);
+      const to = nodes.get(edge.to);
+      if (!from || !to || from.floor !== selectedFloor || to.floor !== selectedFloor) return [];
+      return [{ from, to }];
+    });
   }, [graph, selectedFloor]);
 
-  const toScreenX = (x: number) => (x - ORIGIN_X) * SCALE * zoom + 20;
-  const toScreenY = (y: number) => (y - ORIGIN_Y) * SCALE * zoom + 20;
+  const toX = (value: number) => (value - ORIGIN_X) * SCALE * zoom + 32;
+  const toY = (value: number) => (value - ORIGIN_Y) * SCALE * zoom + 24;
+
+  const openNavigation = (location: Location) => {
+    router.push({ pathname: '/(tabs)/navigate', params: { destinationId: location.id } });
+  };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Floor Map</Text>
-        <View style={styles.floorSwitcher}>
-          {floors.map((floor) => (
-            <Pressable
-              key={floor.id}
-              style={[
-                styles.floorButton,
-                selectedFloor === floor.number && styles.floorButtonActive,
-              ]}
-              onPress={() => {
-                setSelectedFloor(floor.number);
-                setSelectedLocation(null);
-              }}
-            >
-              <Text
-                style={[
-                  styles.floorButtonText,
-                  selectedFloor === floor.number && styles.floorButtonTextActive,
-                ]}
-              >
-                F{floor.number}
-              </Text>
-            </Pressable>
-          ))}
+    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+        <View style={styles.header}>
+          <View>
+            <Text style={styles.eyebrow}>SIT PUNE</Text>
+            <Text style={styles.title}>Explore the campus</Text>
+          </View>
+          <View style={styles.headerIcon}>
+            <Compass color={colors.primary[500]} size={22} />
+          </View>
         </View>
-      </View>
 
-      <View style={styles.mapContainer}>
-        <Svg
-          width="100%"
-          height="100%"
-          viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
-          preserveAspectRatio="xMidYMid meet"
-        >
-          <Rect x={0} y={0} width={VIEW_WIDTH} height={VIEW_HEIGHT} fill={colors.neutral[50]} />
-
-          <Rect
-            x={toScreenX(3)}
-            y={toScreenY(-5)}
-            width={55 * SCALE * zoom}
-            height={42 * SCALE * zoom}
-            fill={colors.surface}
-            stroke={colors.border}
-            strokeWidth={2}
-            rx={8}
-          />
-
-          {floorEdges.map((edge, i) => (
-            <Line
-              key={`edge-${i}`}
-              x1={toScreenX(edge.x1)}
-              y1={toScreenY(edge.y1)}
-              x2={toScreenX(edge.x2)}
-              y2={toScreenY(edge.y2)}
-              stroke={colors.neutral[200]}
-              strokeWidth={2}
-              strokeDasharray="4 4"
-            />
-          ))}
-
-          {floorLocations.map((loc) => {
-            const cx = toScreenX(loc.position.x);
-            const cy = toScreenY(loc.position.y);
-            const color = TYPE_COLORS[loc.type] || colors.neutral[500];
-            const isSelected = selectedLocation?.id === loc.id;
-            return (
-              <G key={loc.id} onPress={() => setSelectedLocation(loc)}>
-                <Circle
-                  cx={cx}
-                  cy={cy}
-                  r={isSelected ? 16 : 10}
-                  fill={color}
-                  stroke={isSelected ? colors.primary[800] : colors.surface}
-                  strokeWidth={isSelected ? 3 : 2}
-                  opacity={0.9}
-                />
-                {(loc.type === 'classroom' || loc.type === 'lab' || loc.type === 'library' || loc.type === 'cafeteria' || loc.type === 'auditorium') && (
-                  <SvgText
-                    x={cx}
-                    y={cy + 4}
-                    fontSize={9}
-                    fill={colors.textInverse}
-                    fontWeight="bold"
-                    textAnchor="middle"
-                  >
-                    {loc.id.replace('CSE-LAB-', 'L')}
-                  </SvgText>
-                )}
-              </G>
-            );
-          })}
-        </Svg>
-
-        <View style={styles.zoomControls}>
-          <IconButton onPress={() => setZoom((z) => Math.min(z + 0.2, 2))} icon={<ZoomIn color={colors.textPrimary} size={20} />} size={40} />
-          <IconButton onPress={() => setZoom((z) => Math.max(z - 0.2, 0.5))} icon={<ZoomOut color={colors.textPrimary} size={20} />} size={40} />
-          <IconButton onPress={() => setZoom(1)} icon={<Locate color={colors.textPrimary} size={20} />} size={40} />
+        <View style={styles.searchBar}>
+          <Search color={colors.textTertiary} size={18} />
+          <Text style={styles.searchPlaceholder}>Search a room, lab, or facility</Text>
         </View>
-      </View>
 
-      <View style={styles.legend}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          <View style={styles.legendItems}>
-            {(['classroom', 'lab', 'library', 'cafeteria', 'staircase', 'lift', 'entrance', 'washroom'] as LocationType[]).map((type) => (
+        <View style={styles.floorHeader}>
+          <View>
+            <Text style={styles.floorLabel}>CURRENT MAP</Text>
+            <Text style={styles.floorTitle}>Floor {selectedFloor} · Fourth floor plan</Text>
+          </View>
+          <View style={styles.floorSwitcher}>
+            {floors.map((floor) => (
               <Pressable
-                key={type}
-                style={[styles.legendItem, activeFilter === type && styles.legendItemActive]}
-                onPress={() => setActiveFilter(activeFilter === type ? null : type)}
+                key={floor.id}
+                onPress={() => { setSelectedFloor(floor.number); setSelectedLocation(null); }}
+                style={[styles.floorButton, selectedFloor === floor.number && styles.floorButtonActive]}
               >
-                <View style={[styles.legendDot, { backgroundColor: TYPE_COLORS[type] }]} />
-                <Text style={styles.legendText}>{getLocationTypeLabel(type)}</Text>
+                <Text style={[styles.floorButtonText, selectedFloor === floor.number && styles.floorButtonTextActive]}>F{floor.number}</Text>
               </Pressable>
             ))}
           </View>
-        </ScrollView>
-      </View>
-
-      {selectedLocation && (
-        <View style={styles.locationCard}>
-          <Card>
-            <View style={styles.locationCardContent}>
-              <View style={styles.locationCardInfo}>
-                <Text style={styles.locationName}>{selectedLocation.name}</Text>
-                <Text style={styles.locationSubtitle}>
-                  {getLocationTypeLabel(selectedLocation.type)} · {formatLocationSubtitle(selectedLocation)}
-                </Text>
-              </View>
-              <Badge label={getLocationTypeLabel(selectedLocation.type)} variant="primary" />
-            </View>
-          </Card>
         </View>
-      )}
+
+        <View style={styles.mapShell}>
+          <View style={styles.mapTopBar}>
+            <View style={styles.mapTitleRow}>
+              <View style={styles.liveDot} />
+              <Text style={styles.mapTopTitle}>Interactive floor plan</Text>
+            </View>
+            <Text style={styles.mapTopMeta}>Wing A–E</Text>
+          </View>
+          <View style={styles.mapViewport}>
+            <Svg width="100%" height={360} viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}>
+              <Rect width={MAP_WIDTH} height={MAP_HEIGHT} fill="#EEF3F6" />
+              <Polygon points="92,52 620,52 778,160 778,430 116,430" fill="#FFFDF5" stroke="#D9CDB8" strokeWidth={4} />
+              <Polygon points="115,76 610,76 710,150 710,184 164,184" fill="#F1D9D5" stroke="#C8AAA2" strokeWidth={2} />
+              <Polygon points="165,184 710,184 710,397 165,397" fill="#F2D9D4" stroke="#C8AAA2" strokeWidth={2} />
+              <Polygon points="165,184 710,184 676,340 232,340" fill="#F4E98A" stroke="#D2C56D" strokeWidth={2} />
+              <Polygon points="92,300 178,300 178,396 116,430 76,382" fill="#D2E8F2" stroke="#A2C0CE" strokeWidth={2} />
+              <Polygon points="76,382 150,348 198,430 116,430" fill="#263C76" opacity={0.95} />
+              <Polygon points="82,200 170,184 202,285 120,320" fill="#2E8B6A" opacity={0.95} />
+
+              {floorEdges.map(({ from, to }, index) => (
+                <Line key={`edge-${index}`} x1={toX(from.position.x)} y1={toY(from.position.y)} x2={toX(to.position.x)} y2={toY(to.position.y)} stroke="#B3B9BE" strokeWidth={2.5} strokeDasharray="8 6" />
+              ))}
+
+              <Line x1="145" y1="206" x2="690" y2="206" stroke="#FFFFFF" strokeWidth={20} opacity={0.95} />
+              <Line x1="145" y1="281" x2="690" y2="281" stroke="#FFFFFF" strokeWidth={14} opacity={0.95} />
+              <Line x1="145" y1="360" x2="690" y2="360" stroke="#FFFFFF" strokeWidth={14} opacity={0.95} />
+              <Line x1="420" y1="90" x2="420" y2="390" stroke="#FFFFFF" strokeWidth={16} opacity={0.95} />
+
+              <SvgText x="272" y="124" fill="#8A625A" fontSize="16" fontWeight="700">WING B</SvgText>
+              <SvgText x="302" y="240" fill="#8A625A" fontSize="16" fontWeight="700">WING C</SvgText>
+              <SvgText x="278" y="324" fill="#8A625A" fontSize="16" fontWeight="700">WING D</SvgText>
+              <SvgText x="100" y="365" fill="#FFFFFF" fontSize="14" fontWeight="700">WING E</SvgText>
+              <SvgText x="702" y="270" fill="#8A625A" fontSize="14" fontWeight="700">WING A</SvgText>
+
+              {floorLocations.map((location) => {
+                const x = toX(location.position.x);
+                const y = toY(location.position.y);
+                const selected = selectedLocation?.id === location.id;
+                return (
+                  <G key={location.id} onPress={() => setSelectedLocation(location)}>
+                    {selected && <Circle cx={x} cy={y} r={22} fill={TYPE_COLORS[location.type]} opacity={0.18} />}
+                    <Circle cx={x} cy={y} r={selected ? 10 : 7} fill={TYPE_COLORS[location.type]} stroke="#FFFFFF" strokeWidth={2} />
+                    {(location.type === 'classroom' || location.type === 'lab') && (
+                      <SvgText x={x} y={y - 13} fill="#374151" fontSize="10" fontWeight="700" textAnchor="middle">{location.id.replace('CSE-LAB-', 'L')}</SvgText>
+                    )}
+                  </G>
+                );
+              })}
+
+              <Circle cx={toX(12)} cy={toY(2)} r={11} fill={colors.primary[500]} stroke="#FFFFFF" strokeWidth={3} />
+              <Circle cx={toX(12)} cy={toY(2)} r={4} fill="#FFFFFF" />
+            </Svg>
+            <View style={styles.mapControls}>
+              <IconButton onPress={() => setZoom((value) => Math.min(value + 0.15, 1.5))} icon={<Plus color={colors.textPrimary} size={18} />} size={38} />
+              <IconButton onPress={() => setZoom((value) => Math.max(value - 0.15, 0.75))} icon={<Minus color={colors.textPrimary} size={18} />} size={38} />
+              <IconButton onPress={() => setZoom(1)} icon={<LocateFixed color={colors.primary[500]} size={18} />} size={38} />
+            </View>
+            <View style={styles.mapBadge}><Layers3 color={colors.primary[500]} size={15} /><Text style={styles.mapBadgeText}>Floor plan</Text></View>
+          </View>
+        </View>
+
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
+          {FILTERS.map((filter) => {
+            const active = activeFilter === filter.type;
+            return (
+              <Pressable key={filter.type} onPress={() => setActiveFilter(active ? null : filter.type)} style={[styles.filterChip, active && styles.filterChipActive]}>
+                <View style={[styles.filterDot, { backgroundColor: TYPE_COLORS[filter.type] }]} />
+                <Text style={[styles.filterText, active && styles.filterTextActive]}>{filter.label}</Text>
+                {active && <X color={colors.primary[500]} size={13} />}
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+
+        <View style={styles.legendRow}>
+          <View style={styles.legendItem}><View style={[styles.legendSwatch, { backgroundColor: colors.primary[500] }]} /><Text style={styles.legendText}>You are here</Text></View>
+          <View style={styles.legendItem}><View style={[styles.legendSwatch, { backgroundColor: colors.accent[600] }]} /><Text style={styles.legendText}>Destination types</Text></View>
+          <Text style={styles.locationCount}>{floorLocations.length} places</Text>
+        </View>
+
+        {selectedLocation ? (
+          <Card style={styles.selectedCard}>
+            <View style={styles.selectedIcon}><Compass color={colors.primary[500]} size={22} /></View>
+            <View style={styles.selectedInfo}>
+              <Text style={styles.selectedName}>{selectedLocation.name}</Text>
+              <Text style={styles.selectedMeta}>{getLocationTypeLabel(selectedLocation.type)} · {formatLocationSubtitle(selectedLocation)}</Text>
+            </View>
+            <Pressable style={styles.routeButton} onPress={() => openNavigation(selectedLocation)}>
+              <ArrowRight color={colors.textInverse} size={18} />
+            </Pressable>
+          </Card>
+        ) : (
+          <View style={styles.mapHint}><Text style={styles.mapHintText}>Tap any room or marker to see details and start a route.</Text></View>
+        )}
+      </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: spacing[20],
-    paddingTop: spacing[16],
-    paddingBottom: spacing[12],
-  },
-  headerTitle: {
-    ...typography.heading2,
-    color: colors.textPrimary,
-  },
-  floorSwitcher: {
-    flexDirection: 'row',
-    gap: spacing[4],
-    backgroundColor: colors.neutral[100],
-    borderRadius: radius.md,
-    padding: spacing[4],
-  },
-  floorButton: {
-    paddingHorizontal: spacing[12],
-    paddingVertical: spacing[8],
-    borderRadius: radius.sm,
-  },
-  floorButtonActive: {
-    backgroundColor: colors.primary[500],
-  },
-  floorButtonText: {
-    ...typography.label,
-    color: colors.textSecondary,
-  },
-  floorButtonTextActive: {
-    color: colors.textInverse,
-  },
-  mapContainer: {
-    flex: 1,
-    marginHorizontal: spacing[12],
-    borderRadius: radius.lg,
-    overflow: 'hidden',
-    backgroundColor: colors.neutral[50],
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  zoomControls: {
-    position: 'absolute',
-    right: spacing[12],
-    bottom: spacing[12],
-    gap: spacing[8],
-  },
-  legend: {
-    paddingHorizontal: spacing[12],
-    paddingVertical: spacing[8],
-  },
-  legendItems: {
-    flexDirection: 'row',
-    gap: spacing[8],
-  },
-  legendItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing[4],
-    backgroundColor: colors.surface,
-    paddingHorizontal: spacing[12],
-    paddingVertical: spacing[4],
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  legendItemActive: {
-    borderColor: colors.primary[500],
-    backgroundColor: colors.primary[50],
-  },
-  legendDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-  },
-  legendText: {
-    ...typography.caption,
-    color: colors.textSecondary,
-  },
-  locationCard: {
-    paddingHorizontal: spacing[12],
-    paddingBottom: spacing[12],
-  },
-  locationCardContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  locationCardInfo: {
-    flex: 1,
-  },
-  locationName: {
-    ...typography.bodyMedium,
-    color: colors.textPrimary,
-  },
-  locationSubtitle: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    marginTop: spacing[2],
-  },
+  container: { flex: 1, backgroundColor: colors.background },
+  content: { paddingHorizontal: spacing[20], paddingBottom: spacing[32] },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: spacing[16], paddingBottom: spacing[16] },
+  eyebrow: { ...typography.label, color: colors.primary[500], letterSpacing: 1.2 },
+  title: { ...typography.heading1, color: colors.textPrimary, marginTop: spacing[4] },
+  headerIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.primary[50], alignItems: 'center', justifyContent: 'center' },
+  searchBar: { flexDirection: 'row', alignItems: 'center', gap: spacing[8], backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg, paddingHorizontal: spacing[16], paddingVertical: spacing[12] },
+  searchPlaceholder: { ...typography.body, color: colors.textTertiary },
+  floorHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing[24], marginBottom: spacing[12] },
+  floorLabel: { ...typography.label, color: colors.textTertiary, letterSpacing: 0.8 },
+  floorTitle: { ...typography.bodyMedium, color: colors.textPrimary, marginTop: spacing[4] },
+  floorSwitcher: { flexDirection: 'row', backgroundColor: colors.neutral[100], borderRadius: radius.md, padding: spacing[4], gap: spacing[4] },
+  floorButton: { paddingHorizontal: spacing[8], paddingVertical: spacing[8], borderRadius: radius.sm },
+  floorButtonActive: { backgroundColor: colors.primary[500] },
+  floorButtonText: { ...typography.caption, color: colors.textSecondary, fontWeight: '600' },
+  floorButtonTextActive: { color: colors.textInverse },
+  mapShell: { backgroundColor: colors.surface, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
+  mapTopBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: spacing[16], paddingVertical: spacing[12], borderBottomWidth: 1, borderBottomColor: colors.border },
+  mapTitleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing[8] },
+  liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.success[500] },
+  mapTopTitle: { ...typography.caption, color: colors.textPrimary, fontWeight: '600' },
+  mapTopMeta: { ...typography.caption, color: colors.textSecondary },
+  mapViewport: { height: 360, backgroundColor: '#EEF3F6' },
+  mapControls: { position: 'absolute', right: spacing[12], bottom: spacing[12], gap: spacing[8] },
+  mapBadge: { position: 'absolute', left: spacing[12], top: spacing[12], flexDirection: 'row', alignItems: 'center', gap: spacing[4], paddingHorizontal: spacing[8], paddingVertical: spacing[8], backgroundColor: 'rgba(255,255,255,0.94)', borderRadius: radius.full },
+  mapBadgeText: { ...typography.caption, color: colors.primary[500], fontWeight: '600' },
+  filters: { gap: spacing[8], paddingVertical: spacing[16] },
+  filterChip: { flexDirection: 'row', alignItems: 'center', gap: spacing[4], borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, borderRadius: radius.full, paddingHorizontal: spacing[12], paddingVertical: spacing[8] },
+  filterChipActive: { borderColor: colors.primary[300], backgroundColor: colors.primary[50] },
+  filterDot: { width: 8, height: 8, borderRadius: 4 },
+  filterText: { ...typography.caption, color: colors.textSecondary },
+  filterTextActive: { color: colors.primary[600], fontWeight: '600' },
+  legendRow: { flexDirection: 'row', alignItems: 'center', gap: spacing[12], marginBottom: spacing[12] },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: spacing[4] },
+  legendSwatch: { width: 8, height: 8, borderRadius: 4 },
+  legendText: { ...typography.caption, color: colors.textSecondary },
+  locationCount: { ...typography.caption, color: colors.textTertiary, marginLeft: 'auto' },
+  selectedCard: { flexDirection: 'row', alignItems: 'center', padding: spacing[12] },
+  selectedIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.primary[50], alignItems: 'center', justifyContent: 'center', marginRight: spacing[12] },
+  selectedInfo: { flex: 1 },
+  selectedName: { ...typography.bodyMedium, color: colors.textPrimary },
+  selectedMeta: { ...typography.caption, color: colors.textSecondary, marginTop: spacing[4] },
+  routeButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primary[500], alignItems: 'center', justifyContent: 'center' },
+  mapHint: { paddingVertical: spacing[12], alignItems: 'center' },
+  mapHintText: { ...typography.caption, color: colors.textTertiary, textAlign: 'center' },
 });

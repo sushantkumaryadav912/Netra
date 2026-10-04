@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { View, Text, StyleSheet, KeyboardAvoidingView, ScrollView, Platform } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
 import { Mail, ArrowLeft, CheckCircle } from 'lucide-react-native';
 import { Button, Input, IconButton } from '@/src/components/ui';
 import { useAuthStore } from '@/src/store/authStore';
@@ -20,8 +21,18 @@ export default function ForgotPasswordScreen() {
     }
   };
 
+  const handleBack = () => {
+    clearError();
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/(auth)/login');
+    }
+  };
+
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top', 'bottom', 'left', 'right']}>
+      <StatusBar style="dark" animated />
       <KeyboardAvoidingView
         style={styles.keyboardView}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -32,7 +43,7 @@ export default function ForgotPasswordScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.header}>
-            <IconButton onPress={() => router.back()} icon={<ArrowLeft color={colors.textPrimary} size={22} />} />
+            <IconButton onPress={handleBack} icon={<ArrowLeft color={colors.textPrimary} size={22} />} />
             <Text style={styles.headerTitle}>Reset Password</Text>
             <View style={{ width: 44 }} />
           </View>

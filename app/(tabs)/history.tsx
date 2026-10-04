@@ -1,5 +1,6 @@
 import { View, Text, StyleSheet, Pressable, SectionList } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
 import { Clock, MapPin, ChevronRight, Trash2, Navigation } from 'lucide-react-native';
 import { Card, Badge, Button, EmptyState } from '@/src/components/ui';
 import { useHistoryStore } from '@/src/store/historyStore';
@@ -37,7 +38,8 @@ export default function HistoryScreen() {
   const grouped = groupByDate(entries);
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
+      <StatusBar style="dark" animated />
       <View style={styles.header}>
         <Text style={styles.headerTitle}>History</Text>
         {entries.length > 0 && (

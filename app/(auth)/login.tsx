@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { View, Text, StyleSheet, Pressable, KeyboardAvoidingView, ScrollView, Platform } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
 import { Mail, Lock, ArrowLeft } from 'lucide-react-native';
-import { Button, Input, IconButton } from '@/src/components/ui';
+import { Button, Input, IconButton, GoogleIcon } from '@/src/components/ui';
 import { useAuthStore } from '@/src/store/authStore';
+import { useOnboardingStore } from '@/src/store/onboardingStore';
 import { colors, typography, spacing } from '@/src/theme';
 
 export default function LoginScreen() {
@@ -15,19 +17,39 @@ export default function LoginScreen() {
   const handleSignIn = async () => {
     await signIn(email, password);
     if (useAuthStore.getState().isAuthenticated) {
-      router.replace('/(tabs)/home');
+      const hasCompleted = useOnboardingStore.getState().hasCompletedOnboarding;
+      if (!hasCompleted) {
+        router.replace('/(onboarding)');
+      } else {
+        router.replace('/(tabs)/home');
+      }
     }
   };
 
   const handleGoogle = async () => {
     await signInWithGoogle();
     if (useAuthStore.getState().isAuthenticated) {
-      router.replace('/(tabs)/home');
+      const hasCompleted = useOnboardingStore.getState().hasCompletedOnboarding;
+      if (!hasCompleted) {
+        router.replace('/(onboarding)');
+      } else {
+        router.replace('/(tabs)/home');
+      }
+    }
+  };
+
+  const handleBack = () => {
+    clearError();
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/(auth)/welcome');
     }
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top', 'bottom', 'left', 'right']}>
+      <StatusBar style="dark" animated />
       <KeyboardAvoidingView
         style={styles.keyboardView}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -38,7 +60,7 @@ export default function LoginScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.header}>
-            <IconButton onPress={() => { clearError(); router.back(); }} icon={<ArrowLeft color={colors.textPrimary} size={22} />} />
+            <IconButton onPress={handleBack} icon={<ArrowLeft color={colors.textPrimary} size={22} />} />
             <Text style={styles.headerTitle}>Sign In</Text>
             <View style={{ width: 44 }} />
           </View>
@@ -91,6 +113,7 @@ export default function LoginScreen() {
                 variant="outline"
                 fullWidth
                 size="lg"
+                icon={<GoogleIcon size={20} />}
               />
             </View>
 

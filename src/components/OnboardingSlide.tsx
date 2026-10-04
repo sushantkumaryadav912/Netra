@@ -3,7 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { colors, typography, spacing } from '@/src/theme';
 
-interface OnboardingSlideProps {
+export interface OnboardingSlideProps {
   icon: React.ReactNode;
   title: string;
   description: string;
@@ -23,6 +23,8 @@ export function OnboardingSlide({ icon, title, description, gradient }: Onboardi
     </LinearGradient>
   );
 }
+
+export default OnboardingSlide;
 
 const styles = StyleSheet.create({
   container: {

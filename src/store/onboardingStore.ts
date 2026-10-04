@@ -1,4 +1,6 @@
 import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 interface OnboardingState {
   hasCompletedOnboarding: boolean;
@@ -10,43 +12,27 @@ interface OnboardingState {
   reset: () => void;
 }
 
-const ONBOARDING_KEY = 'netra_onboarding_complete';
+export const useOnboardingStore = create<OnboardingState>()(
+  persist(
+    (set) => ({
+      hasCompletedOnboarding: false,
+      currentIndex: 0,
 
-function loadFromStorage(): boolean {
-  try {
-    return typeof localStorage !== 'undefined' && localStorage.getItem(ONBOARDING_KEY) === 'true';
-  } catch {
-    return false;
-  }
-}
+      setIndex: (index) => set({ currentIndex: index }),
 
-function saveToStorage(value: boolean) {
-  try {
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(ONBOARDING_KEY, value ? 'true' : 'false');
+      next: () => set((state) => ({ currentIndex: state.currentIndex + 1 })),
+
+      prev: () => set((state) => ({ currentIndex: Math.max(0, state.currentIndex - 1) })),
+
+      complete: () => set({ hasCompletedOnboarding: true }),
+
+      reset: () => set({ hasCompletedOnboarding: false, currentIndex: 0 }),
+    }),
+    {
+      name: 'netra_onboarding_storage',
+      storage: createJSONStorage(() => AsyncStorage),
+      partialize: (state) => ({ hasCompletedOnboarding: state.hasCompletedOnboarding }),
     }
-  } catch {
-    // ignore
-  }
-}
+  )
+);
 
-export const useOnboardingStore = create<OnboardingState>((set) => ({
-  hasCompletedOnboarding: loadFromStorage(),
-  currentIndex: 0,
-
-  setIndex: (index) => set({ currentIndex: index }),
-
-  next: () => set((state) => ({ currentIndex: state.currentIndex + 1 })),
-
-  prev: () => set((state) => ({ currentIndex: Math.max(0, state.currentIndex - 1) })),
-
-  complete: () => {
-    saveToStorage(true);
-    set({ hasCompletedOnboarding: true });
-  },
-
-  reset: () => {
-    saveToStorage(false);
-    set({ hasCompletedOnboarding: false, currentIndex: 0 });
-  },
-}));
