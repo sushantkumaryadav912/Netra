@@ -96,6 +96,14 @@ export interface User {
   name: string;
   email: string;
   photoURL: string | null;
+  prn?: string;
+  batch?: string;
+  division?: string;
+  branch?: string;
+  dob?: string;
+  phone?: string;
+  gender?: string;
+  verificationStatus?: 'unverified' | 'pending' | 'verified';
   createdAt: string;
   lastLoginAt: string;
   preferences: {

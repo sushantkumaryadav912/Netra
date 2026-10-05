@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { View, Text, StyleSheet, Pressable, ScrollView, Switch, Modal, TextInput } from 'react-native';
+import { View, Text, StyleSheet, Pressable, ScrollView, Switch, Modal, TextInput, Image as RNImage, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { router } from 'expo-router';
+import * as ImagePicker from 'expo-image-picker';
+import { normalizeImageUrl } from '@/src/utils/imageUtils';
 import {
   User as UserIcon,
   Navigation,
@@ -32,22 +34,39 @@ import {
   ShieldCheck,
   FileText,
   Smartphone,
+  Edit3,
+  Clock,
+  Upload,
+  Image as ImageIcon,
 } from 'lucide-react-native';
 import { Card, Button, Badge, IconButton } from '@/src/components/ui';
 import { useAuthStore } from '@/src/store/authStore';
 import { colors, typography, spacing, radius } from '@/src/theme';
 
-type ModalType = 'appearance' | 'permissions' | 'feedback' | 'privacy' | 'about' | null;
+type ModalType = 'appearance' | 'permissions' | 'feedback' | 'privacy' | 'about' | 'edit-details' | 'photo-picker' | null;
 
 export default function ProfileScreen() {
   const user = useAuthStore((s) => s.user);
   const signOut = useAuthStore((s) => s.signOut);
+  const updateProfile = useAuthStore((s) => s.updateProfile);
   const updatePreferences = useAuthStore((s) => s.updatePreferences);
   const prefs = user?.preferences;
 
   const [activeModal, setActiveModal] = useState<ModalType>(null);
   const [theme, setTheme] = useState<'system' | 'light' | 'dark'>('system');
   const [mapStyle, setMapStyle] = useState<'standard' | 'contrast' | 'ar'>('standard');
+
+  // Student Identity Fields Form State
+  const [prnInput, setPrnInput] = useState(user?.prn || '23070122215');
+  const [batchInput, setBatchInput] = useState(user?.batch || '2023 - 2027');
+  const [divInput, setDivInput] = useState(user?.division || 'Div C');
+  const [branchInput, setBranchInput] = useState(user?.branch || 'Computer Science & Engineering');
+  const [dobInput, setDobInput] = useState(user?.dob || '19/04/2006');
+  const [phoneInput, setPhoneInput] = useState(user?.phone || '+91 7387321040');
+  const [genderInput, setGenderInput] = useState(user?.gender || 'Male');
+  const [photoInput, setPhotoInput] = useState(user?.photoURL || '');
+  const [avatarLoadError, setAvatarLoadError] = useState(false);
+  const [previewLoadError, setPreviewLoadError] = useState(false);
 
   // Feedback form state
   const [feedbackType, setFeedbackType] = useState<'bug' | 'feature' | 'map' | 'general'>('general');
@@ -59,6 +78,71 @@ export default function ProfileScreen() {
   const handleSignOut = async () => {
     await signOut();
     router.replace('/(auth)/welcome');
+  };
+
+  const openPhotoModal = () => {
+    setPhotoInput(user?.photoURL || '');
+    setPreviewLoadError(false);
+    setActiveModal('photo-picker');
+  };
+
+  const pickImageFromGallery = async () => {
+    try {
+      const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permissionResult.granted) {
+        Alert.alert('Permission Required', 'Permission to access your photo gallery is required to choose a profile picture.');
+        return;
+      }
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.8,
+      });
+      if (!result.canceled && result.assets && result.assets.length > 0) {
+        const selectedUri = result.assets[0].uri;
+        setPhotoInput(selectedUri);
+        setPreviewLoadError(false);
+      }
+    } catch (err) {
+      console.warn('Image picker error:', err);
+    }
+  };
+
+  const openEditModal = () => {
+    setPrnInput(user?.prn || '23070122215');
+    setBatchInput(user?.batch || '2023 - 2027');
+    setDivInput(user?.division || 'Div C');
+    setBranchInput(user?.branch || 'Computer Science & Engineering');
+    setDobInput(user?.dob || '19/04/2006');
+    setPhoneInput(user?.phone || '+91 7387321040');
+    setGenderInput(user?.gender || 'Male');
+    setActiveModal('edit-details');
+  };
+
+  const saveStudentDetails = () => {
+    updateProfile({
+      prn: prnInput,
+      batch: batchInput,
+      division: divInput,
+      branch: branchInput,
+      dob: dobInput,
+      phone: phoneInput,
+      gender: genderInput,
+      verificationStatus: 'pending',
+    });
+    setActiveModal(null);
+  };
+
+  const toggleAdminVerification = () => {
+    const currentStatus = user?.verificationStatus || 'verified';
+    const nextStatus =
+      currentStatus === 'verified'
+        ? 'unverified'
+        : currentStatus === 'unverified'
+          ? 'pending'
+          : 'verified';
+    updateProfile({ verificationStatus: nextStatus });
   };
 
   const submitFeedback = () => {
@@ -75,26 +159,55 @@ export default function ProfileScreen() {
     }, 1000);
   };
 
+  const verificationStatus = user?.verificationStatus || 'verified';
+
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       <StatusBar style="dark" animated />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 110 }}>
         {/* Enhanced Profile Hero Card */}
         <View style={styles.profileHeader}>
-          <View style={styles.avatarWrap}>
+          <Pressable style={styles.avatarWrap} onPress={openPhotoModal}>
             <View style={styles.avatar}>
-              <Text style={styles.avatarText}>
-                {user?.name?.charAt(0).toUpperCase() || 'U'}
-              </Text>
+              {user?.photoURL && !avatarLoadError ? (
+                <RNImage
+                  source={{ uri: user.photoURL }}
+                  style={styles.avatarImg}
+                  onError={() => setAvatarLoadError(true)}
+                />
+              ) : (
+                <Text style={styles.avatarText}>
+                  {user?.name?.charAt(0).toUpperCase() || 'U'}
+                </Text>
+              )}
             </View>
-            <View style={styles.onlineDot} />
-          </View>
+            <View style={styles.cameraBadge}>
+              <Camera color="#FFFFFF" size={13} />
+            </View>
+          </Pressable>
           <Text style={styles.profileName}>{user?.name || 'User'}</Text>
           <Text style={styles.profileEmail}>{user?.email || 'No email'}</Text>
 
-          <View style={styles.domainBadge}>
-            <ShieldCheck color={colors.primary[600]} size={14} />
-            <Text style={styles.domainBadgeText}>SIT Ecosystem Verified Student</Text>
+          <View style={[
+            styles.domainBadge,
+            verificationStatus === 'verified' && styles.domainBadgeVerified,
+            verificationStatus === 'pending' && styles.domainBadgePending,
+            verificationStatus === 'unverified' && styles.domainBadgeWarning,
+          ]}>
+            {verificationStatus === 'verified' ? (
+              <ShieldCheck color="#10B981" size={14} />
+            ) : verificationStatus === 'pending' ? (
+              <Clock color="#2563EB" size={14} />
+            ) : (
+              <Shield color="#D97706" size={14} />
+            )}
+            <Text style={styles.domainBadgeText}>
+              {verificationStatus === 'verified'
+                ? 'SIT Ecosystem Verified Student'
+                : verificationStatus === 'pending'
+                  ? 'Pending Admin Verification'
+                  : 'Unverified Student Profile'}
+            </Text>
           </View>
 
           {/* Quick Profile Campus Meta Grid */}
@@ -105,15 +218,108 @@ export default function ProfileScreen() {
             </View>
             <View style={styles.profileStatDivider} />
             <View style={styles.profileStatChip}>
-              <Text style={styles.profileStatValue}>Floor 4</Text>
-              <Text style={styles.profileStatLabel}>Active Zone</Text>
+              <Text style={styles.profileStatValue}>{user?.division || 'Div C'}</Text>
+              <Text style={styles.profileStatLabel}>Division</Text>
             </View>
             <View style={styles.profileStatDivider} />
             <View style={styles.profileStatChip}>
-              <Text style={styles.profileStatValue}>AR Ready</Text>
-              <Text style={styles.profileStatLabel}>Navigation</Text>
+              <Text style={styles.profileStatValue}>PRN Verified</Text>
+              <Text style={styles.profileStatLabel}>{user?.prn || '23070122215'}</Text>
             </View>
           </View>
+        </View>
+
+        {/* Student Academic & Verification Profile Section */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeaderRow}>
+            <Text style={styles.sectionTitle}>STUDENT ACADEMIC & IDENTITY</Text>
+            <Pressable style={styles.editBtnRow} onPress={openEditModal}>
+              <Edit3 color={colors.primary[600]} size={14} />
+              <Text style={styles.editBtnText}>Edit Details</Text>
+            </Pressable>
+          </View>
+
+          <Card style={styles.academicCard}>
+            {/* Admin Verification Banner */}
+            <View style={[
+              styles.verificationBanner,
+              verificationStatus === 'verified' && styles.verificationBannerVerified,
+              verificationStatus === 'pending' && styles.verificationBannerPending,
+              verificationStatus === 'unverified' && styles.verificationBannerWarning,
+            ]}>
+              <View style={styles.verificationBannerLeft}>
+                {verificationStatus === 'verified' ? (
+                  <ShieldCheck color="#10B981" size={22} />
+                ) : verificationStatus === 'pending' ? (
+                  <Clock color="#2563EB" size={22} />
+                ) : (
+                  <Shield color="#D97706" size={22} />
+                )}
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.verificationTitle}>
+                    {verificationStatus === 'verified'
+                      ? 'Verified Student Identity'
+                      : verificationStatus === 'pending'
+                        ? 'Pending Admin Approval'
+                        : 'Unverified Identity'}
+                  </Text>
+                  <Text style={styles.verificationSub}>
+                    {verificationStatus === 'verified'
+                      ? 'Approved by SIT Academic Administration'
+                      : verificationStatus === 'pending'
+                        ? 'Details submitted to SIT Admin for review'
+                        : 'Fill details and submit for admin verification'}
+                  </Text>
+                </View>
+              </View>
+
+              <Pressable style={styles.adminToggleBtn} onPress={toggleAdminVerification}>
+                <Text style={styles.adminToggleText}>
+                  {verificationStatus === 'verified' ? 'Admin: Unverify' : verificationStatus === 'pending' ? 'Admin: Approve' : 'Submit Details'}
+                </Text>
+              </Pressable>
+            </View>
+
+            {/* Detail Rows */}
+            <View style={styles.detailGrid}>
+              <View style={styles.detailRow}>
+                <Text style={styles.detailLabel}>PRN</Text>
+                <Text style={styles.detailValue}>{user?.prn || '23070122215'}</Text>
+              </View>
+              <View style={styles.detailDivider} />
+
+              <View style={styles.detailRow}>
+                <Text style={styles.detailLabel}>Branch</Text>
+                <Text style={styles.detailValue}>{user?.branch || 'Computer Science & Engineering'}</Text>
+              </View>
+              <View style={styles.detailDivider} />
+
+              <View style={styles.detailRow}>
+                <Text style={styles.detailLabel}>Batch & Division</Text>
+                <Text style={styles.detailValue}>
+                  {user?.batch || '2023 - 2027'} · {user?.division || 'Div C'}
+                </Text>
+              </View>
+              <View style={styles.detailDivider} />
+
+              <View style={styles.detailRow}>
+                <Text style={styles.detailLabel}>Date of Birth</Text>
+                <Text style={styles.detailValue}>{user?.dob || '14/08/2003'}</Text>
+              </View>
+              <View style={styles.detailDivider} />
+
+              <View style={styles.detailRow}>
+                <Text style={styles.detailLabel}>Phone Number</Text>
+                <Text style={styles.detailValue}>{user?.phone || '+91 98765 43210'}</Text>
+              </View>
+              <View style={styles.detailDivider} />
+
+              <View style={styles.detailRow}>
+                <Text style={styles.detailLabel}>Gender</Text>
+                <Text style={styles.detailValue}>{user?.gender || 'Male'}</Text>
+              </View>
+            </View>
+          </Card>
         </View>
 
         <View style={styles.section}>
@@ -534,7 +740,11 @@ export default function ProfileScreen() {
             <ScrollView style={styles.modalBody} showsVerticalScrollIndicator={false}>
               <View style={styles.aboutHero}>
                 <View style={styles.aboutLogoCircle}>
-                  <Navigation color={colors.textInverse} size={32} />
+                  <RNImage
+                    source={require('@/assets/images/Netra_Logo.png')}
+                    style={{ width: 64, height: 64, borderRadius: 32 }}
+                    resizeMode="contain"
+                  />
                 </View>
                 <Text style={styles.aboutHeroTitle}>NETRA</Text>
                 <Text style={styles.aboutHeroSubtitle}>AI-Powered Indoor AR Navigation System</Text>
@@ -585,6 +795,181 @@ export default function ProfileScreen() {
           </View>
         </View>
       </Modal>
+
+      {/* --- EDIT STUDENT DETAILS MODAL --- */}
+      <Modal visible={activeModal === 'edit-details'} animationType="slide" transparent onRequestClose={() => setActiveModal(null)}>
+        <View style={styles.modalBackdrop}>
+          <View style={styles.modalSheet}>
+            <View style={styles.modalHeader}>
+              <View style={styles.modalHeaderTitleRow}>
+                <Edit3 color={colors.primary[500]} size={22} />
+                <Text style={styles.modalTitle}>Edit Student Details</Text>
+              </View>
+              <IconButton icon={<X color={colors.textSecondary} size={20} />} onPress={() => setActiveModal(null)} />
+            </View>
+            <ScrollView style={styles.modalBody} showsVerticalScrollIndicator={false}>
+              <Text style={styles.modalSubHeaderNotice}>
+                Updating identity details will submit your profile for SIT Admin verification.
+              </Text>
+
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>PRN (Permanent Registration No.)</Text>
+                <TextInput style={styles.inputField} value={prnInput} onChangeText={setPrnInput} placeholder="e.g. 23070122215" placeholderTextColor={colors.textTertiary} keyboardType="number-pad" />
+              </View>
+
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>Branch / Academic Specialization</Text>
+                <TextInput style={styles.inputField} value={branchInput} onChangeText={setBranchInput} placeholder="e.g. Computer Science & Engineering" placeholderTextColor={colors.textTertiary} />
+              </View>
+
+              <View style={styles.inputRowTwoCol}>
+                <View style={[styles.inputGroup, { flex: 1 }]}>
+                  <Text style={styles.inputLabel}>Batch</Text>
+                  <TextInput style={styles.inputField} value={batchInput} onChangeText={setBatchInput} placeholder="e.g. 2023 - 2027" placeholderTextColor={colors.textTertiary} />
+                </View>
+
+                <View style={[styles.inputGroup, { flex: 1 }]}>
+                  <Text style={styles.inputLabel}>Division</Text>
+                  <TextInput style={styles.inputField} value={divInput} onChangeText={setDivInput} placeholder="e.g. Div C" placeholderTextColor={colors.textTertiary} />
+                </View>
+              </View>
+
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>Date of Birth (DOB)</Text>
+                <TextInput style={styles.inputField} value={dobInput} onChangeText={setDobInput} placeholder="e.g. 19/04/2006" placeholderTextColor={colors.textTertiary} />
+              </View>
+
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>Phone Number</Text>
+                <TextInput style={styles.inputField} value={phoneInput} onChangeText={setPhoneInput} placeholder="e.g. +91 7387321040" placeholderTextColor={colors.textTertiary} keyboardType="phone-pad" />
+              </View>
+
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>Gender</Text>
+                <View style={styles.categoryRow}>
+                  {['Male', 'Female', 'Other'].map((g) => (
+                    <Pressable
+                      key={g}
+                      style={[styles.categoryChip, genderInput === g && styles.categoryChipActive]}
+                      onPress={() => setGenderInput(g)}
+                    >
+                      <Text style={[styles.categoryChipText, genderInput === g && styles.categoryChipTextActive]}>
+                        {g}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
+              </View>
+            </ScrollView>
+            <View style={styles.modalFooter}>
+              <Button label="Save & Submit for Admin Verification" onPress={saveStudentDetails} fullWidth size="lg" />
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* --- PHOTO PICKER MODAL --- */}
+      <Modal visible={activeModal === 'photo-picker'} animationType="slide" transparent onRequestClose={() => setActiveModal(null)}>
+        <View style={styles.modalBackdrop}>
+          <View style={styles.modalSheet}>
+            <View style={styles.modalHeader}>
+              <View style={styles.modalHeaderTitleRow}>
+                <Camera color={colors.primary[500]} size={22} />
+                <Text style={styles.modalTitle}>Update Profile Picture</Text>
+              </View>
+              <IconButton icon={<X color={colors.textSecondary} size={20} />} onPress={() => setActiveModal(null)} />
+            </View>
+            <ScrollView style={styles.modalBody} showsVerticalScrollIndicator={false}>
+              
+              {/* Live Preview Circle */}
+              <View style={styles.previewBox}>
+                <Text style={styles.previewTitle}>LIVE PHOTO PREVIEW</Text>
+                <View style={styles.previewAvatarWrap}>
+                  {photoInput.trim().length > 0 && !previewLoadError ? (
+                    <RNImage
+                      source={{ uri: normalizeImageUrl(photoInput) }}
+                      style={styles.previewAvatarImg}
+                      onError={() => setPreviewLoadError(true)}
+                    />
+                  ) : (
+                    <View style={styles.previewAvatarPlaceholder}>
+                      <ImageIcon color={colors.textTertiary} size={32} />
+                    </View>
+                  )}
+                </View>
+
+                {previewLoadError && (
+                  <View style={styles.errorNoticeBox}>
+                    <Text style={styles.errorNoticeText}>
+                      ⚠️ Image failed to load. Make sure the URL is a direct web link (ending in .jpg, .png, .webp) or upload from gallery.
+                    </Text>
+                  </View>
+                )}
+              </View>
+
+              {/* Gallery Pick Button */}
+              <Pressable style={styles.galleryPickBtn} onPress={pickImageFromGallery}>
+                <Upload color={colors.primary[600]} size={20} />
+                <Text style={styles.galleryPickBtnText}>Choose Photo from Device Gallery</Text>
+              </Pressable>
+
+              <View style={styles.orDividerRow}>
+                <View style={styles.orDividerLine} />
+                <Text style={styles.orDividerText}>OR PASTE IMAGE URL</Text>
+                <View style={styles.orDividerLine} />
+              </View>
+
+              <Text style={styles.inputLabel}>Enter Direct Image URL</Text>
+              <TextInput
+                style={styles.inputField}
+                value={photoInput}
+                onChangeText={(val) => {
+                  setPhotoInput(val);
+                  setPreviewLoadError(false);
+                }}
+                placeholder="https://images.unsplash.com/photo-..."
+                placeholderTextColor={colors.textTertiary}
+                autoCapitalize="none"
+                autoCorrect={false}
+              />
+
+              <Text style={[styles.modalSectionLabel, { marginTop: spacing[16] }]}>PRESET STUDENT AVATARS</Text>
+              <View style={styles.presetAvatarRow}>
+                {[
+                  'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300',
+                  'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300',
+                  'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=300',
+                  'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300',
+                ].map((uri, idx) => (
+                  <Pressable
+                    key={idx}
+                    style={[styles.presetAvatarItem, photoInput === uri && styles.presetAvatarItemActive]}
+                    onPress={() => {
+                      setPhotoInput(uri);
+                      setPreviewLoadError(false);
+                    }}
+                  >
+                    <RNImage source={{ uri }} style={{ width: 54, height: 54, borderRadius: 27 }} />
+                  </Pressable>
+                ))}
+              </View>
+            </ScrollView>
+            <View style={styles.modalFooter}>
+              <Button
+                label="Update Photo"
+                onPress={() => {
+                  const finalUrl = photoInput.trim();
+                  updateProfile({ photoURL: finalUrl });
+                  setAvatarLoadError(false);
+                  setActiveModal(null);
+                }}
+                fullWidth
+                size="lg"
+              />
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -616,6 +1001,25 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 12,
     elevation: 6,
+    overflow: 'hidden',
+  },
+  avatarImg: {
+    width: 84,
+    height: 84,
+    borderRadius: 42,
+  },
+  cameraBadge: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    backgroundColor: colors.primary[600],
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: colors.surface,
   },
   avatarText: {
     ...typography.heading1,
@@ -655,6 +1059,18 @@ const styles = StyleSheet.create({
     marginTop: spacing[8],
     borderWidth: 1,
     borderColor: colors.primary[200],
+  },
+  domainBadgeVerified: {
+    backgroundColor: '#ECFDF5',
+    borderColor: '#A7F3D0',
+  },
+  domainBadgePending: {
+    backgroundColor: '#EFF6FF',
+    borderColor: '#BFDBFE',
+  },
+  domainBadgeWarning: {
+    backgroundColor: '#FFFBEB',
+    borderColor: '#FDE68A',
   },
   domainBadgeText: {
     ...typography.caption,
@@ -704,12 +1120,108 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing[20],
     marginBottom: spacing[20],
   },
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: spacing[8],
+  },
   sectionTitle: {
     ...typography.label,
     color: colors.textSecondary,
     textTransform: 'uppercase',
     letterSpacing: 0.6,
-    marginBottom: spacing[8],
+  },
+  editBtnRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  editBtnText: {
+    ...typography.caption,
+    color: colors.primary[600],
+    fontWeight: '700',
+  },
+  academicCard: {
+    padding: spacing[12],
+  },
+  verificationBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 12,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    marginBottom: spacing[12],
+  },
+  verificationBannerVerified: {
+    backgroundColor: '#ECFDF5',
+    borderColor: '#A7F3D0',
+  },
+  verificationBannerPending: {
+    backgroundColor: '#EFF6FF',
+    borderColor: '#BFDBFE',
+  },
+  verificationBannerWarning: {
+    backgroundColor: '#FFFBEB',
+    borderColor: '#FDE68A',
+  },
+  verificationBannerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    flex: 1,
+  },
+  verificationTitle: {
+    ...typography.bodyMedium,
+    fontWeight: '800',
+    color: colors.textPrimary,
+    fontSize: 13,
+  },
+  verificationSub: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    fontSize: 11,
+    marginTop: 1,
+  },
+  adminToggleBtn: {
+    backgroundColor: colors.surface,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    marginLeft: 8,
+  },
+  adminToggleText: {
+    ...typography.caption,
+    fontWeight: '700',
+    color: colors.primary[700],
+    fontSize: 11,
+  },
+  detailGrid: {
+    gap: 10,
+  },
+  detailRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 2,
+  },
+  detailLabel: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    fontSize: 12,
+  },
+  detailValue: {
+    ...typography.bodyMedium,
+    color: colors.textPrimary,
+    fontWeight: '700',
+    fontSize: 13,
+  },
+  detailDivider: {
+    height: 1,
+    backgroundColor: colors.border,
   },
   settingRow: {
     flexDirection: 'row',
@@ -781,6 +1293,14 @@ const styles = StyleSheet.create({
     ...typography.heading2,
     color: colors.textPrimary,
   },
+  modalSubHeaderNotice: {
+    ...typography.caption,
+    color: colors.primary[600],
+    backgroundColor: colors.primary[50],
+    padding: 10,
+    borderRadius: radius.md,
+    marginBottom: spacing[12],
+  },
   modalBody: {
     paddingHorizontal: spacing[20],
     paddingVertical: spacing[16],
@@ -796,6 +1316,43 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     letterSpacing: 0.8,
     marginBottom: spacing[8],
+  },
+  inputGroup: {
+    marginBottom: spacing[12],
+  },
+  inputRowTwoCol: {
+    flexDirection: 'row',
+    gap: spacing[12],
+  },
+  inputLabel: {
+    ...typography.caption,
+    color: colors.textPrimary,
+    fontWeight: '600',
+    marginBottom: 4,
+  },
+  inputField: {
+    ...typography.body,
+    color: colors.textPrimary,
+    backgroundColor: colors.background,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing[12],
+    paddingVertical: 10,
+  },
+  presetAvatarRow: {
+    flexDirection: 'row',
+    gap: spacing[12],
+    marginTop: spacing[8],
+  },
+  presetAvatarItem: {
+    borderWidth: 2,
+    borderColor: 'transparent',
+    borderRadius: 30,
+    padding: 2,
+  },
+  presetAvatarItemActive: {
+    borderColor: colors.primary[500],
   },
   optionGroup: {
     gap: spacing[8],
@@ -992,4 +1549,89 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: spacing[4],
   },
+  previewBox: {
+    alignItems: 'center',
+    backgroundColor: colors.background,
+    padding: spacing[12],
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    marginBottom: spacing[12],
+  },
+  previewTitle: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    fontWeight: '700',
+    letterSpacing: 0.6,
+    marginBottom: spacing[8],
+  },
+  previewAvatarWrap: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: colors.surface,
+    borderWidth: 2,
+    borderColor: colors.primary[500],
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  previewAvatarImg: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+  },
+  previewAvatarPlaceholder: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  errorNoticeBox: {
+    backgroundColor: '#FEF2F2',
+    borderWidth: 1,
+    borderColor: '#FCA5A5',
+    padding: 8,
+    borderRadius: radius.md,
+    marginTop: spacing[8],
+  },
+  errorNoticeText: {
+    ...typography.caption,
+    color: '#991B1B',
+    fontSize: 11,
+    lineHeight: 16,
+  },
+  galleryPickBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: colors.primary[50],
+    borderWidth: 1,
+    borderColor: colors.primary[200],
+    paddingVertical: 12,
+    borderRadius: radius.lg,
+    marginBottom: spacing[12],
+  },
+  galleryPickBtnText: {
+    ...typography.bodyMedium,
+    color: colors.primary[700],
+    fontWeight: '700',
+  },
+  orDividerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginVertical: spacing[8],
+  },
+  orDividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: colors.border,
+  },
+  orDividerText: {
+    ...typography.caption,
+    color: colors.textTertiary,
+    fontSize: 10,
+    fontWeight: '700',
+  },
 });
+

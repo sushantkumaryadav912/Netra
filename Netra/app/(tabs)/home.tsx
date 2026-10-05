@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { View, Text, StyleSheet, Pressable, ScrollView, TextInput } from 'react-native';
+import { View, Text, StyleSheet, Pressable, ScrollView, TextInput, Image as RNImage } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -26,6 +26,7 @@ import { useAuthStore } from '@/src/store/authStore';
 import { useHistoryStore } from '@/src/store/historyStore';
 import { getMapDataProvider } from '@/src/data/MapDataProvider';
 import { searchLocations, getLocationTypeLabel, formatLocationSubtitle } from '@/src/utils/search';
+import { normalizeImageUrl } from '@/src/utils/imageUtils';
 import { colors, typography, spacing, radius } from '@/src/theme';
 import type { Location } from '@/src/types';
 
@@ -78,6 +79,7 @@ export default function HomeScreen() {
   const user = useAuthStore((s) => s.user);
   const historyEntries = useHistoryStore((s) => s.entries);
   const [searchQuery, setSearchQuery] = useState('');
+  const [avatarLoadError, setAvatarLoadError] = useState(false);
 
   const provider = getMapDataProvider();
   const allLocations = useMemo(() => provider.getLocations(), [provider]);
@@ -108,13 +110,20 @@ export default function HomeScreen() {
         
         {/* Top Header Bar */}
         <View style={styles.header}>
-          <Pressable onPress={() => router.push('/(tabs)/profile')}>
-            <View style={styles.statusChip}>
-              <View style={styles.statusDot} />
-              <Text style={styles.statusText}>SIT Campus · Floor 4</Text>
+          <Pressable onPress={() => router.push('/(tabs)/profile')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <RNImage
+              source={require('@/assets/images/Netra_Logo.png')}
+              style={{ width: 44, height: 44, borderRadius: 22 }}
+              resizeMode="contain"
+            />
+            <View>
+              <View style={styles.statusChip}>
+                <View style={styles.statusDot} />
+                <Text style={styles.statusText}>SIT Campus · Floor 4</Text>
+              </View>
+              <Text style={styles.greeting}>{greeting},</Text>
+              <Text style={styles.userName}>{firstName}</Text>
             </View>
-            <Text style={styles.greeting}>{greeting},</Text>
-            <Text style={styles.userName}>{firstName}</Text>
           </Pressable>
 
           <View style={styles.headerActions}>
@@ -131,7 +140,15 @@ export default function HomeScreen() {
               accessibilityRole="button"
               accessibilityLabel="Open Profile"
             >
-              <Text style={styles.avatarText}>{firstName.charAt(0).toUpperCase()}</Text>
+              {user?.photoURL && !avatarLoadError ? (
+                <RNImage
+                  source={{ uri: normalizeImageUrl(user.photoURL) }}
+                  style={styles.avatarImg}
+                  onError={() => setAvatarLoadError(true)}
+                />
+              ) : (
+                <Text style={styles.avatarText}>{firstName.charAt(0).toUpperCase()}</Text>
+              )}
             </Pressable>
           </View>
         </View>
@@ -446,6 +463,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary[500],
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  avatarImg: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
   },
   avatarText: {
     ...typography.title,

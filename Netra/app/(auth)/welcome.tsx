@@ -1,9 +1,8 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Image as RNImage } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Navigation } from 'lucide-react-native';
 import { Button } from '@/src/components/ui';
 import { colors, typography, spacing } from '@/src/theme';
 
@@ -18,7 +17,11 @@ export default function WelcomeScreen() {
         <View style={styles.content}>
           <View style={styles.logoContainer}>
             <View style={styles.logoCircle}>
-              <Navigation color={colors.textInverse} size={40} strokeWidth={2} />
+              <RNImage
+                source={require('@/assets/images/Netra_Logo.png')}
+                style={{ width: 80, height: 80, borderRadius: 40 }}
+                resizeMode="contain"
+              />
             </View>
             <Text style={styles.logoText}>NETRA</Text>
           </View>

@@ -28,6 +28,8 @@ interface AuthState {
   initAuth: () => () => void;
 }
 
+import { normalizeImageUrl } from '@/src/utils/imageUtils';
+
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   isAuthenticated: false,
@@ -89,8 +91,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   updateProfile: (updates) => {
     const current = get().user;
     if (!current) return;
-    set({ user: { ...current, ...updates } });
-    updateProfileInDb(current.uid, updates).catch(() => {});
+    const finalUpdates = { ...updates };
+    if (finalUpdates.photoURL) {
+      finalUpdates.photoURL = normalizeImageUrl(finalUpdates.photoURL);
+    }
+    set({ user: { ...current, ...finalUpdates } });
+    updateProfileInDb(current.uid, finalUpdates).catch(() => {});
   },
 
   updatePreferences: (updates) => {

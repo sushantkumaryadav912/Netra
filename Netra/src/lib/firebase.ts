@@ -6,7 +6,7 @@ import {
   getReactNativePersistence,
   type Auth,
 } from 'firebase/auth';
-import { getFirestore, type Firestore } from 'firebase/firestore';
+import { getFirestore, initializeFirestore, type Firestore } from 'firebase/firestore';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
@@ -39,7 +39,13 @@ try {
     }
   }
 
-  db = getFirestore(app);
+  try {
+    db = initializeFirestore(app, {
+      experimentalAutoDetectLongPolling: true,
+    });
+  } catch {
+    db = getFirestore(app);
+  }
 } catch (error) {
   console.warn('Firebase initialization warning:', error);
   // Fallback to safely prevent top-level module crash during Metro bundling/development
