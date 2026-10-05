@@ -1,0 +1,111 @@
+import { auth } from '@/src/lib/firebase';
+
+const DEFAULT_BASE_URL = 'http://localhost:8000/api/v1';
+
+export function getApiBaseUrl(): string {
+  const envUrl = process.env.EXPO_PUBLIC_API_BASE_URL;
+  if (envUrl && envUrl.trim().length > 0) {
+    return envUrl.endsWith('/') ? envUrl.slice(0, -1) : envUrl;
+  }
+  return DEFAULT_BASE_URL;
+}
+
+export interface ApiErrorDetail {
+  code: string;
+  message: string;
+  request_id?: string;
+}
+
+export class ApiError extends Error {
+  code: string;
+  status: number;
+  requestId?: string;
+
+  constructor(message: string, code: string = 'UNKNOWN_ERROR', status: number = 500, requestId?: string) {
+    super(message);
+    this.name = 'ApiError';
+    this.code = code;
+    this.status = status;
+    this.requestId = requestId;
+  }
+}
+
+interface RequestOptions extends RequestInit {
+  timeoutMs?: number;
+  skipAuth?: boolean;
+}
+
+export async function apiRequest<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {
+  const { timeoutMs = 15000, skipAuth = false, headers: customHeaders, ...customOptions } = options;
+  const baseUrl = getApiBaseUrl();
+  const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  const url = `${baseUrl}${cleanEndpoint}`;
+
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    Accept: 'application/json',
+    ...(customHeaders as Record<string, string>),
+  };
+
+  if (!skipAuth) {
+    try {
+      const currentUser = auth.currentUser;
+      if (currentUser) {
+        const idToken = await currentUser.getIdToken();
+        headers['Authorization'] = `Bearer ${idToken}`;
+      }
+    } catch (e) {
+      console.warn('[ApiClient] Failed to attach Firebase ID Token:', e);
+    }
+  }
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const response = await fetch(url, {
+      ...customOptions,
+      headers,
+      signal: controller.signal,
+    });
+
+    clearTimeout(timeoutId);
+
+    const contentType = response.headers.get('content-type');
+    const isJson = contentType && contentType.includes('application/json');
+    const bodyText = await response.text();
+
+    let data: any = null;
+    if (bodyText && isJson) {
+      try {
+        data = JSON.parse(bodyText);
+      } catch {
+        data = null;
+      }
+    }
+
+    if (!response.ok) {
+      const errorPayload: ApiErrorDetail = data?.error ?? {
+        code: `HTTP_${response.status}`,
+        message: data?.detail || response.statusText || 'An unexpected API error occurred',
+      };
+      throw new ApiError(
+        errorPayload.message,
+        errorPayload.code,
+        response.status,
+        errorPayload.request_id || response.headers.get('X-Request-ID') || undefined
+      );
+    }
+
+    return data as T;
+  } catch (error: any) {
+    clearTimeout(timeoutId);
+    if (error.name === 'AbortError') {
+      throw new ApiError('Request timed out', 'TIMEOUT_ERROR', 408);
+    }
+    if (error instanceof ApiError) {
+      throw error;
+    }
+    throw new ApiError(error.message || 'Network request failed', 'NETWORK_ERROR', 0);
+  }
+}

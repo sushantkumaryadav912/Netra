@@ -81,6 +81,79 @@ class LocalMapDataProvider implements MapDataProvider {
   }
 }
 
+export class RemoteMapDataProvider implements MapDataProvider {
+  private localFallback: MapDataProvider;
+  private remoteData: MapData | null = null;
+  private lastSyncedAt: number = 0;
+
+  constructor() {
+    this.localFallback = new LocalMapDataProvider();
+  }
+
+  async syncWithBackend(): Promise<boolean> {
+    try {
+      const { mapApi } = await import('@/src/services/api/mapApi');
+      const floor4 = await mapApi.getFloorDetails(4);
+      if (floor4 && floor4.locations) {
+        this.remoteData = {
+          building: this.localFallback.getBuilding(),
+          floors: this.localFallback.getFloors(),
+          locations: floor4.locations,
+          landmarks: floor4.landmarks || [],
+          graph: {
+            nodes: floor4.nodes || [],
+            edges: floor4.edges || [],
+          },
+        };
+        this.lastSyncedAt = Date.now();
+        return true;
+      }
+    } catch (error) {
+      console.warn('[RemoteMapDataProvider] Remote sync failed, using local cache:', error);
+    }
+    return false;
+  }
+
+  getMapData(): MapData {
+    return this.remoteData || this.localFallback.getMapData();
+  }
+
+  getBuilding(): Building {
+    return this.remoteData?.building || this.localFallback.getBuilding();
+  }
+
+  getFloors(): Floor[] {
+    return this.remoteData?.floors || this.localFallback.getFloors();
+  }
+
+  getLocations(): Location[] {
+    return this.remoteData?.locations || this.localFallback.getLocations();
+  }
+
+  getLandmarks(): Landmark[] {
+    return this.remoteData?.landmarks || this.localFallback.getLandmarks();
+  }
+
+  getGraph(): NavigationGraph {
+    return this.remoteData?.graph || this.localFallback.getGraph();
+  }
+
+  getLocationsByFloor(floor: number): Location[] {
+    const locs = this.getLocations();
+    return locs.filter((l) => l.floor === floor);
+  }
+
+  getLocationById(id: string): Location | undefined {
+    const locs = this.getLocations();
+    return locs.find((l) => l.id === id);
+  }
+
+  getLocationsByType(type: string): Location[] {
+    const locs = this.getLocations();
+    return locs.filter((l) => l.type === type);
+  }
+}
+
 let provider: MapDataProvider | null = null;
 
 export function getMapDataProvider(): MapDataProvider {
@@ -89,3 +162,4 @@ export function getMapDataProvider(): MapDataProvider {
   }
   return provider;
 }
+
