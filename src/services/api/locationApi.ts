@@ -1,9 +1,15 @@
 import { apiRequest } from './client';
 import type { Location } from '@/src/types';
 
+export interface LocationSearchResult {
+  location: Location;
+  score: number;
+}
+
 export interface LocationSearchResponse {
-  results: Location[];
+  results: LocationSearchResult[];
   total: number;
+  query: string;
 }
 
 export interface GetLocationsParams {

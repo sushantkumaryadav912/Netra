@@ -43,4 +43,8 @@ export const mapApi = {
   async getFloorDetails(floorId: number | string): Promise<FloorDetailsResponse> {
     return apiRequest<FloorDetailsResponse>(`/map/floors/${floorId}`);
   },
+
+  async getMapSnapshot(): Promise<any> {
+    return apiRequest<any>('/map');
+  },
 };

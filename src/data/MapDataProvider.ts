@@ -93,23 +93,43 @@ export class RemoteMapDataProvider implements MapDataProvider {
   async syncWithBackend(): Promise<boolean> {
     try {
       const { mapApi } = await import('@/src/services/api/mapApi');
-      const floor4 = await mapApi.getFloorDetails(4);
-      if (floor4 && floor4.locations) {
+      const snapshot = await mapApi.getMapSnapshot();
+      if (snapshot && snapshot.locations && snapshot.locations.length > 0) {
         this.remoteData = {
-          building: this.localFallback.getBuilding(),
-          floors: this.localFallback.getFloors(),
-          locations: floor4.locations,
-          landmarks: floor4.landmarks || [],
+          building: snapshot.building || this.localFallback.getBuilding(),
+          floors: snapshot.floors || this.localFallback.getFloors(),
+          locations: snapshot.locations,
+          landmarks: snapshot.landmarks || [],
           graph: {
-            nodes: floor4.nodes || [],
-            edges: floor4.edges || [],
+            nodes: snapshot.nodes || [],
+            edges: snapshot.edges || [],
           },
         };
         this.lastSyncedAt = Date.now();
         return true;
       }
     } catch (error) {
-      console.warn('[RemoteMapDataProvider] Remote sync failed, using local cache:', error);
+      console.warn('[RemoteMapDataProvider] Remote snapshot sync failed, trying floor 4 details:', error);
+      try {
+        const { mapApi } = await import('@/src/services/api/mapApi');
+        const floor4 = await mapApi.getFloorDetails(4);
+        if (floor4 && floor4.locations) {
+          this.remoteData = {
+            building: this.localFallback.getBuilding(),
+            floors: this.localFallback.getFloors(),
+            locations: floor4.locations,
+            landmarks: floor4.landmarks || [],
+            graph: {
+              nodes: floor4.nodes || [],
+              edges: floor4.edges || [],
+            },
+          };
+          this.lastSyncedAt = Date.now();
+          return true;
+        }
+      } catch (err) {
+        console.warn('[RemoteMapDataProvider] Remote sync failed, using local fallback cache:', err);
+      }
     }
     return false;
   }
@@ -145,7 +165,7 @@ export class RemoteMapDataProvider implements MapDataProvider {
 
   getLocationById(id: string): Location | undefined {
     const locs = this.getLocations();
-    return locs.find((l) => l.id === id);
+    return locs.find((l) => l.id.toLowerCase() === id.toLowerCase());
   }
 
   getLocationsByType(type: string): Location[] {
@@ -158,7 +178,7 @@ let provider: MapDataProvider | null = null;
 
 export function getMapDataProvider(): MapDataProvider {
   if (!provider) {
-    provider = new LocalMapDataProvider();
+    provider = new RemoteMapDataProvider();
   }
   return provider;
 }
