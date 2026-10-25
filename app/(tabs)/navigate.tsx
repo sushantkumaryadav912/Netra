@@ -47,6 +47,12 @@ import { useHistoryStore } from '@/src/store/historyStore';
 import { useNavigationStore } from '@/src/store/navigationStore';
 import { colors, radius, spacing, typography } from '@/src/theme';
 import { navigationApi, localizationApi, formatBackendRoute } from '@/src/services/api';
+import {
+  getDeviceGpsLocation,
+  GpsLocationInfo,
+  calculateSameFloorWalkingTime,
+  formatDynamicNavigationEta,
+} from '@/src/utils/locationGps';
 import type { Location, Route } from '@/src/types';
 
 type NavStep = 'search' | 'preview' | 'localize' | 'confirm' | 'navigating' | 'arrived';
@@ -77,10 +83,22 @@ export default function NavigateScreen() {
   const [showCancel, setShowCancel] = useState(false);
   const [arrivalSaved, setArrivalSaved] = useState(false);
 
+  const [gpsInfo, setGpsInfo] = useState<GpsLocationInfo | null>(null);
+
+  useEffect(() => {
+    getDeviceGpsLocation().then((info) => {
+      if (info) setGpsInfo(info);
+    });
+  }, []);
+
   const searchResults = useMemo(() => query.trim() ? searchLocations(locations, query, 8) : [], [locations, query]);
   const popular = useMemo(() => ['401', 'CL-01', 'CL-03', 'SEM-HALL-4F', 'CC1'].map((id) => provider.getLocationById(id)).filter((location): location is Location => Boolean(location)), [provider]);
   const currentWaypointIndex = route ? Math.min(route.waypoints.length - 1, Math.floor(progress * route.waypoints.length)) : 0;
   const remainingDistance = route ? Math.max(0, Math.round(route.distance * (1 - progress))) : 0;
+
+  const startFloor = locationResult?.floor ?? 4;
+  const destinationFloor = selectedDestination?.floor ?? 4;
+  const isSameFloor = startFloor === destinationFloor;
 
   useEffect(() => {
     if (!params.destinationId) return;
@@ -93,8 +111,8 @@ export default function NavigateScreen() {
   useEffect(() => {
     if (step !== 'navigating' || immersive || trackingState !== 'normal') return;
     const timer = setInterval(() => {
-      setProgress((value) => Math.min(value + 0.1, 0.95));
-    }, 3500);
+      setProgress((value) => Math.min(value + 0.08, 0.98));
+    }, 2800);
     return () => clearInterval(timer);
   }, [immersive, step, trackingState]);
 
@@ -312,7 +330,15 @@ export default function NavigateScreen() {
       )}
       {step === 'preview' && (
         selectedDestination && route ? (
-          <PreviewStep destination={selectedDestination} route={route} onBack={finishNavigation} onStart={beginNavigation} onScan={() => setStep('localize')} />
+          <PreviewStep
+            destination={selectedDestination}
+            route={route}
+            onBack={finishNavigation}
+            onStart={beginNavigation}
+            onScan={() => setStep('localize')}
+            gpsInfo={gpsInfo}
+            isSameFloor={isSameFloor}
+          />
         ) : (
           <SearchStep
             query={query}
@@ -363,6 +389,8 @@ export default function NavigateScreen() {
             onTrackingChange={setTrackingState}
             onArrive={() => { setProgress(1); saveArrival(); setStep('arrived'); }}
             onCancel={() => setShowCancel(true)}
+            gpsInfo={gpsInfo}
+            isSameFloor={isSameFloor}
           />
         ) : (
           <SearchStep
@@ -781,8 +809,126 @@ function EmptySearch() {
   );
 }
 
-function PreviewStep({ destination, route, onBack, onStart, onScan }: { destination: Location; route: Route; onBack: () => void; onStart: () => void; onScan: () => void }) {
-  return <ScrollView style={styles.screenScroll} contentContainerStyle={styles.previewContent} showsVerticalScrollIndicator={false}><View style={styles.topBar}><IconButton onPress={onBack} icon={<ArrowLeft color={colors.textPrimary} size={21} />} /><Text style={styles.topBarTitle}>Route preview</Text><View style={{ width: 40 }} /></View><Card style={styles.destinationCard}><View style={styles.destinationPin}><MapPin color={colors.textInverse} size={22} /></View><View style={styles.destinationCardCopy}><Text style={styles.cardEyebrow}>DESTINATION</Text><Text style={styles.cardTitle}>{destination.name}</Text><Text style={styles.cardMeta}>{getLocationTypeLabel(destination.type)} · {formatLocationSubtitle(destination)}</Text></View></Card><RoutePreviewMap route={route} destination={destination} /><View style={styles.statsCard}><Stat icon={<RouteIcon color={colors.primary[500]} size={18} />} value={`${route.distance}m`} label="Distance" /><View style={styles.statDivider} /><Stat icon={<Clock3 color={colors.accent[600]} size={18} />} value={`~${route.estimatedTime}s`} label="Walking time" /><View style={styles.statDivider} /><Stat icon={<ShieldCheck color={colors.success[600]} size={18} />} value="Indoor" label="Route type" /></View><Text style={styles.sectionTitle}>Route waypoints</Text><WaypointList route={route} currentIndex={-1} /><View style={styles.previewActions}><Button label="Start navigation" onPress={onStart} fullWidth size="lg" icon={<Play color={colors.textInverse} size={18} />} /><Button label="Scan my location first" onPress={onScan} variant="outline" fullWidth size="md" icon={<ScanLine color={colors.primary[500]} size={18} />} /></View></ScrollView>;
+function PreviewStep({
+  destination,
+  route,
+  onBack,
+  onStart,
+  onScan,
+  gpsInfo,
+  isSameFloor = true,
+}: {
+  destination: Location;
+  route: Route;
+  onBack: () => void;
+  onStart: () => void;
+  onScan: () => void;
+  gpsInfo?: GpsLocationInfo | null;
+  isSameFloor?: boolean;
+}) {
+  const autoWalk = calculateSameFloorWalkingTime(route.distance);
+  const isOutside = Boolean(gpsInfo?.isOutsideCampus);
+
+  return (
+    <ScrollView style={styles.screenScroll} contentContainerStyle={styles.previewContent} showsVerticalScrollIndicator={false}>
+      <View style={styles.topBar}>
+        <IconButton onPress={onBack} icon={<ArrowLeft color={colors.textPrimary} size={21} />} />
+        <Text style={styles.topBarTitle}>Route preview</Text>
+        <View style={{ width: 40 }} />
+      </View>
+
+      {/* GPS Far Distance Alert Banner if outside SIT Pune */}
+      {isOutside && gpsInfo && (
+        <View style={styles.outsideGpsBanner}>
+          <View style={styles.outsideGpsHeader}>
+            <Compass color="#D97706" size={18} />
+            <Text style={styles.outsideGpsTitle}>Outside SIT Pune (GPS Detected)</Text>
+          </View>
+          <Text style={styles.outsideGpsSubtitle}>
+            You are currently ~{gpsInfo.distanceToSitKm} km from SIT Pune Lavale. Travel time to campus is ~{gpsInfo.travelTimeToSitMinutes} mins by road.
+          </Text>
+        </View>
+      )}
+
+      {/* Same Floor Auto-Walk Banner if moving within same floor */}
+      {!isOutside && isSameFloor && (
+        <View style={styles.sameFloorBanner}>
+          <View style={styles.sameFloorHeader}>
+            <Clock3 color="#0284C7" size={17} />
+            <Text style={styles.sameFloorTitle}>Same-Floor Navigation</Text>
+          </View>
+          <Text style={styles.sameFloorSubtitle}>
+            Moving within Floor {destination.floor}. Walking time automatically computed at standard walking speed (~1.25 m/s).
+          </Text>
+        </View>
+      )}
+
+      <Card style={styles.destinationCard}>
+        <View style={styles.destinationPin}>
+          <MapPin color={colors.textInverse} size={22} />
+        </View>
+        <View style={styles.destinationCardCopy}>
+          <Text style={styles.cardEyebrow}>DESTINATION</Text>
+          <Text style={styles.cardTitle}>{destination.name}</Text>
+          <Text style={styles.cardMeta}>{getLocationTypeLabel(destination.type)} · {formatLocationSubtitle(destination)}</Text>
+        </View>
+      </Card>
+
+      <RoutePreviewMap route={route} destination={destination} />
+
+      <View style={styles.statsCard}>
+        {isOutside && gpsInfo ? (
+          <>
+            <Stat
+              icon={<RouteIcon color={colors.primary[500]} size={18} />}
+              value={`${gpsInfo.distanceToSitKm} km`}
+              label="GPS to SIT"
+            />
+            <View style={styles.statDivider} />
+            <Stat
+              icon={<Clock3 color={colors.accent[600]} size={18} />}
+              value={`~${gpsInfo.travelTimeToSitMinutes}m`}
+              label="Travel time"
+            />
+            <View style={styles.statDivider} />
+            <Stat
+              icon={<ShieldCheck color="#D97706" size={18} />}
+              value="Far (GPS)"
+              label="Location"
+            />
+          </>
+        ) : (
+          <>
+            <Stat
+              icon={<RouteIcon color={colors.primary[500]} size={18} />}
+              value={`${route.distance}m`}
+              label="Distance"
+            />
+            <View style={styles.statDivider} />
+            <Stat
+              icon={<Clock3 color={colors.accent[600]} size={18} />}
+              value={autoWalk.formatted}
+              label={isSameFloor ? 'Auto walk time' : 'Walking time'}
+            />
+            <View style={styles.statDivider} />
+            <Stat
+              icon={<ShieldCheck color={colors.success[600]} size={18} />}
+              value={isSameFloor ? 'Same floor' : 'Multi-floor'}
+              label="Route type"
+            />
+          </>
+        )}
+      </View>
+
+      <Text style={styles.sectionTitle}>Route waypoints</Text>
+      <WaypointList route={route} currentIndex={-1} />
+
+      <View style={styles.previewActions}>
+        <Button label="Start navigation" onPress={onStart} fullWidth size="lg" icon={<Play color={colors.textInverse} size={18} />} />
+        <Button label="Scan my location first" onPress={onScan} variant="outline" fullWidth size="md" icon={<ScanLine color={colors.primary[500]} size={18} />} />
+      </View>
+    </ScrollView>
+  );
 }
 
 function Stat({ icon, value, label }: { icon: React.ReactNode; value: string; label: string }) { return <View style={styles.stat}><View>{icon}</View><Text style={styles.statValue}>{value}</Text><Text style={styles.statLabel}>{label}</Text></View>; }
@@ -1357,6 +1503,8 @@ function ActiveNavigation({
   onTrackingChange,
   onArrive,
   onCancel,
+  gpsInfo,
+  isSameFloor = true,
 }: {
   destination: Location;
   route: Route;
@@ -1368,8 +1516,13 @@ function ActiveNavigation({
   onTrackingChange: (state: TrackingState) => void;
   onArrive: () => void;
   onCancel: () => void;
+  gpsInfo?: GpsLocationInfo | null;
+  isSameFloor?: boolean;
 }) {
   const insets = useSafeAreaInsets();
+  const autoRemaining = calculateSameFloorWalkingTime(remainingDistance);
+  const isOutside = Boolean(gpsInfo?.isOutsideCampus);
+
   const instruction =
     trackingState === 'off-route'
       ? 'You are off route'
@@ -1396,12 +1549,16 @@ function ActiveNavigation({
                 {destination.id} · {destination.name}
               </Text>
               <Text style={styles.headerSubtitleText}>
-                Floor {destination.floor} · Wing {destination.wing}
+                Floor {destination.floor} · Wing {destination.wing} {isSameFloor ? '· Same floor' : ''}
               </Text>
             </View>
             <View style={styles.headerDistancePill}>
-              <Text style={styles.headerDistanceValue}>{remainingDistance}m</Text>
-              <Text style={styles.headerDistanceLabel}>left</Text>
+              <Text style={styles.headerDistanceValue}>
+                {isOutside && gpsInfo ? `${gpsInfo.distanceToSitKm}km` : `${remainingDistance}m`}
+              </Text>
+              <Text style={styles.headerDistanceLabel}>
+                {isOutside ? 'to SIT' : isSameFloor ? autoRemaining.formatted : 'left'}
+              </Text>
             </View>
           </View>
 
@@ -1413,10 +1570,26 @@ function ActiveNavigation({
             <View style={{ flex: 1 }}>
               <Text style={styles.arInstructionTitle}>{instruction}</Text>
               <Text style={styles.arInstructionMeta}>
-                {trackingState === 'normal' ? `${remainingDistance} m remaining` : 'Scan surroundings'}
+                {trackingState === 'normal'
+                  ? isOutside && gpsInfo
+                    ? `${remainingDistance}m indoor · GPS: ${gpsInfo.distanceToSitKm}km to SIT (~${gpsInfo.travelTimeToSitMinutes}m)`
+                    : isSameFloor
+                    ? `${remainingDistance}m remaining · ${autoRemaining.formatted} walk`
+                    : `${remainingDistance} m remaining`
+                  : 'Scan surroundings'}
               </Text>
             </View>
           </View>
+
+          {/* GPS Far Distance Alert Tag */}
+          {isOutside && gpsInfo && (
+            <View style={[styles.floatingGpsIndicator, { top: Math.max(insets.top, 28) + 128 }]}>
+              <Compass color="#F59E0B" size={13} />
+              <Text style={styles.floatingGpsIndicatorText}>
+                GPS: ~{gpsInfo.distanceToSitKm}km from SIT Pune · {gpsInfo.travelTimeToSitMinutes}m vehicle ETA
+              </Text>
+            </View>
+          )}
         </View>
 
         {/* BOTTOM 30%: 2D Floor Map Guide like Google Maps */}
@@ -1426,7 +1599,14 @@ function ActiveNavigation({
               <Compass color={colors.primary[500]} size={16} />
               <Text style={styles.splitMapTitle}>2D GOOGLE MAPS INDOOR GUIDE</Text>
             </View>
-            <Badge label={`Step ${currentWaypointIndex + 1}/${route.waypoints.length}`} variant="primary" />
+            <Badge
+              label={
+                isSameFloor
+                  ? `Step ${currentWaypointIndex + 1}/${route.waypoints.length} · ${autoRemaining.formatted}`
+                  : `Step ${currentWaypointIndex + 1}/${route.waypoints.length}`
+              }
+              variant="primary"
+            />
           </View>
 
           {/* 2D Evacuation Map View with Dynamic User Position Marker */}
@@ -2475,6 +2655,78 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     fontWeight: '600',
     fontSize: 13,
+  },
+  outsideGpsBanner: {
+    backgroundColor: 'rgba(245, 158, 11, 0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(245, 158, 11, 0.35)',
+    borderRadius: radius.md,
+    padding: spacing[12],
+    marginBottom: spacing[12],
+  },
+  outsideGpsHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 4,
+  },
+  outsideGpsTitle: {
+    ...typography.caption,
+    color: '#D97706',
+    fontWeight: '700',
+    fontSize: 13,
+  },
+  outsideGpsSubtitle: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    fontSize: 12,
+    lineHeight: 17,
+  },
+  sameFloorBanner: {
+    backgroundColor: 'rgba(2, 132, 199, 0.10)',
+    borderWidth: 1,
+    borderColor: 'rgba(2, 132, 199, 0.30)',
+    borderRadius: radius.md,
+    padding: spacing[12],
+    marginBottom: spacing[12],
+  },
+  sameFloorHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 4,
+  },
+  sameFloorTitle: {
+    ...typography.caption,
+    color: '#0284C7',
+    fontWeight: '700',
+    fontSize: 13,
+  },
+  sameFloorSubtitle: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    fontSize: 12,
+    lineHeight: 17,
+  },
+  floatingGpsIndicator: {
+    position: 'absolute',
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(15, 23, 42, 0.88)',
+    borderWidth: 1,
+    borderColor: 'rgba(245, 158, 11, 0.4)',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: radius.full,
+    zIndex: 35,
+  },
+  floatingGpsIndicatorText: {
+    ...typography.caption,
+    color: '#FDE68A',
+    fontWeight: '600',
+    fontSize: 11,
   },
 });
 
