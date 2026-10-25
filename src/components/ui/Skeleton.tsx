@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react';
-import { View, StyleSheet, Animated, DimensionValue, ViewStyle } from 'react-native';
+import { View, Text, StyleSheet, Animated, DimensionValue, ViewStyle, Image as RNImage, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, radius, spacing } from '@/src/theme';
+import { colors, radius, spacing, typography } from '@/src/theme';
+
+const NETRA_LOGO = require('@/assets/images/Netra_Logo.png');
 
 interface SkeletonProps {
   width?: DimensionValue;
@@ -50,55 +52,58 @@ export function SkeletonItem({ width = '100%', height = 20, borderRadius = radiu
 
 /**
  * AppSkeletonScreen - Shown during initial boot / auth initialization
- * to mask any white screen delay with a polished campus app skeleton.
+ * to mask any white screen delay with a polished campus app skeleton and Netra logo.
  */
 export function AppSkeletonScreen() {
+  const pulseAnim = useRef(new Animated.Value(0.94)).current;
+
+  useEffect(() => {
+    const pulse = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulseAnim, {
+          toValue: 1.04,
+          duration: 900,
+          useNativeDriver: true,
+        }),
+        Animated.timing(pulseAnim, {
+          toValue: 0.94,
+          duration: 900,
+          useNativeDriver: true,
+        }),
+      ])
+    );
+    pulse.start();
+    return () => pulse.stop();
+  }, [pulseAnim]);
+
   return (
-    <SafeAreaView style={styles.screenContainer} edges={['top', 'left', 'right']}>
-      {/* Top Header Bar Skeleton */}
-      <View style={styles.headerRow}>
-        <View style={styles.headerLeft}>
-          <SkeletonItem width={44} height={44} borderRadius={22} />
-          <View style={{ gap: 6 }}>
-            <SkeletonItem width={120} height={14} borderRadius={7} />
-            <SkeletonItem width={160} height={20} borderRadius={8} />
-          </View>
-        </View>
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <SkeletonItem width={40} height={40} borderRadius={20} />
-          <SkeletonItem width={40} height={40} borderRadius={20} />
-        </View>
-      </View>
+    <SafeAreaView style={styles.screenContainer} edges={['top', 'left', 'right', 'bottom']}>
+      {/* Centered Brand / Logo Build View */}
+      <View style={styles.brandHeroContainer}>
+        <Animated.View style={[styles.brandLogoCircle, { transform: [{ scale: pulseAnim }] }]}>
+          <RNImage
+            source={NETRA_LOGO}
+            style={styles.brandLogoImage}
+            resizeMode="contain"
+          />
+        </Animated.View>
+        <Text style={styles.brandTitle}>NETRA</Text>
+        <Text style={styles.brandSubtitle}>Indoor AR Navigation · SIT Pune</Text>
 
-      {/* Search Bar Skeleton */}
-      <View style={styles.searchSection}>
-        <SkeletonItem width="100%" height={54} borderRadius={radius.lg} />
-      </View>
-
-      {/* Hero AR Navigation Banner Skeleton */}
-      <View style={styles.heroSection}>
-        <SkeletonItem width="100%" height={160} borderRadius={radius.xl} />
-      </View>
-
-      {/* Quick Categories Header & Grid Skeleton */}
-      <View style={styles.categoriesSection}>
-        <View style={styles.sectionHeaderRow}>
-          <SkeletonItem width={140} height={22} borderRadius={8} />
-          <SkeletonItem width={70} height={18} borderRadius={6} />
-        </View>
-        <View style={styles.categoriesGrid}>
-          <SkeletonItem width="48%" height={100} borderRadius={radius.lg} />
-          <SkeletonItem width="48%" height={100} borderRadius={radius.lg} />
-          <SkeletonItem width="48%" height={100} borderRadius={radius.lg} />
-          <SkeletonItem width="48%" height={100} borderRadius={radius.lg} />
+        <View style={styles.brandLoadingRow}>
+          <ActivityIndicator size="small" color={colors.primary[600]} />
+          <Text style={styles.brandLoadingText}>Preparing campus indoor maps...</Text>
         </View>
       </View>
 
-      {/* Recent History Section Skeleton */}
-      <View style={styles.historySection}>
-        <SkeletonItem width={130} height={20} borderRadius={8} style={{ marginBottom: 12 }} />
-        <SkeletonItem width="100%" height={68} borderRadius={radius.lg} style={{ marginBottom: 8 }} />
-        <SkeletonItem width="100%" height={68} borderRadius={radius.lg} />
+      {/* Subtle preview skeleton elements below */}
+      <View style={styles.previewSkeletonWrap}>
+        <SkeletonItem width="100%" height={50} borderRadius={radius.lg} style={{ marginBottom: 14 }} />
+        <SkeletonItem width="100%" height={130} borderRadius={radius.xl} style={{ marginBottom: 14 }} />
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          <SkeletonItem width="48%" height={85} borderRadius={radius.lg} />
+          <SkeletonItem width="48%" height={85} borderRadius={radius.lg} />
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -145,7 +150,14 @@ export function ArSkeletonOverlay() {
         ]}
       />
       <View style={styles.arCenterBadge}>
-        <SkeletonItem width={180} height={36} borderRadius={18} />
+        <View style={styles.arLogoCircle}>
+          <RNImage
+            source={NETRA_LOGO}
+            style={{ width: 44, height: 44, borderRadius: 22 }}
+            resizeMode="contain"
+          />
+        </View>
+        <Text style={styles.arLoadingText}>Initializing Netra AR Vision...</Text>
       </View>
     </View>
   );
@@ -220,5 +232,85 @@ const styles = StyleSheet.create({
   arCenterBadge: {
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  brandHeroContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: spacing[40],
+    marginBottom: spacing[16],
+  },
+  brandLogoCircle: {
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: colors.primary[500],
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.25,
+    shadowRadius: 16,
+    elevation: 8,
+    borderWidth: 2,
+    borderColor: colors.primary[100],
+    marginBottom: spacing[16],
+  },
+  brandLogoImage: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+  },
+  brandTitle: {
+    ...typography.heading1,
+    color: colors.textPrimary,
+    letterSpacing: 2,
+    fontSize: 24,
+    fontWeight: '800',
+  },
+  brandSubtitle: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    fontSize: 13,
+    marginTop: 4,
+  },
+  brandLoadingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: spacing[16],
+    backgroundColor: colors.primary[50],
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: radius.full,
+  },
+  brandLoadingText: {
+    ...typography.caption,
+    color: colors.primary[700],
+    fontWeight: '600',
+    fontSize: 12,
+  },
+  previewSkeletonWrap: {
+    marginTop: spacing[16],
+  },
+  arLogoCircle: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 10,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
+  },
+  arLoadingText: {
+    ...typography.caption,
+    color: '#FFFFFF',
+    fontWeight: '700',
+    fontSize: 13,
+    letterSpacing: 0.5,
   },
 });

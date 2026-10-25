@@ -7,13 +7,28 @@
     "icon": "./assets/images/Netra_Logo.png",
     "scheme": "netra",
     "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/images/Netra_Logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "splash": {
+        "image": "./assets/images/Netra_Logo.png",
+        "resizeMode": "contain",
+        "backgroundColor": "#ffffff"
+      }
     },
     "android": {
       "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/Netra_Logo.png",
+        "backgroundColor": "#ffffff"
+      },
+      "splash": {
+        "image": "./assets/images/Netra_Logo.png",
+        "resizeMode": "contain",
         "backgroundColor": "#ffffff"
       }
     },
