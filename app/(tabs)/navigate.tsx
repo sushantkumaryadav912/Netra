@@ -1299,11 +1299,54 @@ function ConfirmStep({
   onRescan: () => void;
   onSelectDestination?: (dest: Location) => void;
 }) {
+  const [submittingFeedback, setSubmittingFeedback] = useState(false);
+
   const quickDestinations = useMemo(() => {
     return locations
       .filter((l) => l.floor === result.floor && l.id !== result.landmark)
       .slice(0, 5);
   }, [locations, result.floor, result.landmark]);
+
+  const handleIncorrectDetection = async () => {
+    setSubmittingFeedback(true);
+    try {
+      await localizationApi.submitFeedback({
+        predicted_landmark: result.landmark,
+        predicted_floor: result.floor,
+        predicted_wing: result.wing,
+        is_correct: false,
+        notes: 'User reported detection was wrong by tapping Scan Again',
+      });
+      Alert.alert(
+        'Detection Marked Incorrect',
+        'Thank you! Your feedback has been logged to Netra’s active learning dataset to retrain and fine-tune the CV & YOLO models.',
+        [{ text: 'Scan Again', onPress: onRescan }]
+      );
+    } catch (err) {
+      console.warn('[Navigate] Feedback submission failed:', err);
+      onRescan();
+    } finally {
+      setSubmittingFeedback(false);
+    }
+  };
+
+  const handleCorrectDetection = async (dest?: Location) => {
+    try {
+      localizationApi.submitFeedback({
+        predicted_landmark: result.landmark,
+        predicted_floor: result.floor,
+        predicted_wing: result.wing,
+        is_correct: true,
+        notes: 'User confirmed detection as correct',
+      }).catch(() => {});
+    } catch {}
+
+    if (dest || selectedDestination) {
+      onConfirm(dest || selectedDestination!);
+    } else {
+      onConfirm();
+    }
+  };
 
   return (
     <ScrollView style={styles.screenScroll} contentContainerStyle={styles.centerStepContent} showsVerticalScrollIndicator={false}>
@@ -1315,18 +1358,57 @@ function ConfirmStep({
       <View style={styles.confirmIntro}>
         <View style={styles.confirmCheck}><CheckCircle2 color={colors.success[600]} size={34} /></View>
         <Text style={styles.pageTitle}>You are here</Text>
-        <Text style={styles.pageSubtitle}>Location determined from your surroundings.</Text>
+        <Text style={styles.pageSubtitle}>Location determined by AI OCR & Landmark detection.</Text>
       </View>
 
       <Card style={styles.confirmCard}>
         <ConfirmRow label="Floor" value={`Floor ${result.floor} (SIT Main Building)`} />
         <ConfirmRow label="Wing" value={`Wing ${result.wing}`} />
-        <ConfirmRow label="Current Spot" value={result.landmark} />
+        <ConfirmRow label="Detected Spot" value={result.landmark} />
         <View style={styles.confirmDivider} />
         <View style={styles.confirmRow}>
           <Text style={styles.confirmLabel}>Confidence</Text>
           <Badge label={`${Math.round(result.confidence * 100)}% match`} variant="success" />
         </View>
+      </Card>
+
+      {/* AI Detection Accuracy Prompt & Feedback Loop */}
+      <Card style={styles.confirmVerifyCard}>
+        <View style={styles.confirmVerifyHeader}>
+          <View style={styles.confirmVerifyIcon}>
+            <HelpCircle color={colors.primary[600]} size={22} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.confirmVerifyTitle}>Is this detection correct?</Text>
+            <Text style={styles.confirmVerifySubtitle}>
+              Are you actually near {result.landmark}?
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.confirmVerifyButtons}>
+          <Pressable
+            style={[styles.verifyButton, styles.verifyButtonCorrect]}
+            onPress={() => handleCorrectDetection()}
+          >
+            <CheckCircle2 color="#FFFFFF" size={18} />
+            <Text style={styles.verifyButtonCorrectText}>Yes, correct</Text>
+          </Pressable>
+
+          <Pressable
+            style={[styles.verifyButton, styles.verifyButtonWrong]}
+            onPress={handleIncorrectDetection}
+            disabled={submittingFeedback}
+          >
+            <RefreshCw color={colors.error[600]} size={18} />
+            <Text style={styles.verifyButtonWrongText}>
+              {submittingFeedback ? 'Logging...' : 'Wrong, scan again'}
+            </Text>
+          </Pressable>
+        </View>
+        <Text style={styles.activeLearningNote}>
+          Choosing "Wrong, scan again" logs this misclassification to retrain the CV & YOLO models.
+        </Text>
       </Card>
 
       {/* If destination is already picked, confirm navigation */}
@@ -1343,7 +1425,7 @@ function ConfirmStep({
           <View style={{ marginTop: spacing[12] }}>
             <Button
               label={`Start route to ${selectedDestination.name}`}
-              onPress={() => onConfirm(selectedDestination)}
+              onPress={() => handleCorrectDetection(selectedDestination)}
               fullWidth
               size="lg"
             />
@@ -1358,7 +1440,7 @@ function ConfirmStep({
               <Pressable
                 key={dest.id}
                 style={styles.quickDestPill}
-                onPress={() => (onSelectDestination ? onSelectDestination(dest) : onConfirm(dest))}
+                onPress={() => (onSelectDestination ? onSelectDestination(dest) : handleCorrectDetection(dest))}
               >
                 <MapPin size={13} color={colors.primary[600]} />
                 <Text style={styles.quickDestPillText}>{dest.name}</Text>
@@ -1368,7 +1450,7 @@ function ConfirmStep({
           </View>
           <Button
             label="Search all campus destinations"
-            onPress={() => onConfirm()}
+            onPress={() => handleCorrectDetection()}
             variant="primary"
             fullWidth
             size="lg"
@@ -1377,7 +1459,13 @@ function ConfirmStep({
       )}
 
       <View style={styles.bottomActions}>
-        <Button label="Rescan or change answers" onPress={onRescan} variant="outline" fullWidth size="md" />
+        <Button
+          label="Wrong location? Scan again"
+          onPress={handleIncorrectDetection}
+          variant="outline"
+          fullWidth
+          size="md"
+        />
       </View>
     </ScrollView>
   );
