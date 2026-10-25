@@ -139,8 +139,18 @@ export default function NavigateScreen() {
     destination: Location,
     startLandmarkId?: string,
     autoStart: boolean = false,
-    precomputedRoute?: Route
+    precomputedRoute?: Route,
+    skipLocalizeCheck: boolean = false
   ) => {
+    setDestination(destination);
+    setQuery('');
+
+    // If starting location has not been scanned/identified yet, prompt user to scan surroundings first!
+    if (!startLandmarkId && !locationResult?.landmark && !skipLocalizeCheck) {
+      setStep('localize');
+      return;
+    }
+
     let startNode = startLandmarkId
       ? graph.nodes.find((node) => node.locationId === startLandmarkId || node.id === startLandmarkId)
       : null;
@@ -196,8 +206,6 @@ export default function NavigateScreen() {
     }
     if (!startNode || !destinationNode) return;
 
-    setDestination(destination);
-    setQuery('');
     setProgress(0.08);
 
     if (precomputedRoute && precomputedRoute.waypoints && precomputedRoute.waypoints.length > 0) {
@@ -248,10 +256,9 @@ export default function NavigateScreen() {
   };
 
   const handleConfirmLocation = (destination?: Location) => {
-    const targetDest = destination || selectedDestination || locations.find((l) => l.id === '401') || locations[0];
+    const targetDest = destination || selectedDestination;
     if (targetDest) {
-      selectDestination(targetDest, locationResult?.landmark);
-      beginNavigation();
+      selectDestination(targetDest, locationResult?.landmark, false, undefined, true);
     } else {
       setStep('search');
     }
@@ -291,13 +298,11 @@ export default function NavigateScreen() {
   const handleSkipLocalize = () => {
     if (selectedDestination && route) {
       setStep('preview');
+    } else if (selectedDestination) {
+      // User skips scanning, use entrance/fallback to map to their chosen destination
+      selectDestination(selectedDestination, undefined, false, undefined, true);
     } else {
-      const fallbackTarget = locations.find((l) => l.id === '401') || locations[0];
-      if (fallbackTarget) {
-        selectDestination(fallbackTarget);
-      } else {
-        setStep('search');
-      }
+      setStep('search');
     }
   };
 
@@ -305,7 +310,7 @@ export default function NavigateScreen() {
     if (!selectedDestination || !route) {
       const fallbackDest = selectedDestination || locations.find((l) => l.id === '401') || locations[0];
       if (fallbackDest) {
-        selectDestination(fallbackDest, locationResult?.landmark);
+        selectDestination(fallbackDest, locationResult?.landmark, false, undefined, true);
       }
     }
     startNavigation();
@@ -401,6 +406,7 @@ export default function NavigateScreen() {
           onAnswerQuestions={handleAnswerQuestions}
           onSkip={handleSkipLocalize}
           locations={locations}
+          destination={selectedDestination}
         />
       )}
       {step === 'confirm' && locationResult && (
@@ -414,8 +420,7 @@ export default function NavigateScreen() {
             setStep('localize');
           }}
           onSelectDestination={(dest) => {
-            selectDestination(dest, locationResult.landmark);
-            beginNavigation();
+            selectDestination(dest, locationResult.landmark, false, undefined, true);
           }}
         />
       )}
@@ -1020,12 +1025,14 @@ function LocalizeStep({
   onAnswerQuestions,
   onSkip,
   locations,
+  destination,
 }: {
   isScanning: boolean;
   onScan: () => void;
   onAnswerQuestions: (answers: { floor: number; wing: string; landmark: string }) => void;
   onSkip: () => void;
   locations: Location[];
+  destination?: Location | null;
 }) {
   const [permission, requestPermission] = useCameraPermissions();
   const [mode, setMode] = useState<'camera' | 'questions'>('camera');
@@ -1067,9 +1074,26 @@ function LocalizeStep({
     <ScrollView style={styles.screenScroll} contentContainerStyle={styles.centerStepContent} showsVerticalScrollIndicator={false}>
       <View style={styles.topBar}>
         <IconButton onPress={onSkip} icon={<ArrowLeft color={colors.textPrimary} size={21} />} />
-        <Text style={styles.topBarTitle}>Find my location</Text>
+        <Text style={styles.topBarTitle}>
+          {destination ? 'Where are you starting from?' : 'Find my location'}
+        </Text>
         <View style={{ width: 40 }} />
       </View>
+
+      {/* Target Destination Context Banner */}
+      {destination && (
+        <View style={styles.localizeTargetBanner}>
+          <View style={styles.localizeTargetIcon}>
+            <Navigation color="#FFFFFF" size={15} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.localizeTargetLabel}>DESTINATION SELECTED</Text>
+            <Text style={styles.localizeTargetName}>
+              {destination.name} · Floor {destination.floor} · Wing {destination.wing}
+            </Text>
+          </View>
+        </View>
+      )}
 
       {/* Mode Selector Tabs: Scan Camera vs Answer Questions */}
       <View style={styles.localizeSegmentWrap}>
@@ -1098,8 +1122,14 @@ function LocalizeStep({
         <>
           <View style={styles.centerIntro}>
             <View style={styles.scanIcon}><Camera color={colors.primary[500]} size={28} /></View>
-            <Text style={styles.pageTitle}>Scan your surroundings</Text>
-            <Text style={styles.pageSubtitle}>Point your camera at a room number, door sign, or landmark.</Text>
+            <Text style={styles.pageTitle}>
+              {destination ? 'Scan where you are currently at' : 'Scan your surroundings'}
+            </Text>
+            <Text style={styles.pageSubtitle}>
+              {destination
+                ? `Point camera at a nearby door sign so Netra can map your route to ${destination.name}.`
+                : 'Point your camera at a room number, door sign, or landmark.'}
+            </Text>
           </View>
           <View style={[styles.cameraFrame, isScanning && styles.cameraFrameScanning]}>
             {permission?.granted ? (
@@ -1129,7 +1159,13 @@ function LocalizeStep({
               <HelpCircle color={colors.primary[600]} size={16} />
               <Text style={styles.switchModeLinkText}>Can't scan a sign? Answer questions instead</Text>
             </Pressable>
-            <Button label="Skip and use demo location" onPress={onSkip} variant="ghost" fullWidth size="md" />
+            <Button
+              label={destination ? 'Skip scan & start from building entrance' : 'Skip and use demo location'}
+              onPress={onSkip}
+              variant="ghost"
+              fullWidth
+              size="md"
+            />
           </View>
         </>
       ) : (
@@ -1138,9 +1174,13 @@ function LocalizeStep({
             <View style={[styles.scanIcon, { backgroundColor: colors.primary[50] }]}>
               <HelpCircle color={colors.primary[600]} size={28} />
             </View>
-            <Text style={styles.pageTitle}>Identify from surroundings</Text>
+            <Text style={styles.pageTitle}>
+              {destination ? 'Where are you starting from?' : 'Identify from surroundings'}
+            </Text>
             <Text style={styles.pageSubtitle}>
-              Answer 3 quick questions about what you see around you, and Netra will deduce your exact spot.
+              {destination
+                ? `Answer 3 quick questions about what you see around you so Netra can map your route to ${destination.name}.`
+                : 'Answer 3 quick questions about what you see around you, and Netra will deduce your exact spot.'}
             </Text>
           </View>
 
@@ -2931,6 +2971,40 @@ const styles = StyleSheet.create({
     color: '#FDE68A',
     fontWeight: '600',
     fontSize: 11,
+  },
+  localizeTargetBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[12],
+    backgroundColor: 'rgba(2, 132, 199, 0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(2, 132, 199, 0.28)',
+    borderRadius: radius.md,
+    paddingHorizontal: spacing[16],
+    paddingVertical: spacing[12],
+    marginBottom: spacing[16],
+  },
+  localizeTargetIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: radius.full,
+    backgroundColor: colors.primary[600],
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  localizeTargetLabel: {
+    ...typography.caption,
+    fontSize: 10,
+    fontWeight: '800',
+    color: colors.primary[600],
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+  },
+  localizeTargetName: {
+    ...typography.caption,
+    fontWeight: '700',
+    color: colors.textPrimary,
+    marginTop: 2,
   },
 });
 
