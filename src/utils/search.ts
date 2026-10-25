@@ -78,6 +78,8 @@ export function extractFloorFromQuery(query: string): number | null {
 export function cleanNaturalLanguageQuery(query: string): string {
   let cleaned = query.trim().toLowerCase();
   // Typo corrections for common voice / keyboard typos
+  cleaned = cleaned.replace(/\bwan\s+to\b/g, 'want to');
+  cleaned = cleaned.replace(/\bwnt\s+to\b/g, 'want to');
   cleaned = cleaned.replace(/\bwant\s+ot\b/g, 'want to');
   cleaned = cleaned.replace(/\bot\s+go\b/g, 'to go');
   cleaned = cleaned.replace(/\bteh\b/g, 'the');
