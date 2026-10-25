@@ -14,6 +14,8 @@ import {
   Library,
   LocateFixed,
   MapPin,
+  Maximize2,
+  Minimize2,
   Minus,
   Navigation,
   Plus,
@@ -25,6 +27,7 @@ import {
 import Svg, { Circle, G, Image as SvgImage, Line, Polyline, Rect, Text as SvgText } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Card, IconButton, Badge } from '@/src/components/ui';
+import { InteractiveMap, DroppedPin } from '@/src/components/InteractiveMap';
 import { getMapDataProvider } from '@/src/data/MapDataProvider';
 import { searchLocations, getLocationTypeLabel, formatLocationSubtitle } from '@/src/utils/search';
 import { colors, radius, spacing, typography } from '@/src/theme';
@@ -84,8 +87,10 @@ export default function MapScreen() {
   const initialFilter = params.filter ? (params.filter as LocationType) : null;
   const [selectedFloor, setSelectedFloor] = useState(4);
   const [selectedLocation, setSelectedLocation] = useState<Location | null>(null);
+  const [droppedPin, setDroppedPin] = useState<DroppedPin | null>(null);
   const [activeFilter, setActiveFilter] = useState<LocationType | null>(initialFilter);
   const [searchQuery, setSearchQuery] = useState('');
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [showFloorPicker, setShowFloorPicker] = useState(false);
 
@@ -264,84 +269,51 @@ export default function MapScreen() {
                 {selectedFloor === 0 ? 'Ground Floor' : `Floor ${selectedFloor}`}
               </Text>
             </View>
-            <Text style={styles.mapTopMeta}>High Precision GPS</Text>
-          </View>
 
-          <View style={styles.mapViewport}>
-            <Svg width="100%" height={380} viewBox={`${vX} ${vY} ${vWidth} ${vHeight}`}>
-              {/* Official SIT Floor Plan Image */}
-              <SvgImage
-                href={SIT_4TH_FLOOR_IMAGE}
-                x="0"
-                y="0"
-                width={MAP_WIDTH}
-                height={MAP_HEIGHT}
-                preserveAspectRatio="xMidYMid slice"
-              />
-
-              {/* Navigation Corridor Edges */}
-              {floorEdges.map(({ from, to }, index) => (
-                <Line
-                  key={`edge-${index}`}
-                  x1={toX(from.position.x)}
-                  y1={toY(from.position.y)}
-                  x2={toX(to.position.x)}
-                  y2={toY(to.position.y)}
-                  stroke="#2563EB"
-                  strokeWidth={4}
-                  strokeDasharray="6 4"
-                  opacity={0.8}
-                />
-              ))}
-
-              {/* Interactive Location Pins mapped to Evacuation Plan */}
-              {floorLocations.map((location) => {
-                const x = toX(location.position.x);
-                const y = toY(location.position.y);
-                const selected = selectedLocation?.id === location.id;
-                const pinColor = TYPE_COLORS[location.type] || colors.primary[500];
-
-                return (
-                  <G key={location.id} onPress={() => setSelectedLocation(location)}>
-                    {selected && <Circle cx={x} cy={y} r={28} fill={pinColor} opacity={0.35} />}
-                    <Circle
-                      cx={x}
-                      cy={y}
-                      r={selected ? 13 : 9}
-                      fill={pinColor}
-                      stroke="#FFFFFF"
-                      strokeWidth={3}
-                    />
-                    <Rect x={x - 26} y={y - 24} width={52} height={16} fill="rgba(15, 23, 42, 0.9)" rx={4} />
-                    <SvgText x={x} y={y - 12} fill="#FFFFFF" fontSize="10" fontWeight="800" textAnchor="middle">
-                      {location.id}
-                    </SvgText>
-                  </G>
-                );
-              })}
-            </Svg>
-
-            {/* Map Controls */}
-            <View style={styles.mapControls}>
-              <IconButton onPress={() => setZoom((value) => Math.min(value + 0.15, 1.6))} icon={<Plus color={colors.textPrimary} size={18} />} size={38} />
-              <IconButton onPress={() => setZoom((value) => Math.max(value - 0.15, 0.75))} icon={<Minus color={colors.textPrimary} size={18} />} size={38} />
-              <IconButton onPress={() => setZoom(1)} icon={<LocateFixed color={colors.primary[500]} size={18} />} size={38} />
-            </View>
-
-            {/* Interactive Map Floor Selection Badge */}
             <Pressable
-              style={styles.mapBadge}
-              onPress={() => setShowFloorPicker(true)}
+              style={styles.fullscreenHeaderBtn}
+              onPress={() => setIsFullscreen(true)}
               accessibilityRole="button"
-              accessibilityLabel="Select floor"
+              accessibilityLabel="Full screen map"
             >
-              <Layers3 color={colors.primary[500]} size={14} />
-              <Text style={styles.mapBadgeText}>
-                SIT {selectedFloor === 0 ? 'Ground Floor' : selectedFloor === 1 ? '1st Floor' : selectedFloor === 2 ? '2nd Floor' : selectedFloor === 3 ? '3rd Floor' : `${selectedFloor}th Floor`}
-              </Text>
-              <ChevronDown color={colors.primary[600]} size={14} />
+              <Maximize2 color={colors.primary[600]} size={14} />
+              <Text style={styles.fullscreenHeaderText}>Full Screen</Text>
             </Pressable>
           </View>
+
+          <InteractiveMap
+            floor={selectedFloor}
+            locations={floorLocations}
+            floorEdges={floorEdges}
+            selectedLocation={selectedLocation}
+            onSelectLocation={(loc) => {
+              setSelectedLocation(loc);
+              if (loc) setDroppedPin(null);
+            }}
+            droppedPin={droppedPin}
+            onDropPin={(pin) => {
+              setDroppedPin(pin);
+              if (pin) setSelectedLocation(null);
+            }}
+            height={380}
+            isFullscreen={false}
+            onToggleFullscreen={() => setIsFullscreen(true)}
+            onNavigate={openNavigation}
+          />
+
+          {/* Interactive Map Floor Selection Badge */}
+          <Pressable
+            style={styles.mapBadge}
+            onPress={() => setShowFloorPicker(true)}
+            accessibilityRole="button"
+            accessibilityLabel="Select floor"
+          >
+            <Layers3 color={colors.primary[500]} size={14} />
+            <Text style={styles.mapBadgeText}>
+              SIT {selectedFloor === 0 ? 'Ground Floor' : selectedFloor === 1 ? '1st Floor' : selectedFloor === 2 ? '2nd Floor' : selectedFloor === 3 ? '3rd Floor' : `${selectedFloor}th Floor`}
+            </Text>
+            <ChevronDown color={colors.primary[600]} size={14} />
+          </Pressable>
         </View>
 
         {/* Interactive Floor Selection Sheet Modal */}
@@ -476,10 +448,48 @@ export default function MapScreen() {
               <ArrowRight color="#FFFFFF" size={18} />
             </Pressable>
           </Card>
+        ) : droppedPin ? (
+          <Card style={styles.selectedCard}>
+            <View style={styles.selectedHeader}>
+              <View style={[styles.selectedIconWrap, { backgroundColor: '#FEE2E2' }]}>
+                <MapPin color="#DC2626" size={22} />
+              </View>
+
+              <View style={styles.selectedInfo}>
+                <Text style={styles.selectedName}>📍 Custom Pinned Location</Text>
+                <Text style={styles.selectedMeta}>
+                  {droppedPin.nearestLocation ? `Near ${droppedPin.nearestLocation.name} · Floor ${droppedPin.floor}` : `Floor ${droppedPin.floor}`}
+                </Text>
+              </View>
+
+              <Pressable style={styles.closeSelectedBtn} onPress={() => setDroppedPin(null)}>
+                <X color={colors.neutral[400]} size={18} />
+              </Pressable>
+            </View>
+
+            <View style={styles.selectedSpecsRow}>
+              <View style={styles.specChip}>
+                <Text style={styles.specChipText}>Floor {droppedPin.floor}</Text>
+              </View>
+              <View style={styles.specChip}>
+                <Text style={styles.specChipText}>
+                  Coord ({droppedPin.position.x}%, {droppedPin.position.y}%)
+                </Text>
+              </View>
+            </View>
+
+            {droppedPin.nearestLocation && (
+              <Pressable style={styles.startNavBtn} onPress={() => openNavigation(droppedPin.nearestLocation!)}>
+                <Navigation color="#FFFFFF" size={18} />
+                <Text style={styles.startNavBtnText}>Navigate to Nearest Room ({droppedPin.nearestLocation.id})</Text>
+                <ArrowRight color="#FFFFFF" size={18} />
+              </Pressable>
+            )}
+          </Card>
         ) : (
           <View style={styles.mapHint}>
             <Sparkles color={colors.primary[500]} size={16} />
-            <Text style={styles.mapHintText}>Tap any room pin on the floor map to view details & navigate.</Text>
+            <Text style={styles.mapHintText}>Pinch to zoom, drag to move, or tap anywhere to pin & navigate.</Text>
           </View>
         )}
 
@@ -521,6 +531,107 @@ export default function MapScreen() {
         </Card>
 
       </ScrollView>
+
+      {/* Fullscreen Map Modal */}
+      <Modal
+        visible={isFullscreen}
+        animationType="slide"
+        statusBarTranslucent
+        onRequestClose={() => setIsFullscreen(false)}
+      >
+        <SafeAreaView style={styles.fullscreenModalView} edges={['top', 'left', 'right', 'bottom']}>
+          {/* Fullscreen Header */}
+          <View style={styles.fullscreenModalHeader}>
+            <Pressable
+              style={styles.fullscreenBackBtn}
+              onPress={() => setIsFullscreen(false)}
+              accessibilityLabel="Exit full screen"
+            >
+              <Minimize2 color={colors.textPrimary} size={20} />
+            </Pressable>
+
+            <View style={styles.fullscreenTitleWrap}>
+              <Text style={styles.fullscreenModalTitle} numberOfLines={1}>
+                SIT Campus Map · {selectedFloor === 0 ? 'Ground Floor' : `Floor ${selectedFloor}`}
+              </Text>
+              <Text style={styles.fullscreenModalSubtitle}>
+                Pinch to zoom · Drag to pan · Tap to pin
+              </Text>
+            </View>
+
+            <Pressable
+              style={styles.fullscreenFloorBadge}
+              onPress={() => setShowFloorPicker(true)}
+              accessibilityLabel="Select floor in full screen"
+            >
+              <Layers3 color={colors.primary[600]} size={14} />
+              <Text style={styles.fullscreenFloorText}>
+                {selectedFloor === 0 ? 'Ground' : `F${selectedFloor}`}
+              </Text>
+              <ChevronDown color={colors.primary[600]} size={14} />
+            </Pressable>
+          </View>
+
+          {/* Filter Pills in Fullscreen */}
+          <View style={styles.fullscreenFiltersWrap}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.fullscreenFilters}
+            >
+              {FILTERS.map((filter) => {
+                const active = activeFilter === filter.type;
+                return (
+                  <Pressable
+                    key={`fs-${filter.label}`}
+                    onPress={() => setActiveFilter(active ? null : filter.type)}
+                    style={[styles.fullscreenFilterChip, active && styles.fullscreenFilterChipActive]}
+                  >
+                    {filter.type && (
+                      <View
+                        style={[styles.filterDot, { backgroundColor: TYPE_COLORS[filter.type] }]}
+                      />
+                    )}
+                    <Text
+                      style={[
+                        styles.fullscreenFilterText,
+                        active && styles.fullscreenFilterTextActive,
+                      ]}
+                    >
+                      {filter.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </View>
+
+          {/* Full-Screen Interactive Map Canvas */}
+          <View style={{ flex: 1 }}>
+            <InteractiveMap
+              floor={selectedFloor}
+              locations={floorLocations}
+              floorEdges={floorEdges}
+              selectedLocation={selectedLocation}
+              onSelectLocation={(loc) => {
+                setSelectedLocation(loc);
+                if (loc) setDroppedPin(null);
+              }}
+              droppedPin={droppedPin}
+              onDropPin={(pin) => {
+                setDroppedPin(pin);
+                if (pin) setSelectedLocation(null);
+              }}
+              isFullscreen={true}
+              onToggleFullscreen={() => setIsFullscreen(false)}
+              onNavigate={(loc) => {
+                setIsFullscreen(false);
+                openNavigation(loc);
+              }}
+            />
+          </View>
+        </SafeAreaView>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -822,6 +933,110 @@ const styles = StyleSheet.create({
     color: colors.primary[700],
     fontWeight: '800',
     fontSize: 12,
+  },
+  fullscreenHeaderBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: colors.primary[50],
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    borderColor: colors.primary[200],
+  },
+  fullscreenHeaderText: {
+    ...typography.caption,
+    color: colors.primary[700],
+    fontWeight: '700',
+    fontSize: 11,
+  },
+  fullscreenModalView: {
+    flex: 1,
+    backgroundColor: '#0F172A',
+  },
+  fullscreenModalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: spacing[16],
+    paddingVertical: spacing[12],
+    backgroundColor: '#1E293B',
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255, 255, 255, 0.1)',
+    gap: spacing[8],
+  },
+  fullscreenBackBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: radius.md,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  fullscreenTitleWrap: {
+    flex: 1,
+  },
+  fullscreenModalTitle: {
+    ...typography.title,
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  fullscreenModalSubtitle: {
+    ...typography.caption,
+    color: '#94A3B8',
+    fontSize: 11,
+    marginTop: 2,
+  },
+  fullscreenFloorBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: colors.primary[50],
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: radius.full,
+  },
+  fullscreenFloorText: {
+    ...typography.caption,
+    color: colors.primary[700],
+    fontWeight: '700',
+    fontSize: 11,
+  },
+  fullscreenFiltersWrap: {
+    backgroundColor: '#1E293B',
+    paddingVertical: spacing[8],
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255, 255, 255, 0.1)',
+  },
+  fullscreenFilters: {
+    paddingHorizontal: spacing[16],
+    gap: spacing[8],
+  },
+  fullscreenFilterChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: radius.full,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
+  },
+  fullscreenFilterChipActive: {
+    backgroundColor: colors.primary[600],
+    borderColor: colors.primary[500],
+  },
+  fullscreenFilterText: {
+    ...typography.caption,
+    color: '#94A3B8',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  fullscreenFilterTextActive: {
+    color: '#FFFFFF',
+    fontWeight: '700',
   },
   modalBackdrop: {
     flex: 1,

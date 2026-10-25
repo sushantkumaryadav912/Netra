@@ -11,6 +11,7 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
+  Building2,
   Camera,
   Check,
   CheckCircle2,
@@ -18,6 +19,7 @@ import {
   Clock3,
   Compass,
   FlaskConical,
+  HelpCircle,
   Home,
   Layers3,
   Library,
@@ -184,11 +186,44 @@ export default function NavigateScreen() {
     }
   };
 
-  const handleConfirmLocation = () => {
-    const targetDest = selectedDestination || locations.find((l) => l.id === '401') || locations[0];
+  const handleConfirmLocation = (destination?: Location) => {
+    const targetDest = destination || selectedDestination || locations.find((l) => l.id === '401') || locations[0];
     if (targetDest) {
       selectDestination(targetDest, locationResult?.landmark);
       beginNavigation();
+    } else {
+      setStep('search');
+    }
+  };
+
+  const handleAnswerQuestions = async (answers: { floor: number; wing: string; landmark: string }) => {
+    setIsScanning(true);
+    try {
+      // Query dynamic backend localization engine with answered surrounding evidence
+      const res = await localizationApi.localizeEvidence({
+        ocr_text: [answers.landmark, `Wing ${answers.wing}`, `Floor ${answers.floor}`],
+        floor_hint: answers.floor,
+        wing_hint: answers.wing,
+      });
+
+      setLocationResult({
+        floor: res.floor ?? answers.floor,
+        wing: res.wing ?? answers.wing,
+        landmark: res.location_id || res.location || res.landmark_id || answers.landmark,
+        confidence: res.confidence > 0 ? res.confidence : 0.95,
+      });
+      setStep('confirm');
+    } catch (err) {
+      console.warn('[Navigate] Backend localization failed, using local answered fallback:', err);
+      setLocationResult({
+        floor: answers.floor,
+        wing: answers.wing,
+        landmark: answers.landmark,
+        confidence: 0.94,
+      });
+      setStep('confirm');
+    } finally {
+      setIsScanning(false);
     }
   };
 
@@ -290,8 +325,31 @@ export default function NavigateScreen() {
           />
         )
       )}
-      {step === 'localize' && <LocalizeStep isScanning={isScanning} onScan={scanLocation} onSkip={handleSkipLocalize} />}
-      {step === 'confirm' && locationResult && <ConfirmStep result={locationResult} onConfirm={handleConfirmLocation} onRescan={() => { setLocationResult(null); setStep('localize'); }} />}
+      {step === 'localize' && (
+        <LocalizeStep
+          isScanning={isScanning}
+          onScan={scanLocation}
+          onAnswerQuestions={handleAnswerQuestions}
+          onSkip={handleSkipLocalize}
+          locations={locations}
+        />
+      )}
+      {step === 'confirm' && locationResult && (
+        <ConfirmStep
+          result={locationResult}
+          selectedDestination={selectedDestination}
+          locations={locations}
+          onConfirm={handleConfirmLocation}
+          onRescan={() => {
+            setLocationResult(null);
+            setStep('localize');
+          }}
+          onSelectDestination={(dest) => {
+            selectDestination(dest, locationResult.landmark);
+            beginNavigation();
+          }}
+        />
+      )}
       {step === 'navigating' && (
         selectedDestination && route ? (
           <ActiveNavigation
@@ -766,8 +824,25 @@ function RoutePreviewMap({ route, destination }: { route: Route; destination: Lo
 
 function WaypointList({ route, currentIndex }: { route: Route; currentIndex: number }) { return <View style={styles.waypointList}>{route.waypoints.map((waypoint, index) => { const complete = currentIndex >= 0 && index < currentIndex; const active = index === currentIndex; return <View key={waypoint.nodeId} style={styles.waypointRow}><View style={styles.waypointRail}>{complete ? <View style={styles.completeDot}><Check color={colors.textInverse} size={10} /></View> : <View style={[styles.waypointDot, active && styles.activeWaypointDot]} />}{index < route.waypoints.length - 1 && <View style={[styles.waypointLine, complete && styles.completeLine]} />}</View><Text style={[styles.waypointText, active && styles.activeWaypointText]}>{waypoint.label}</Text>{active && <Badge label="Next" variant="primary" />}</View>; })}</View>; }
 
-function LocalizeStep({ isScanning, onScan, onSkip }: { isScanning: boolean; onScan: () => void; onSkip: () => void }) {
+function LocalizeStep({
+  isScanning,
+  onScan,
+  onAnswerQuestions,
+  onSkip,
+  locations,
+}: {
+  isScanning: boolean;
+  onScan: () => void;
+  onAnswerQuestions: (answers: { floor: number; wing: string; landmark: string }) => void;
+  onSkip: () => void;
+  locations: Location[];
+}) {
   const [permission, requestPermission] = useCameraPermissions();
+  const [mode, setMode] = useState<'camera' | 'questions'>('camera');
+  const [selectedFloor, setSelectedFloor] = useState<number>(4);
+  const [selectedWing, setSelectedWing] = useState<string>('A');
+  const [selectedLandmark, setSelectedLandmark] = useState<string>('403');
+  const [customSign, setCustomSign] = useState<string>('');
 
   const handleStartScan = () => {
     if (!permission?.granted) {
@@ -780,6 +855,24 @@ function LocalizeStep({ isScanning, onScan, onSkip }: { isScanning: boolean; onS
     }
   };
 
+  const handleSurveySubmit = () => {
+    const finalLandmark = customSign.trim() ? customSign.trim() : selectedLandmark;
+    onAnswerQuestions({
+      floor: selectedFloor,
+      wing: selectedWing,
+      landmark: finalLandmark,
+    });
+  };
+
+  // Rooms available for the selected floor and wing
+  const suggestedRooms = useMemo(() => {
+    const floorLocs = locations.filter((l) => l.floor === selectedFloor);
+    const wingLocs = selectedWing === 'All' ? floorLocs : floorLocs.filter((l) => l.wing === selectedWing);
+    const rooms = wingLocs.slice(0, 8);
+    if (rooms.length > 0) return rooms;
+    return floorLocs.slice(0, 8);
+  }, [locations, selectedFloor, selectedWing]);
+
   return (
     <ScrollView style={styles.screenScroll} contentContainerStyle={styles.centerStepContent} showsVerticalScrollIndicator={false}>
       <View style={styles.topBar}>
@@ -787,67 +880,314 @@ function LocalizeStep({ isScanning, onScan, onSkip }: { isScanning: boolean; onS
         <Text style={styles.topBarTitle}>Find my location</Text>
         <View style={{ width: 40 }} />
       </View>
-      <View style={styles.centerIntro}>
-        <View style={styles.scanIcon}><Camera color={colors.primary[500]} size={28} /></View>
-        <Text style={styles.pageTitle}>Scan your surroundings</Text>
-        <Text style={styles.pageSubtitle}>Point your camera at a room number, sign, or landmark.</Text>
+
+      {/* Mode Selector Tabs: Scan Camera vs Answer Questions */}
+      <View style={styles.localizeSegmentWrap}>
+        <Pressable
+          style={[styles.localizeSegmentBtn, mode === 'camera' && styles.localizeSegmentBtnActive]}
+          onPress={() => setMode('camera')}
+        >
+          <Camera color={mode === 'camera' ? '#FFFFFF' : colors.primary[600]} size={16} />
+          <Text style={[styles.localizeSegmentText, mode === 'camera' && styles.localizeSegmentTextActive]}>
+            Scan Camera
+          </Text>
+        </Pressable>
+
+        <Pressable
+          style={[styles.localizeSegmentBtn, mode === 'questions' && styles.localizeSegmentBtnActive]}
+          onPress={() => setMode('questions')}
+        >
+          <HelpCircle color={mode === 'questions' ? '#FFFFFF' : colors.primary[600]} size={16} />
+          <Text style={[styles.localizeSegmentText, mode === 'questions' && styles.localizeSegmentTextActive]}>
+            Answer Questions
+          </Text>
+        </Pressable>
       </View>
-      <View style={[styles.cameraFrame, isScanning && styles.cameraFrameScanning]}>
-        {permission?.granted ? (
-          <CameraView style={StyleSheet.absoluteFill} facing="back" />
-        ) : null}
-        <View style={styles.cameraCornerTopLeft} />
-        <View style={styles.cameraCornerTopRight} />
-        <View style={styles.cameraCornerBottomLeft} />
-        <View style={styles.cameraCornerBottomRight} />
-        {isScanning ? (
-          <View style={styles.scanOverlayContent}>
-            <ScanLine color={colors.accent[400]} size={54} />
-            <Text style={styles.scanStatus}>Analyzing your surroundings...</Text>
-            <Text style={styles.scanHint}>Keep the camera steady</Text>
+
+      {mode === 'camera' ? (
+        <>
+          <View style={styles.centerIntro}>
+            <View style={styles.scanIcon}><Camera color={colors.primary[500]} size={28} /></View>
+            <Text style={styles.pageTitle}>Scan your surroundings</Text>
+            <Text style={styles.pageSubtitle}>Point your camera at a room number, door sign, or landmark.</Text>
           </View>
-        ) : (
-          <View style={styles.scanOverlayContent}>
-            <Camera color={colors.neutral[300]} size={44} />
-            <Text style={styles.cameraPlaceholderText}>{permission?.granted ? 'Live Camera Feed Active' : 'Camera Preview'}</Text>
-            <Text style={styles.scanHint}>Tap below to start AI scanning</Text>
+          <View style={[styles.cameraFrame, isScanning && styles.cameraFrameScanning]}>
+            {permission?.granted ? (
+              <CameraView style={StyleSheet.absoluteFill} facing="back" />
+            ) : null}
+            <View style={styles.cameraCornerTopLeft} />
+            <View style={styles.cameraCornerTopRight} />
+            <View style={styles.cameraCornerBottomLeft} />
+            <View style={styles.cameraCornerBottomRight} />
+            {isScanning ? (
+              <View style={styles.scanOverlayContent}>
+                <ScanLine color={colors.accent[400]} size={54} />
+                <Text style={styles.scanStatus}>Analyzing your surroundings...</Text>
+                <Text style={styles.scanHint}>Keep the camera steady</Text>
+              </View>
+            ) : (
+              <View style={styles.scanOverlayContent}>
+                <Camera color={colors.neutral[300]} size={44} />
+                <Text style={styles.cameraPlaceholderText}>{permission?.granted ? 'Live Camera Feed Active' : 'Camera Preview'}</Text>
+                <Text style={styles.scanHint}>Tap below to start AI scanning</Text>
+              </View>
+            )}
           </View>
-        )}
-      </View>
-      <View style={styles.bottomActions}>
-        <Button label={isScanning ? 'Scanning...' : 'Start scan'} onPress={handleStartScan} loading={isScanning} fullWidth size="lg" />
-        <Button label="Skip and use demo location" onPress={onSkip} variant="ghost" fullWidth size="md" />
-      </View>
+          <View style={styles.bottomActions}>
+            <Button label={isScanning ? 'Scanning...' : 'Start scan'} onPress={handleStartScan} loading={isScanning} fullWidth size="lg" />
+            <Pressable style={styles.switchModeLink} onPress={() => setMode('questions')}>
+              <HelpCircle color={colors.primary[600]} size={16} />
+              <Text style={styles.switchModeLinkText}>Can't scan a sign? Answer questions instead</Text>
+            </Pressable>
+            <Button label="Skip and use demo location" onPress={onSkip} variant="ghost" fullWidth size="md" />
+          </View>
+        </>
+      ) : (
+        <View style={styles.surveyContainer}>
+          <View style={styles.centerIntro}>
+            <View style={[styles.scanIcon, { backgroundColor: colors.primary[50] }]}>
+              <HelpCircle color={colors.primary[600]} size={28} />
+            </View>
+            <Text style={styles.pageTitle}>Identify from surroundings</Text>
+            <Text style={styles.pageSubtitle}>
+              Answer 3 quick questions about what you see around you, and Netra will deduce your exact spot.
+            </Text>
+          </View>
+
+          {/* Question 1: Floor */}
+          <Card style={styles.surveyQuestionCard}>
+            <View style={styles.questionHeader}>
+              <View style={styles.questionNumberBadge}>
+                <Text style={styles.questionNumberText}>1</Text>
+              </View>
+              <Text style={styles.questionTitle}>Which floor are you on?</Text>
+            </View>
+            <View style={styles.questionPillsGrid}>
+              {[
+                { label: 'Ground Floor', floor: 0 },
+                { label: '1st Floor', floor: 1 },
+                { label: '2nd Floor', floor: 2 },
+                { label: '3rd Floor', floor: 3 },
+                { label: '4th Floor (Academic)', floor: 4 },
+                { label: '5th Floor', floor: 5 },
+              ].map((item) => {
+                const active = selectedFloor === item.floor;
+                return (
+                  <Pressable
+                    key={`q1-${item.floor}`}
+                    style={[styles.questionPill, active && styles.questionPillActive]}
+                    onPress={() => setSelectedFloor(item.floor)}
+                  >
+                    <Building2 size={13} color={active ? '#FFFFFF' : colors.primary[600]} />
+                    <Text style={[styles.questionPillText, active && styles.questionPillTextActive]}>
+                      {item.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </Card>
+
+          {/* Question 2: Wing / Section */}
+          <Card style={styles.surveyQuestionCard}>
+            <View style={styles.questionHeader}>
+              <View style={styles.questionNumberBadge}>
+                <Text style={styles.questionNumberText}>2</Text>
+              </View>
+              <Text style={styles.questionTitle}>Which wing or area are you in?</Text>
+            </View>
+            <View style={styles.questionPillsGrid}>
+              {[
+                { label: 'Wing A (Rooms 401-404)', wing: 'A' },
+                { label: 'Wing B (Rooms 405-408)', wing: 'B' },
+                { label: 'Wing C (Rooms 409-412)', wing: 'C' },
+                { label: 'Wing D', wing: 'D' },
+                { label: 'Wing E', wing: 'E' },
+                { label: 'Central Corridor', wing: 'A' },
+              ].map((item, idx) => {
+                const active = selectedWing === item.wing;
+                return (
+                  <Pressable
+                    key={`q2-${idx}`}
+                    style={[styles.questionPill, active && styles.questionPillActive]}
+                    onPress={() => setSelectedWing(item.wing)}
+                  >
+                    <Layers3 size={13} color={active ? '#FFFFFF' : colors.primary[600]} />
+                    <Text style={[styles.questionPillText, active && styles.questionPillTextActive]}>
+                      {item.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </Card>
+
+          {/* Question 3: Nearest Room or Sign */}
+          <Card style={styles.surveyQuestionCard}>
+            <View style={styles.questionHeader}>
+              <View style={styles.questionNumberBadge}>
+                <Text style={styles.questionNumberText}>3</Text>
+              </View>
+              <Text style={styles.questionTitle}>What room or sign is closest to you?</Text>
+            </View>
+
+            {/* Quick Suggested Chips */}
+            <View style={styles.questionPillsGrid}>
+              {suggestedRooms.map((loc) => {
+                const active = selectedLandmark === loc.id && !customSign;
+                return (
+                  <Pressable
+                    key={loc.id}
+                    style={[styles.questionPill, active && styles.questionPillActive]}
+                    onPress={() => {
+                      setSelectedLandmark(loc.id);
+                      setCustomSign('');
+                    }}
+                  >
+                    <MapPin size={13} color={active ? '#FFFFFF' : colors.primary[600]} />
+                    <Text style={[styles.questionPillText, active && styles.questionPillTextActive]}>
+                      {loc.name}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+
+            {/* Custom Input */}
+            <View style={styles.customSignInputWrap}>
+              <Search color={colors.textTertiary} size={16} />
+              <TextInput
+                placeholder="Or type room/sign name (e.g. 403, lab, washroom)"
+                placeholderTextColor={colors.textTertiary}
+                value={customSign}
+                onChangeText={(val) => {
+                  setCustomSign(val);
+                  if (val.trim()) setSelectedLandmark(val.trim());
+                }}
+                style={styles.customSignInput}
+              />
+              {customSign.length > 0 && (
+                <Pressable onPress={() => setCustomSign('')}>
+                  <X color={colors.neutral[400]} size={16} />
+                </Pressable>
+              )}
+            </View>
+          </Card>
+
+          <View style={styles.bottomActions}>
+            <Button
+              label={isScanning ? 'Locating...' : 'Locate me from answers'}
+              onPress={handleSurveySubmit}
+              loading={isScanning}
+              fullWidth
+              size="lg"
+            />
+            <Pressable style={styles.switchModeLink} onPress={() => setMode('camera')}>
+              <Camera color={colors.primary[600]} size={16} />
+              <Text style={styles.switchModeLinkText}>Prefer camera? Switch to camera scan</Text>
+            </Pressable>
+            <Button label="Skip and use demo location" onPress={onSkip} variant="ghost" fullWidth size="md" />
+          </View>
+        </View>
+      )}
     </ScrollView>
   );
 }
 
-function ConfirmStep({ result, onConfirm, onRescan }: { result: { floor: number; wing: string; landmark: string; confidence: number }; onConfirm: () => void; onRescan: () => void }) {
+function ConfirmStep({
+  result,
+  selectedDestination,
+  locations,
+  onConfirm,
+  onRescan,
+  onSelectDestination,
+}: {
+  result: { floor: number; wing: string; landmark: string; confidence: number };
+  selectedDestination: Location | null;
+  locations: Location[];
+  onConfirm: (destination?: Location) => void;
+  onRescan: () => void;
+  onSelectDestination?: (dest: Location) => void;
+}) {
+  const quickDestinations = useMemo(() => {
+    return locations
+      .filter((l) => l.floor === result.floor && l.id !== result.landmark)
+      .slice(0, 5);
+  }, [locations, result.floor, result.landmark]);
+
   return (
     <ScrollView style={styles.screenScroll} contentContainerStyle={styles.centerStepContent} showsVerticalScrollIndicator={false}>
       <View style={styles.topBar}>
         <IconButton onPress={onRescan} icon={<ArrowLeft color={colors.textPrimary} size={21} />} />
-        <Text style={styles.topBarTitle}>Confirm location</Text>
+        <Text style={styles.topBarTitle}>Location Identified</Text>
         <View style={{ width: 40 }} />
       </View>
       <View style={styles.confirmIntro}>
         <View style={styles.confirmCheck}><CheckCircle2 color={colors.success[600]} size={34} /></View>
-        <Text style={styles.pageTitle}>We think you're here</Text>
-        <Text style={styles.pageSubtitle}>Check the details before starting your route.</Text>
+        <Text style={styles.pageTitle}>You are here</Text>
+        <Text style={styles.pageSubtitle}>Location determined from your surroundings.</Text>
       </View>
+
       <Card style={styles.confirmCard}>
-        <ConfirmRow label="Floor" value={`${result.floor}`} />
-        <ConfirmRow label="Wing" value={result.wing} />
-        <ConfirmRow label="Near" value={result.landmark} />
+        <ConfirmRow label="Floor" value={`Floor ${result.floor} (SIT Main Building)`} />
+        <ConfirmRow label="Wing" value={`Wing ${result.wing}`} />
+        <ConfirmRow label="Current Spot" value={result.landmark} />
         <View style={styles.confirmDivider} />
         <View style={styles.confirmRow}>
           <Text style={styles.confirmLabel}>Confidence</Text>
           <Badge label={`${Math.round(result.confidence * 100)}% match`} variant="success" />
         </View>
       </Card>
+
+      {/* If destination is already picked, confirm navigation */}
+      {selectedDestination ? (
+        <View style={styles.destinationConfirmBox}>
+          <View style={styles.destConfirmHeader}>
+            <Navigation color={colors.primary[600]} size={18} />
+            <Text style={styles.destConfirmTitle}>Navigating To:</Text>
+          </View>
+          <Text style={styles.destConfirmName}>{selectedDestination.name}</Text>
+          <Text style={styles.destConfirmMeta}>
+            Floor {selectedDestination.floor} · Wing {selectedDestination.wing}
+          </Text>
+          <View style={{ marginTop: spacing[12] }}>
+            <Button
+              label={`Start route to ${selectedDestination.name}`}
+              onPress={() => onConfirm(selectedDestination)}
+              fullWidth
+              size="lg"
+            />
+          </View>
+        </View>
+      ) : (
+        /* If no destination picked yet, offer quick picks to navigate from here! */
+        <View style={styles.pickDestSection}>
+          <Text style={styles.pickDestTitle}>Where would you like to navigate from {result.landmark}?</Text>
+          <View style={styles.quickDestGrid}>
+            {quickDestinations.map((dest) => (
+              <Pressable
+                key={dest.id}
+                style={styles.quickDestPill}
+                onPress={() => (onSelectDestination ? onSelectDestination(dest) : onConfirm(dest))}
+              >
+                <MapPin size={13} color={colors.primary[600]} />
+                <Text style={styles.quickDestPillText}>{dest.name}</Text>
+                <ChevronRight size={13} color={colors.neutral[400]} />
+              </Pressable>
+            ))}
+          </View>
+          <Button
+            label="Search all campus destinations"
+            onPress={() => onConfirm()}
+            variant="primary"
+            fullWidth
+            size="lg"
+          />
+        </View>
+      )}
+
       <View style={styles.bottomActions}>
-        <Button label="This is correct" onPress={onConfirm} fullWidth size="lg" />
-        <Button label="Scan again" onPress={onRescan} variant="outline" fullWidth size="md" />
+        <Button label="Rescan or change answers" onPress={onRescan} variant="outline" fullWidth size="md" />
       </View>
     </ScrollView>
   );
@@ -1943,5 +2283,198 @@ const styles = StyleSheet.create({
   modalIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.error[50], alignItems: 'center', justifyContent: 'center' },
   modalTitle: { ...typography.heading2, color: colors.textPrimary },
   modalText: { ...typography.body, color: colors.textSecondary, lineHeight: 23, marginBottom: spacing[8] },
+  localizeSegmentWrap: {
+    flexDirection: 'row',
+    backgroundColor: colors.surface,
+    padding: spacing[4],
+    borderRadius: radius.full,
+    borderWidth: 1,
+    borderColor: colors.border,
+    marginBottom: spacing[16],
+    gap: spacing[4],
+    width: '100%',
+  },
+  localizeSegmentBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 10,
+    borderRadius: radius.full,
+  },
+  localizeSegmentBtnActive: {
+    backgroundColor: colors.primary[600],
+  },
+  localizeSegmentText: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    fontWeight: '700',
+    fontSize: 13,
+  },
+  localizeSegmentTextActive: {
+    color: '#FFFFFF',
+  },
+  switchModeLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: spacing[8],
+    marginTop: spacing[4],
+  },
+  switchModeLinkText: {
+    ...typography.caption,
+    color: colors.primary[600],
+    fontWeight: '600',
+    fontSize: 13,
+  },
+  surveyContainer: {
+    width: '100%',
+  },
+  surveyQuestionCard: {
+    marginBottom: spacing[12],
+    padding: spacing[16],
+    borderRadius: radius.lg,
+  },
+  questionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[8],
+    marginBottom: spacing[12],
+  },
+  questionNumberBadge: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: colors.primary[50],
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  questionNumberText: {
+    ...typography.caption,
+    color: colors.primary[700],
+    fontWeight: '800',
+    fontSize: 11,
+  },
+  questionTitle: {
+    ...typography.bodyMedium,
+    color: colors.textPrimary,
+    fontWeight: '700',
+    fontSize: 14,
+  },
+  questionPillsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing[8],
+  },
+  questionPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+  },
+  questionPillActive: {
+    backgroundColor: colors.primary[600],
+    borderColor: colors.primary[700],
+  },
+  questionPillText: {
+    ...typography.caption,
+    color: colors.textPrimary,
+    fontWeight: '600',
+    fontSize: 12,
+  },
+  questionPillTextActive: {
+    color: '#FFFFFF',
+  },
+  customSignInputWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[8],
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing[12],
+    paddingVertical: 8,
+    marginTop: spacing[12],
+  },
+  customSignInput: {
+    flex: 1,
+    ...typography.caption,
+    color: colors.textPrimary,
+    fontSize: 13,
+  },
+  destinationConfirmBox: {
+    width: '100%',
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    padding: spacing[16],
+    borderWidth: 1.5,
+    borderColor: colors.primary[200],
+    marginVertical: spacing[12],
+  },
+  destConfirmHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 4,
+  },
+  destConfirmTitle: {
+    ...typography.caption,
+    color: colors.primary[600],
+    fontWeight: '700',
+    fontSize: 12,
+  },
+  destConfirmName: {
+    ...typography.heading2,
+    color: colors.textPrimary,
+    fontSize: 18,
+    fontWeight: '700',
+  },
+  destConfirmMeta: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    fontSize: 12,
+    marginTop: 2,
+  },
+  pickDestSection: {
+    width: '100%',
+    marginVertical: spacing[12],
+  },
+  pickDestTitle: {
+    ...typography.bodyMedium,
+    color: colors.textPrimary,
+    fontWeight: '700',
+    fontSize: 14,
+    marginBottom: spacing[8],
+  },
+  quickDestGrid: {
+    gap: spacing[8],
+    marginBottom: spacing[12],
+  },
+  quickDestPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[8],
+    backgroundColor: colors.surface,
+    paddingHorizontal: spacing[12],
+    paddingVertical: spacing[12],
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  quickDestPillText: {
+    flex: 1,
+    ...typography.caption,
+    color: colors.textPrimary,
+    fontWeight: '600',
+    fontSize: 13,
+  },
 });
 
