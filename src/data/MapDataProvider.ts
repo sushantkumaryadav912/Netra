@@ -90,6 +90,23 @@ export class RemoteMapDataProvider implements MapDataProvider {
     this.localFallback = new LocalMapDataProvider();
   }
 
+  private listeners: Set<() => void> = new Set();
+
+  addListener(callback: () => void): () => void {
+    this.listeners.add(callback);
+    return () => this.listeners.delete(callback);
+  }
+
+  private notifyListeners(): void {
+    this.listeners.forEach((cb) => {
+      try {
+        cb();
+      } catch (e) {
+        console.warn('[RemoteMapDataProvider] Listener error:', e);
+      }
+    });
+  }
+
   async syncWithBackend(): Promise<boolean> {
     try {
       const { mapApi } = await import('@/src/services/api/mapApi');
@@ -106,6 +123,7 @@ export class RemoteMapDataProvider implements MapDataProvider {
           },
         };
         this.lastSyncedAt = Date.now();
+        this.notifyListeners();
         return true;
       }
     } catch (error) {
@@ -125,6 +143,7 @@ export class RemoteMapDataProvider implements MapDataProvider {
             },
           };
           this.lastSyncedAt = Date.now();
+          this.notifyListeners();
           return true;
         }
       } catch (err) {
@@ -174,12 +193,17 @@ export class RemoteMapDataProvider implements MapDataProvider {
   }
 }
 
-let provider: MapDataProvider | null = null;
+let provider: RemoteMapDataProvider | null = null;
 
-export function getMapDataProvider(): MapDataProvider {
+export function getMapDataProvider(): RemoteMapDataProvider {
   if (!provider) {
     provider = new RemoteMapDataProvider();
   }
   return provider;
+}
+
+export async function syncRemoteMapData(): Promise<boolean> {
+  const p = getMapDataProvider();
+  return p.syncWithBackend();
 }
 

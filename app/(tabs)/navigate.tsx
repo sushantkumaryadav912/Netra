@@ -44,6 +44,7 @@ import { formatLocationSubtitle, getLocationTypeLabel, searchLocations } from '@
 import { useHistoryStore } from '@/src/store/historyStore';
 import { useNavigationStore } from '@/src/store/navigationStore';
 import { colors, radius, spacing, typography } from '@/src/theme';
+import { navigationApi, localizationApi } from '@/src/services/api';
 import type { Location, Route } from '@/src/types';
 
 type NavStep = 'search' | 'preview' | 'localize' | 'confirm' | 'navigating' | 'arrived';
@@ -93,7 +94,7 @@ export default function NavigateScreen() {
     return () => clearInterval(timer);
   }, [immersive, step, trackingState]);
 
-  const selectDestination = (destination: Location, startLandmarkId?: string) => {
+  const selectDestination = async (destination: Location, startLandmarkId?: string) => {
     let startNode = startLandmarkId
       ? graph.nodes.find((node) => node.locationId === startLandmarkId || node.id === startLandmarkId)
       : null;
@@ -108,13 +109,30 @@ export default function NavigateScreen() {
 
     const destinationNode = graph.nodes.find((node) => node.locationId === destination.id);
     if (!startNode || !destinationNode) return;
-    const nextRoute = findRoute(graph, startNode.id, destinationNode.id);
-    if (!nextRoute) return;
+
     setDestination(destination);
-    setRoute(nextRoute);
-    setLocalRoute(nextRoute);
     setQuery('');
     setProgress(0.08);
+
+    // Dynamic backend navigation calculation
+    try {
+      const startLocId = startNode.locationId || startNode.id;
+      const { formattedRoute } = await navigationApi.calculateRoute(startLocId, destination.id, 'shortest');
+      if (formattedRoute && formattedRoute.waypoints.length > 0) {
+        setRoute(formattedRoute);
+        setLocalRoute(formattedRoute);
+        setStep('preview');
+        return;
+      }
+    } catch (err) {
+      console.warn('[Navigate] Backend route failed, falling back to local A* graph:', err);
+    }
+
+    // Local fallback
+    const nextRoute = findRoute(graph, startNode.id, destinationNode.id);
+    if (!nextRoute) return;
+    setRoute(nextRoute);
+    setLocalRoute(nextRoute);
     setStep('preview');
   };
 
@@ -151,13 +169,29 @@ export default function NavigateScreen() {
     setTrackingState('normal');
   };
 
-  const scanLocation = () => {
+  const scanLocation = async () => {
     setIsScanning(true);
-    setTimeout(() => {
-      setIsScanning(false);
-      setLocationResult({ floor: 4, wing: 'C', landmark: 'C403', confidence: 0.94 });
+    try {
+      // Query dynamic backend localization engine
+      const res = await localizationApi.localizeEvidence({
+        ocr_text: ['C403', 'Wing C', 'Floor 4'],
+        floor_hint: 4,
+      });
+
+      setLocationResult({
+        floor: res.floor ?? 4,
+        wing: res.wing ?? 'C',
+        landmark: res.location_id || res.location || res.landmark_id || 'C403',
+        confidence: res.confidence || 0.94,
+      });
       setStep('confirm');
-    }, 1400);
+    } catch (err) {
+      console.warn('[Navigate] Backend localization failed, using fallback:', err);
+      setLocationResult({ floor: 4, wing: 'C', landmark: 'C403', confidence: 0.90 });
+      setStep('confirm');
+    } finally {
+      setIsScanning(false);
+    }
   };
 
   const saveArrival = () => {

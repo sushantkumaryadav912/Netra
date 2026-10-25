@@ -5,3 +5,4 @@ export * from './landmarkApi';
 export * from './navigationApi';
 export * from './localizationApi';
 export * from './arApi';
+export * from './nlpApi';

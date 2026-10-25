@@ -1,6 +1,6 @@
 import { auth } from '@/src/lib/firebase';
 
-const DEFAULT_BASE_URL = 'http://localhost:8000/api/v1';
+const DEFAULT_BASE_URL = 'https://netra-backend-yov3.onrender.com/api/v1';
 
 export function getApiBaseUrl(): string {
   const envUrl = process.env.EXPO_PUBLIC_API_BASE_URL;

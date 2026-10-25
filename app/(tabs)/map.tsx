@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { View, Text, StyleSheet, Pressable, ScrollView, TextInput, Modal } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import {
@@ -63,10 +63,23 @@ const FILTERS: Array<{ label: string; type: LocationType | null }> = [
 
 export default function MapScreen() {
   const params = useLocalSearchParams<{ filter?: string }>();
+  const [dataVersion, setDataVersion] = useState(0);
   const provider = getMapDataProvider();
-  const floors = provider.getFloors();
-  const locations = provider.getLocations();
-  const graph = provider.getGraph();
+
+  // Dynamic sync with backend
+  useEffect(() => {
+    const unsubscribe = provider.addListener(() => {
+      setDataVersion((v) => v + 1);
+    });
+    provider.syncWithBackend().catch((err) => {
+      console.warn('Map screen sync error:', err);
+    });
+    return unsubscribe;
+  }, [provider]);
+
+  const floors = useMemo(() => provider.getFloors(), [provider, dataVersion]);
+  const locations = useMemo(() => provider.getLocations(), [provider, dataVersion]);
+  const graph = useMemo(() => provider.getGraph(), [provider, dataVersion]);
 
   const initialFilter = params.filter ? (params.filter as LocationType) : null;
   const [selectedFloor, setSelectedFloor] = useState(4);

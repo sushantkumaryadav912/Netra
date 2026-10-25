@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { View, Text, StyleSheet, Pressable, ScrollView, TextInput, Image as RNImage } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -80,20 +80,62 @@ export default function HomeScreen() {
   const historyEntries = useHistoryStore((s) => s.entries);
   const [searchQuery, setSearchQuery] = useState('');
   const [avatarLoadError, setAvatarLoadError] = useState(false);
+  const [dataVersion, setDataVersion] = useState(0);
+  const [nlpCandidates, setNlpCandidates] = useState<Location[]>([]);
 
   const provider = getMapDataProvider();
-  const allLocations = useMemo(() => provider.getLocations(), [provider]);
+
+  // Dynamic background sync with Render backend
+  useEffect(() => {
+    const unsubscribe = provider.addListener(() => {
+      setDataVersion((v) => v + 1);
+    });
+    provider.syncWithBackend().catch((err) => {
+      console.warn('Initial map sync error:', err);
+    });
+    return unsubscribe;
+  }, [provider]);
+
+  const allLocations = useMemo(() => provider.getLocations(), [provider, dataVersion]);
 
   const popularLocations = useMemo(() => {
     return POPULAR_IDS.map((id) => provider.getLocationById(id)).filter(
       (location): location is Location => Boolean(location)
     );
-  }, [provider]);
+  }, [provider, dataVersion]);
+
+  // Semantic Argus NLP search from backend
+  useEffect(() => {
+    if (searchQuery.trim().length < 3) {
+      setNlpCandidates([]);
+      return;
+    }
+    const timer = setTimeout(async () => {
+      try {
+        const { nlpApi } = await import('@/src/services/api/nlpApi');
+        const res = await nlpApi.search(searchQuery.trim());
+        if (res && res.candidates && res.candidates.length > 0) {
+          const matched = res.candidates
+            .map((c) => provider.getLocationById(c.destination.id))
+            .filter((l): l is Location => Boolean(l));
+          setNlpCandidates(matched);
+        }
+      } catch (e) {
+        // quiet fallback
+      }
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery, provider]);
 
   const searchResults = useMemo(() => {
     if (!searchQuery.trim()) return [];
-    return searchLocations(allLocations, searchQuery, 8);
-  }, [searchQuery, allLocations]);
+    const local = searchLocations(allLocations, searchQuery, 8);
+    const localIds = new Set(local.map((l) => l.location.id));
+    const semanticMatches = nlpCandidates
+      .filter((loc) => !localIds.has(loc.id))
+      .map((loc) => ({ location: loc, score: 0.95 }));
+    return [...semanticMatches, ...local].slice(0, 8);
+  }, [searchQuery, allLocations, nlpCandidates]);
 
   const greeting = getGreeting();
   const firstName = user?.name?.split(' ')[0] || 'there';
