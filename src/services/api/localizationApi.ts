@@ -31,6 +31,21 @@ export interface LocalizationScanResponse {
   message?: string;
 }
 
+export interface LocalizationFeedbackRequest {
+  predicted_landmark?: string;
+  predicted_floor?: number;
+  predicted_wing?: string;
+  is_correct: boolean;
+  user_correction?: string;
+  notes?: string;
+}
+
+export interface LocalizationFeedbackResponse {
+  status: string;
+  samples_collected: number;
+  message: string;
+}
+
 export const localizationApi = {
   /**
    * Submit structured OCR and landmark evidence to backend localization engine
@@ -63,4 +78,16 @@ export const localizationApi = {
       body: JSON.stringify(payload),
     });
   },
+
+  /**
+   * Active Learning Feedback: Submit user confirmation or correction
+   * to automatically train CV & YOLO models from incorrect scans.
+   */
+  async submitFeedback(payload: LocalizationFeedbackRequest): Promise<LocalizationFeedbackResponse> {
+    return apiRequest<LocalizationFeedbackResponse>('/localization/feedback', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
 };
+
