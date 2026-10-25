@@ -55,7 +55,7 @@ const SLIDES: Slide[] = [
 ];
 
 export default function OnboardingScreen() {
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<React.ElementRef<typeof ScrollView>>(null);
   const currentIndex = useOnboardingStore((s) => s.currentIndex);
   const setIndex = useOnboardingStore((s) => s.setIndex);
   const complete = useOnboardingStore((s) => s.complete);
