@@ -36,7 +36,7 @@ interface RequestOptions extends RequestInit {
 }
 
 export async function apiRequest<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {
-  const { timeoutMs = 15000, skipAuth = false, headers: customHeaders, ...customOptions } = options;
+  const { timeoutMs = 45000, skipAuth = false, headers: customHeaders, ...customOptions } = options;
   const baseUrl = getApiBaseUrl();
   const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
   const url = `${baseUrl}${cleanEndpoint}`;
@@ -51,11 +51,11 @@ export async function apiRequest<T>(endpoint: string, options: RequestOptions = 
     try {
       const currentUser = auth.currentUser;
       if (currentUser) {
-        const idToken = await currentUser.getIdToken();
+        const idToken = await currentUser.getIdToken(false);
         headers['Authorization'] = `Bearer ${idToken}`;
       }
     } catch (e) {
-      console.warn('[ApiClient] Failed to attach Firebase ID Token:', e);
+      console.warn('[ApiClient] Failed to attach Firebase ID Token, proceeding as guest:', e);
     }
   }
 
@@ -100,8 +100,12 @@ export async function apiRequest<T>(endpoint: string, options: RequestOptions = 
     return data as T;
   } catch (error: any) {
     clearTimeout(timeoutId);
-    if (error.name === 'AbortError') {
-      throw new ApiError('Request timed out', 'TIMEOUT_ERROR', 408);
+    if (
+      error.name === 'AbortError' ||
+      error.message?.includes('canceled') ||
+      error.message?.includes('aborted')
+    ) {
+      throw new ApiError('Request timed out (server took too long to respond)', 'TIMEOUT_ERROR', 408);
     }
     if (error instanceof ApiError) {
       throw error;
