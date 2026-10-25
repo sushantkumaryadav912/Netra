@@ -41,7 +41,7 @@ try {
 
   try {
     db = initializeFirestore(app, {
-      experimentalAutoDetectLongPolling: true,
+      experimentalForceLongPolling: true,
     });
   } catch {
     db = getFirestore(app);
