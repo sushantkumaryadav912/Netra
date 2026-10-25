@@ -117,7 +117,7 @@ export default function HomeScreen() {
         const { nlpApi } = await import('@/src/services/api/nlpApi');
         
         // Execute primary Argus NLP understanding contract
-        const queryRes = await nlpApi.query({ query: searchQuery.trim() });
+        const queryRes = await nlpApi.query({ query: searchQuery.trim(), current_floor: 4 });
         if (queryRes) {
           setNlpResponse(queryRes);
           if (queryRes.destination) {
@@ -126,11 +126,26 @@ export default function HomeScreen() {
               name: queryRes.destination.name,
               floor: queryRes.destination.floor ?? 4,
               wing: queryRes.destination.wing ?? 'C',
-              type: 'classroom' as const,
+              type: (queryRes.destination.type || 'classroom') as any,
               position: { x: 50, y: 50 },
               keywords: [queryRes.destination.name],
             };
             setNlpCandidates([loc]);
+            return;
+          }
+          if (queryRes.candidates && queryRes.candidates.length > 0) {
+            const matched = queryRes.candidates.map((c) =>
+              provider.getLocationById(c.destination.id) || {
+                id: c.destination.id,
+                name: c.destination.name,
+                floor: c.destination.floor ?? 4,
+                wing: c.destination.wing ?? 'C',
+                type: ((c.destination as any).type || 'classroom') as any,
+                position: { x: 50, y: 50 },
+                keywords: [c.destination.name],
+              }
+            );
+            setNlpCandidates(matched);
             return;
           }
         }

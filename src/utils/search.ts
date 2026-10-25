@@ -51,12 +51,39 @@ function levenshtein(a: string, b: string): number {
 }
 
 const STOP_PATTERNS = [
-  /^(i want to go to|take me to|navigate to|how to go to|how to reach|where is the|where are the|where is|where are|show me the|show me|find the|find|looking for|i need to go to|i need to find|go to)\s+/i,
-  /\b(please|can you|tell me|directions to|way to|nearest|nearby)\b/gi,
+  /^(?:i\s+)?(?:want\s+to\s+go\s+to|wanna\s+go\s+to|need\s+to\s+go\s+to|take\s+me\s+to|navigate\s+to|lead\s+me\s+to|guide\s+me\s+to|how\s+to\s+go\s+to|how\s+to\s+reach|how\s+to\s+get\s+to|where\s+is\s+the|where\s+are\s+the|where\s+is|where\s+are|show\s+me\s+the|show\s+me|find\s+the|find|looking\s+for|i\s+need\s+to\s+find|go\s+to)\s+/i,
+  /\b(?:please|can\s+you|could\s+you|tell\s+me|directions?\s+to|way\s+to|nearest|nearby)\b/gi,
 ];
 
+export function extractFloorFromQuery(query: string): number | null {
+  const m = query.match(
+    /\b(?:on|in|at)?\s*(?:the\s*)?(?:(ground|0th|1st|2nd|3rd|4th|5th|6th|first|second|third|fourth|fifth|sixth|\d+)(?:st|nd|rd|th)?\s*(?:floor|flr|fl|level)|floor\s*(\d+))\b/i
+  );
+  if (!m) return null;
+  const val = (m[1] || m[2]).toLowerCase();
+  const map: Record<string, number> = {
+    ground: 0,
+    first: 1,
+    second: 2,
+    third: 3,
+    fourth: 4,
+    fifth: 5,
+    sixth: 6,
+  };
+  if (val in map) return map[val];
+  const num = parseInt(val, 10);
+  return isNaN(num) ? null : num;
+}
+
 export function cleanNaturalLanguageQuery(query: string): string {
-  let cleaned = query.trim();
+  let cleaned = query.trim().toLowerCase();
+  // Typo corrections for common voice / keyboard typos
+  cleaned = cleaned.replace(/\bwant\s+ot\b/g, 'want to');
+  cleaned = cleaned.replace(/\bot\s+go\b/g, 'to go');
+  cleaned = cleaned.replace(/\bteh\b/g, 'the');
+  cleaned = cleaned.replace(/\bwanna\b/g, 'want to');
+  cleaned = cleaned.replace(/\bgot\s+to\b/g, 'go to');
+
   for (const pattern of STOP_PATTERNS) {
     cleaned = cleaned.replace(pattern, '').trim();
   }
@@ -66,17 +93,26 @@ export function cleanNaturalLanguageQuery(query: string): string {
 export function searchLocations(
   locations: Location[],
   query: string,
-  limit = 10
+  limit = 10,
+  currentFloor: number = 4
 ): SearchResult[] {
   if (!query.trim()) return [];
 
   const rawQ = query.toLowerCase().trim();
   const cleanedQ = cleanNaturalLanguageQuery(rawQ).toLowerCase().trim();
+  const targetFloor = extractFloorFromQuery(rawQ) ?? extractFloorFromQuery(cleanedQ);
+  
+  // Strip floor specification from core search term (e.g. "washroom in 4th floor" -> "washroom")
+  const strippedCore = cleanedQ
+    .replace(/\b(?:on|in|at)?\s*(?:the\s*)?(?:(ground|0th|1st|2nd|3rd|4th|5th|6th|first|second|third|fourth|fifth|sixth|\d+)(?:st|nd|rd|th)?\s*(?:floor|flr|fl|level)|floor\s*(\d+))\b/gi, '')
+    .trim();
+
   const qTerms = [rawQ];
-  if (cleanedQ && cleanedQ !== rawQ) {
-    qTerms.unshift(cleanedQ);
-  }
-  const tokens = rawQ.split(/\s+/).filter((t) => t.length > 2);
+  if (cleanedQ && cleanedQ !== rawQ) qTerms.unshift(cleanedQ);
+  if (strippedCore && strippedCore !== cleanedQ) qTerms.unshift(strippedCore);
+
+  const tokens = (strippedCore || cleanedQ).split(/\s+/).filter((t) => t.length > 2);
+  const isWashroomIntent = /\b(washroom|washrooms|restroom|restrooms|toilet|toilets|loo|bathroom|bathrooms)\b/i.test(rawQ);
 
   const results: SearchResult[] = [];
 
@@ -111,7 +147,7 @@ export function searchLocations(
       }
     }
 
-    // Check token overlap (e.g. user typed "i want washroom", token "washroom" matches type or keyword)
+    // Check token overlap
     for (const token of tokens) {
       if (type === token || keywords.some((k) => k === token)) {
         maxScore = Math.max(maxScore, 70);
@@ -120,7 +156,23 @@ export function searchLocations(
       }
     }
 
+    // Specific washroom intent boost
+    if (isWashroomIntent && (type === 'washroom' || keywords.some((k) => k.includes('washroom') || k.includes('toilet')))) {
+      maxScore = Math.max(maxScore, 85);
+    }
+
+    // Floor matching bonus & penalty
     if (maxScore > 0) {
+      if (targetFloor !== null) {
+        if (location.floor === targetFloor) {
+          maxScore += 75; // Heavy priority to the specifically requested floor
+        } else {
+          maxScore = Math.max(10, maxScore - 40); // Penalize other floors
+        }
+      } else if (location.floor === currentFloor) {
+        maxScore += 25; // Default preference to the user's current floor
+      }
+
       results.push({ location, score: maxScore });
     }
   }

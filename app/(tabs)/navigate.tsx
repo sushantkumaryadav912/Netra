@@ -131,7 +131,12 @@ export default function NavigateScreen() {
     }
 
     if (!startNode) {
-      startNode = graph.nodes.find((node) => node.type === 'entrance' && node.floor === destination.floor) || graph.nodes[0];
+      startNode =
+        graph.nodes.find((node) => node.type === 'entrance' && node.floor === destination.floor) ||
+        graph.nodes.find((node) => (node.locationId === '401' || node.locationId === 'C403' || node.id === 'N_4F_C401') && node.floor === destination.floor) ||
+        graph.nodes.find((node) => node.floor === destination.floor && node.type === 'corridor') ||
+        graph.nodes.find((node) => node.floor === destination.floor) ||
+        graph.nodes[0];
     }
 
     let destinationNode = graph.nodes.find((node) => node.locationId === destination.id || node.id === destination.id);
@@ -501,6 +506,7 @@ function SearchStep({
 
   const categories = [
     { label: 'All', type: null },
+    { label: 'Washrooms', type: 'washroom' },
     { label: 'Classrooms', type: 'classroom' },
     { label: 'Labs', type: 'lab' },
     { label: 'Library', type: 'library' },
