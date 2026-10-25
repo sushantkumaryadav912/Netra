@@ -324,6 +324,27 @@ function SearchStep({
   const historyEntries = useHistoryStore((s) => s.entries);
   const clearHistory = useHistoryStore((s) => s.clearHistory);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [nlpResponse, setNlpResponse] = useState<any | null>(null);
+
+  // Dynamic Argus NLP query in navigation search
+  useEffect(() => {
+    if (query.trim().length < 3) {
+      setNlpResponse(null);
+      return;
+    }
+    const timer = setTimeout(async () => {
+      try {
+        const { nlpApi } = await import('@/src/services/api/nlpApi');
+        const res = await nlpApi.query({ query: query.trim() });
+        if (res && (res.destination || res.response_text)) {
+          setNlpResponse(res);
+        }
+      } catch (e) {
+        // quiet fallback
+      }
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [query]);
 
   const categories = [
     { label: 'All', type: null },
@@ -346,7 +367,7 @@ function SearchStep({
         <View style={{ flex: 1, marginRight: spacing[12] }}>
           <Text style={styles.eyebrow}>INDOOR AR NAVIGATION</Text>
           <Text style={styles.pageTitle}>Where are you going?</Text>
-          <Text style={styles.pageSubtitle}>Search room numbers, labs, or pick from recent history.</Text>
+          <Text style={styles.pageSubtitle}>Search room numbers, labs, or ask Argus in plain English.</Text>
         </View>
         <View style={styles.headingMark}>
           <Navigation color={colors.textInverse} size={22} />
@@ -359,12 +380,27 @@ function SearchStep({
         <TextInput
           value={query}
           onChangeText={setQuery}
-          placeholder="Search classroom, lab, or facility (e.g. C404)"
+          placeholder="Search rooms or ask 'Take me to AI lab'"
           placeholderTextColor={colors.textTertiary}
           style={styles.searchInput}
+          returnKeyType="search"
+          onSubmitEditing={() => {
+            if (nlpResponse?.destination) {
+              const loc = provider.getLocationById(nlpResponse.destination.id) || {
+                id: nlpResponse.destination.id,
+                name: nlpResponse.destination.name,
+                floor: nlpResponse.destination.floor ?? 4,
+                wing: nlpResponse.destination.wing ?? 'C',
+                type: 'classroom',
+              };
+              onSelect(loc as Location);
+            } else if (filteredResults.length > 0) {
+              onSelect(filteredResults[0].location);
+            }
+          }}
         />
         {query.length > 0 ? (
-          <Pressable onPress={() => setQuery('')}>
+          <Pressable onPress={() => { setQuery(''); setNlpResponse(null); }}>
             <X color={colors.neutral[400]} size={18} />
           </Pressable>
         ) : (
@@ -390,6 +426,69 @@ function SearchStep({
         })}
       </ScrollView>
 
+      {/* Argus AI Smart Suggestion Card */}
+      {query.trim().length > 0 && nlpResponse && (nlpResponse.destination || nlpResponse.response_text) && (
+        <View style={styles.navArgusAiCard}>
+          <View style={styles.navArgusAiHeader}>
+            <View style={styles.navArgusAiBadge}>
+              <Sparkles color="#4338CA" size={12} />
+              <Text style={styles.navArgusAiBadgeText}>ARGUS AI ASSISTANT</Text>
+            </View>
+            <Text style={styles.navArgusAiIntent}>
+              {(nlpResponse.intent || 'RESOLVED').replace(/_/g, ' ')}
+            </Text>
+          </View>
+          <Text style={styles.navArgusAiText}>{nlpResponse.response_text}</Text>
+          {nlpResponse.destination && (
+            <Pressable
+              style={styles.navArgusAiBtn}
+              onPress={() => {
+                const loc = provider.getLocationById(nlpResponse.destination!.id) || {
+                  id: nlpResponse.destination!.id,
+                  name: nlpResponse.destination!.name,
+                  floor: nlpResponse.destination!.floor ?? 4,
+                  wing: nlpResponse.destination!.wing ?? 'C',
+                  type: 'classroom',
+                };
+                onSelect(loc as Location);
+              }}
+            >
+              <Navigation color="#FFFFFF" size={14} />
+              <Text style={styles.navArgusAiBtnText}>
+                Navigate to {nlpResponse.destination.name}
+              </Text>
+              <ChevronRight color="#FFFFFF" size={16} />
+            </Pressable>
+          )}
+          {nlpResponse.status === 'AMBIGUOUS' && nlpResponse.candidates && nlpResponse.candidates.length > 0 && (
+            <View style={styles.navArgusChipsWrap}>
+              <Text style={styles.navArgusChipsTitle}>Did you mean one of these?</Text>
+              {nlpResponse.candidates.map((cand: any) => (
+                <Pressable
+                  key={cand.destination.id}
+                  style={styles.navArgusChip}
+                  onPress={() => {
+                    const loc = provider.getLocationById(cand.destination.id) || {
+                      id: cand.destination.id,
+                      name: cand.destination.name,
+                      floor: cand.destination.floor ?? 4,
+                      wing: cand.destination.wing ?? 'C',
+                      type: 'classroom',
+                    };
+                    onSelect(loc as Location);
+                  }}
+                >
+                  <MapPin size={12} color="#4F46E5" />
+                  <Text style={styles.navArgusChipText}>
+                    {cand.destination.name} (Floor {cand.destination.floor ?? '?'})
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+          )}
+        </View>
+      )}
+
       {query.trim() ? (
         /* Search Results List */
         <View style={styles.resultsSection}>
@@ -404,9 +503,9 @@ function SearchStep({
                 onPress={() => onSelect(result.location)}
               />
             ))
-          ) : (
+          ) : !nlpResponse?.destination ? (
             <EmptySearch />
-          )}
+          ) : null}
         </View>
       ) : (
         <>
@@ -1266,6 +1365,93 @@ const styles = StyleSheet.create({
     ...typography.caption,
     color: colors.textSecondary,
     flex: 1,
+  },
+  navArgusAiCard: {
+    backgroundColor: '#EEF2FF',
+    borderRadius: radius.lg,
+    borderWidth: 1.5,
+    borderColor: '#C7D2FE',
+    padding: spacing[12],
+    marginTop: spacing[12],
+    marginBottom: spacing[4],
+  },
+  navArgusAiHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: spacing[4],
+  },
+  navArgusAiBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#E0E7FF',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: radius.full,
+  },
+  navArgusAiBadgeText: {
+    ...typography.caption,
+    fontWeight: '700',
+    color: '#4338CA',
+    fontSize: 10,
+    letterSpacing: 0.5,
+  },
+  navArgusAiIntent: {
+    ...typography.caption,
+    color: '#6366F1',
+    fontWeight: '600',
+    fontSize: 11,
+  },
+  navArgusAiText: {
+    ...typography.body,
+    color: '#1E1B4B',
+    fontSize: 13,
+    lineHeight: 18,
+    marginBottom: spacing[8],
+  },
+  navArgusAiBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#4F46E5',
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: radius.md,
+    gap: 6,
+  },
+  navArgusAiBtnText: {
+    ...typography.button,
+    color: '#FFFFFF',
+    fontSize: 12,
+  },
+  navArgusChipsWrap: {
+    marginTop: spacing[8],
+    gap: 6,
+  },
+  navArgusChipsTitle: {
+    ...typography.caption,
+    color: '#4338CA',
+    fontWeight: '600',
+    fontSize: 11,
+    marginBottom: 2,
+  },
+  navArgusChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#FFFFFF',
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: '#C7D2FE',
+  },
+  navArgusChipText: {
+    ...typography.caption,
+    color: '#312E81',
+    fontWeight: '500',
+    fontSize: 12,
   },
   resultsSection: { marginTop: spacing[20] },
   sectionHeaderRow: {

@@ -82,6 +82,7 @@ export default function HomeScreen() {
   const [avatarLoadError, setAvatarLoadError] = useState(false);
   const [dataVersion, setDataVersion] = useState(0);
   const [nlpCandidates, setNlpCandidates] = useState<Location[]>([]);
+  const [nlpResponse, setNlpResponse] = useState<any | null>(null);
 
   const provider = getMapDataProvider();
 
@@ -104,20 +105,50 @@ export default function HomeScreen() {
     );
   }, [provider, dataVersion]);
 
-  // Semantic Argus NLP search from backend
+  // Semantic Argus NLP query and search from backend
   useEffect(() => {
     if (searchQuery.trim().length < 3) {
       setNlpCandidates([]);
+      setNlpResponse(null);
       return;
     }
     const timer = setTimeout(async () => {
       try {
         const { nlpApi } = await import('@/src/services/api/nlpApi');
+        
+        // Execute primary Argus NLP understanding contract
+        const queryRes = await nlpApi.query({ query: searchQuery.trim() });
+        if (queryRes) {
+          setNlpResponse(queryRes);
+          if (queryRes.destination) {
+            const loc = provider.getLocationById(queryRes.destination.id) || {
+              id: queryRes.destination.id,
+              name: queryRes.destination.name,
+              floor: queryRes.destination.floor ?? 4,
+              wing: queryRes.destination.wing ?? 'C',
+              type: 'classroom' as const,
+              position: { x: 50, y: 50 },
+              keywords: [queryRes.destination.name],
+            };
+            setNlpCandidates([loc]);
+            return;
+          }
+        }
+
+        // Semantic fallback search
         const res = await nlpApi.search(searchQuery.trim());
         if (res && res.candidates && res.candidates.length > 0) {
-          const matched = res.candidates
-            .map((c) => provider.getLocationById(c.destination.id))
-            .filter((l): l is Location => Boolean(l));
+          const matched = res.candidates.map((c) =>
+            provider.getLocationById(c.destination.id) || {
+              id: c.destination.id,
+              name: c.destination.name,
+              floor: c.destination.floor ?? 4,
+              wing: c.destination.wing ?? 'C',
+              type: 'classroom' as const,
+              position: { x: 50, y: 50 },
+              keywords: [c.destination.name],
+            }
+          );
           setNlpCandidates(matched);
         }
       } catch (e) {
@@ -202,12 +233,27 @@ export default function HomeScreen() {
             <TextInput
               value={searchQuery}
               onChangeText={setSearchQuery}
-              placeholder="Search classroom, lab, or destination"
+              placeholder="Ask Argus or search rooms (e.g. 'AI lab')"
               placeholderTextColor={colors.textTertiary}
               style={styles.searchInput}
+              returnKeyType="search"
+              onSubmitEditing={() => {
+                if (nlpResponse?.destination) {
+                  const loc = provider.getLocationById(nlpResponse.destination.id) || {
+                    id: nlpResponse.destination.id,
+                    name: nlpResponse.destination.name,
+                    floor: nlpResponse.destination.floor ?? 4,
+                    wing: nlpResponse.destination.wing ?? 'C',
+                    type: 'classroom',
+                  };
+                  handleSelectLocation(loc as Location);
+                } else if (searchResults.length > 0) {
+                  handleSelectLocation(searchResults[0].location);
+                }
+              }}
             />
             {searchQuery.length > 0 ? (
-              <Pressable onPress={() => setSearchQuery('')}>
+              <Pressable onPress={() => { setSearchQuery(''); setNlpResponse(null); }}>
                 <X color={colors.neutral[400]} size={18} />
               </Pressable>
             ) : (
@@ -218,6 +264,70 @@ export default function HomeScreen() {
           {/* Search Dropdown Results */}
           {searchQuery.trim().length > 0 && (
             <View style={styles.searchResults}>
+              {/* Argus AI Understanding & Guidance Card */}
+              {nlpResponse && (nlpResponse.destination || nlpResponse.response_text) && (
+                <View style={styles.argusAiCard}>
+                  <View style={styles.argusAiHeader}>
+                    <View style={styles.argusAiBadge}>
+                      <Sparkles color="#4338CA" size={12} />
+                      <Text style={styles.argusAiBadgeText}>ARGUS AI</Text>
+                    </View>
+                    <Text style={styles.argusAiIntent}>
+                      {(nlpResponse.intent || 'UNDERSTOOD').replace(/_/g, ' ')}
+                    </Text>
+                  </View>
+                  <Text style={styles.argusAiResponseText}>{nlpResponse.response_text}</Text>
+                  {nlpResponse.destination && (
+                    <Pressable
+                      style={styles.argusAiActionBtn}
+                      onPress={() => {
+                        const loc = provider.getLocationById(nlpResponse.destination.id) || {
+                          id: nlpResponse.destination.id,
+                          name: nlpResponse.destination.name,
+                          floor: nlpResponse.destination.floor ?? 4,
+                          wing: nlpResponse.destination.wing ?? 'C',
+                          type: 'classroom',
+                        };
+                        handleSelectLocation(loc as Location);
+                      }}
+                    >
+                      <Navigation color="#FFFFFF" size={13} />
+                      <Text style={styles.argusAiActionBtnText}>
+                        Navigate to {nlpResponse.destination.name}
+                      </Text>
+                      <ChevronRight color="#FFFFFF" size={15} />
+                    </Pressable>
+                  )}
+                  {nlpResponse.status === 'AMBIGUOUS' && nlpResponse.candidates && nlpResponse.candidates.length > 0 && (
+                    <View style={styles.argusCandidatesWrap}>
+                      <Text style={styles.argusCandidatesLabel}>Matching campus locations:</Text>
+                      {nlpResponse.candidates.map((cand: any) => (
+                        <Pressable
+                          key={cand.destination.id}
+                          style={styles.argusCandidateChip}
+                          onPress={() => {
+                            const loc = provider.getLocationById(cand.destination.id) || {
+                              id: cand.destination.id,
+                              name: cand.destination.name,
+                              floor: cand.destination.floor ?? 4,
+                              wing: cand.destination.wing ?? 'C',
+                              type: 'classroom',
+                            };
+                            handleSelectLocation(loc as Location);
+                          }}
+                        >
+                          <MapPin size={12} color="#4F46E5" />
+                          <Text style={styles.argusCandidateChipText}>
+                            {cand.destination.name} (Floor {cand.destination.floor ?? '?'})
+                          </Text>
+                        </Pressable>
+                      ))}
+                    </View>
+                  )}
+                </View>
+              )}
+
+              {/* Keyword & Search Matches */}
               {searchResults.length > 0 ? (
                 searchResults.map((result) => (
                   <Pressable
@@ -237,11 +347,11 @@ export default function HomeScreen() {
                     <ChevronRight color={colors.neutral[400]} size={20} />
                   </Pressable>
                 ))
-              ) : (
+              ) : !nlpResponse?.destination ? (
                 <View style={styles.emptySearchDropdown}>
                   <Text style={styles.emptySearchText}>No destinations matched "{searchQuery}"</Text>
                 </View>
-              )}
+              ) : null}
             </View>
           )}
         </View>
@@ -583,6 +693,90 @@ const styles = StyleSheet.create({
   emptySearchText: {
     ...typography.caption,
     color: colors.textSecondary,
+  },
+  argusAiCard: {
+    backgroundColor: '#EEF2FF',
+    borderBottomWidth: 1.5,
+    borderBottomColor: '#C7D2FE',
+    padding: spacing[12],
+  },
+  argusAiHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: spacing[4],
+  },
+  argusAiBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#E0E7FF',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: radius.full,
+  },
+  argusAiBadgeText: {
+    ...typography.caption,
+    fontWeight: '700',
+    color: '#4338CA',
+    fontSize: 10,
+    letterSpacing: 0.5,
+  },
+  argusAiIntent: {
+    ...typography.caption,
+    color: '#6366F1',
+    fontWeight: '600',
+    fontSize: 11,
+  },
+  argusAiResponseText: {
+    ...typography.body,
+    color: '#1E1B4B',
+    fontSize: 13,
+    lineHeight: 18,
+    marginBottom: spacing[8],
+  },
+  argusAiActionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#4F46E5',
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: radius.md,
+    gap: 6,
+  },
+  argusAiActionBtnText: {
+    ...typography.button,
+    color: '#FFFFFF',
+    fontSize: 12,
+  },
+  argusCandidatesWrap: {
+    marginTop: spacing[8],
+    gap: 6,
+  },
+  argusCandidatesLabel: {
+    ...typography.caption,
+    color: '#4338CA',
+    fontWeight: '600',
+    fontSize: 11,
+    marginBottom: 2,
+  },
+  argusCandidateChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#FFFFFF',
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: '#C7D2FE',
+  },
+  argusCandidateChipText: {
+    ...typography.caption,
+    color: '#312E81',
+    fontWeight: '500',
+    fontSize: 12,
   },
   heroNavCard: {
     backgroundColor: '#1C3D70',
