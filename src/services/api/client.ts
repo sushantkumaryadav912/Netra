@@ -85,9 +85,22 @@ export async function apiRequest<T>(endpoint: string, options: RequestOptions = 
     }
 
     if (!response.ok) {
+      let fallbackMessage = 'An unexpected API error occurred';
+      if (response.status === 502) {
+        fallbackMessage = 'Backend service is deploying or restarting on Render (502 Bad Gateway)';
+      } else if (response.status === 503) {
+        fallbackMessage = 'Backend is waking up from idle on Render free tier (503 Service Unavailable)';
+      } else if (response.status === 504) {
+        fallbackMessage = 'Backend gateway timed out (504 Gateway Timeout)';
+      } else if (response.statusText && response.statusText.trim().length > 0) {
+        fallbackMessage = `Server error: ${response.statusText}`;
+      } else {
+        fallbackMessage = `HTTP error ${response.status}`;
+      }
+
       const errorPayload: ApiErrorDetail = data?.error ?? {
         code: `HTTP_${response.status}`,
-        message: data?.detail || response.statusText || 'An unexpected API error occurred',
+        message: data?.detail || fallbackMessage,
       };
       throw new ApiError(
         errorPayload.message,
