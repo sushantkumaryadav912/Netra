@@ -134,13 +134,13 @@ export function InteractiveMap({
     const vX = (MAP_WIDTH - vWidth) / 2 + curPan.x;
     const vY = (MAP_HEIGHT - vHeight) / 2 + curPan.y;
 
-    const svgX = vX + (tapX / cWidth) * vWidth;
-    const svgY = vY + (tapY / cHeight) * vHeight;
+    const svgX = vX + (tapX / (cWidth || 380)) * vWidth;
+    const svgY = vY + (tapY / (cHeight || 380)) * vHeight;
 
-    const pctX = (svgX / MAP_WIDTH) * 100;
-    const pctY = (svgY / MAP_HEIGHT) * 100;
+    const pctX = Math.max(2, Math.min(98, Number(((svgX / MAP_WIDTH) * 100).toFixed(1))));
+    const pctY = Math.max(2, Math.min(98, Number(((svgY / MAP_HEIGHT) * 100).toFixed(1))));
 
-    // Find if tapped directly near an existing room on this floor (within ~5%)
+    // Find if tapped directly near an existing room on this floor (within ~4.5%)
     let closest: Location | null = null;
     let minDist = Infinity;
 
@@ -159,21 +159,16 @@ export function InteractiveMap({
       return;
     }
 
-    // Otherwise drop a custom pin at the tapped location
-    if (closest) {
-      const pin: DroppedPin = {
-        id: `pin-${Math.round(pctX)}-${Math.round(pctY)}`,
-        name: `Dropped Pin`,
-        floor,
-        position: {
-          x: Math.max(3, Math.min(97, Number(pctX.toFixed(1)))),
-          y: Math.max(3, Math.min(97, Number(pctY.toFixed(1)))),
-        },
-        nearestLocation: closest,
-      };
-      onDropPin(pin);
-      onSelectLocation(null);
-    }
+    // Drop a custom pin at the tapped location
+    const pin: DroppedPin = {
+      id: `pin-${Math.round(pctX)}-${Math.round(pctY)}`,
+      name: closest ? `Point near ${closest.name}` : `Pinned Point (${pctX}%, ${pctY}%)`,
+      floor,
+      position: { x: pctX, y: pctY },
+      nearestLocation: closest || undefined,
+    };
+    onDropPin(pin);
+    onSelectLocation(null);
   };
 
   const panResponder = useMemo(
@@ -181,7 +176,7 @@ export function InteractiveMap({
       PanResponder.create({
         onStartShouldSetPanResponder: () => true,
         onMoveShouldSetPanResponder: (_, gestureState) => {
-          return Math.abs(gestureState.dx) > 3 || Math.abs(gestureState.dy) > 3;
+          return Math.abs(gestureState.dx) > 2 || Math.abs(gestureState.dy) > 2;
         },
         onPanResponderGrant: (evt) => {
           touchStartTime.current = Date.now();
@@ -194,6 +189,7 @@ export function InteractiveMap({
             initialPinchZoom.current = zoomRef.current;
           } else {
             isPinching.current = false;
+            initialPinchDist.current = 0;
             initialPan.current = { ...panRef.current };
           }
         },
@@ -204,25 +200,34 @@ export function InteractiveMap({
             const dx = touches[0].pageX - touches[1].pageX;
             const dy = touches[0].pageY - touches[1].pageY;
             const currentDist = Math.hypot(dx, dy);
-            if (initialPinchDist.current > 0) {
+            if (!isPinching.current || initialPinchDist.current === 0) {
+              isPinching.current = true;
+              initialPinchDist.current = currentDist;
+              initialPinchZoom.current = zoomRef.current;
+            } else if (initialPinchDist.current > 0) {
               const scale = currentDist / initialPinchDist.current;
-              const nextZoom = Math.min(3.8, Math.max(0.65, initialPinchZoom.current * scale));
+              const nextZoom = Math.min(4.5, Math.max(0.6, Number((initialPinchZoom.current * scale).toFixed(3))));
               zoomRef.current = nextZoom;
               setZoom(nextZoom);
             }
+          } else if (touches.length === 1 && isPinching.current) {
+            // Switched from pinch to pan
+            isPinching.current = false;
+            initialPinchDist.current = 0;
+            initialPan.current = { ...panRef.current };
           } else if (!isPinching.current) {
             // Single finger pan / drag
             const { width: cW, height: cH } = layoutRef.current;
             const curZoom = zoomRef.current;
-            const scaleX = (MAP_WIDTH / cW) / curZoom;
-            const scaleY = (MAP_HEIGHT / cH) / curZoom;
+            const scaleX = (MAP_WIDTH / (cW || 380)) / curZoom;
+            const scaleY = (MAP_HEIGHT / (cH || 380)) / curZoom;
 
             const nextX = initialPan.current.x - gestureState.dx * scaleX;
             const nextY = initialPan.current.y - gestureState.dy * scaleY;
 
             // Bounded limits
-            const maxPanX = (MAP_WIDTH * 0.75) / curZoom;
-            const maxPanY = (MAP_HEIGHT * 0.75) / curZoom;
+            const maxPanX = (MAP_WIDTH * 0.85) / curZoom;
+            const maxPanY = (MAP_HEIGHT * 0.85) / curZoom;
             const clampedX = Math.max(-maxPanX, Math.min(maxPanX, nextX));
             const clampedY = Math.max(-maxPanY, Math.min(maxPanY, nextY));
 
@@ -234,10 +239,11 @@ export function InteractiveMap({
           const elapsed = Date.now() - touchStartTime.current;
           const moved = Math.hypot(gestureState.dx, gestureState.dy);
 
-          if (!isPinching.current && moved < 7 && elapsed < 350) {
+          if (!isPinching.current && moved < 8 && elapsed < 350) {
             handleTap(evt.nativeEvent.locationX, evt.nativeEvent.locationY);
           }
           isPinching.current = false;
+          initialPinchDist.current = 0;
         },
       }),
     [floor, locations, onDropPin, onSelectLocation]
@@ -270,8 +276,29 @@ export function InteractiveMap({
     panRef.current = { x: 0, y: 0 };
   };
 
-  // Active target for navigation
-  const activePinTarget = droppedPin?.nearestLocation || selectedLocation;
+  // Active target for navigation: supports both room selection and arbitrary custom dropped pins
+  const navDestination: Location | null = useMemo(() => {
+    if (selectedLocation) return selectedLocation;
+    if (droppedPin) {
+      if (droppedPin.nearestLocation) {
+        return {
+          ...droppedPin.nearestLocation,
+          name: `Pinned Location (Near ${droppedPin.nearestLocation.name})`,
+          position: droppedPin.position,
+        };
+      }
+      return {
+        id: droppedPin.id,
+        name: droppedPin.name,
+        floor: droppedPin.floor,
+        wing: 'C',
+        type: 'other',
+        position: droppedPin.position,
+        description: `Pinned Location on Floor ${droppedPin.floor}`,
+      };
+    }
+    return null;
+  }, [selectedLocation, droppedPin]);
 
   return (
     <View style={[styles.container, isFullscreen && styles.fullscreenContainer]}>
@@ -485,14 +512,16 @@ export function InteractiveMap({
             </Pressable>
           </View>
 
-          {activePinTarget && (
+          {navDestination && (
             <Pressable
               style={styles.navigateBtn}
-              onPress={() => onNavigate(activePinTarget)}
+              onPress={() => onNavigate(navDestination)}
+              accessibilityRole="button"
+              accessibilityLabel={droppedPin ? 'Mark and navigate to pin' : `Navigate to ${navDestination.id}`}
             >
               <Navigation color="#FFFFFF" size={18} />
               <Text style={styles.navigateBtnText}>
-                {droppedPin ? 'Navigate Near Pin' : `Navigate to ${activePinTarget.id}`}
+                {droppedPin ? 'Mark & Navigate to Pin' : `Navigate to ${navDestination.id}`}
               </Text>
               <ArrowRight color="#FFFFFF" size={16} />
             </Pressable>

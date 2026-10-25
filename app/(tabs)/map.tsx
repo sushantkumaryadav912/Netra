@@ -125,7 +125,18 @@ export default function MapScreen() {
   const vY = (MAP_HEIGHT - vHeight) / 2;
 
   const openNavigation = (location: Location) => {
-    router.push({ pathname: '/(tabs)/navigate', params: { destinationId: location.id } });
+    router.push({
+      pathname: '/(tabs)/navigate',
+      params: {
+        destinationId: location.id,
+        autoStart: 'true',
+        destName: location.name,
+        destFloor: String(location.floor),
+        destWing: location.wing,
+        destX: String(location.position.x),
+        destY: String(location.position.y),
+      },
+    });
   };
 
   return (
@@ -313,6 +324,17 @@ export default function MapScreen() {
               SIT {selectedFloor === 0 ? 'Ground Floor' : selectedFloor === 1 ? '1st Floor' : selectedFloor === 2 ? '2nd Floor' : selectedFloor === 3 ? '3rd Floor' : `${selectedFloor}th Floor`}
             </Text>
             <ChevronDown color={colors.primary[600]} size={14} />
+          </Pressable>
+
+          {/* Prominent Full Screen Map Floating Button */}
+          <Pressable
+            style={styles.floatingFullscreenFab}
+            onPress={() => setIsFullscreen(true)}
+            accessibilityRole="button"
+            accessibilityLabel="Open Full Screen Map"
+          >
+            <Maximize2 color="#FFFFFF" size={14} />
+            <Text style={styles.floatingFullscreenFabText}>Full Screen</Text>
           </Pressable>
         </View>
 
@@ -948,6 +970,32 @@ const styles = StyleSheet.create({
   fullscreenHeaderText: {
     ...typography.caption,
     color: colors.primary[700],
+    fontWeight: '700',
+    fontSize: 11,
+  },
+  floatingFullscreenFab: {
+    position: 'absolute',
+    top: spacing[12] + 46,
+    left: spacing[12],
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#2563EB',
+    paddingHorizontal: 13,
+    paddingVertical: 7,
+    borderRadius: radius.full,
+    shadowColor: '#2563EB',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
+    elevation: 6,
+    zIndex: 20,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+  },
+  floatingFullscreenFabText: {
+    ...typography.caption,
+    color: '#FFFFFF',
     fontWeight: '700',
     fontSize: 11,
   },

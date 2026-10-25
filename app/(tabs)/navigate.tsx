@@ -59,7 +59,15 @@ type NavStep = 'search' | 'preview' | 'localize' | 'confirm' | 'navigating' | 'a
 type TrackingState = 'normal' | 'off-route' | 'tracking-lost';
 
 export default function NavigateScreen() {
-  const params = useLocalSearchParams<{ destinationId?: string; autoStart?: string }>();
+  const params = useLocalSearchParams<{
+    destinationId?: string;
+    autoStart?: string;
+    destName?: string;
+    destFloor?: string;
+    destWing?: string;
+    destX?: string;
+    destY?: string;
+  }>();
   const provider = getMapDataProvider();
   const locations = useMemo(() => provider.getLocations(), [provider]);
   const graph = useMemo(() => provider.getGraph(), [provider]);
@@ -102,11 +110,21 @@ export default function NavigateScreen() {
 
   useEffect(() => {
     if (!params.destinationId) return;
-    const destination = provider.getLocationById(params.destinationId);
+    let destination = provider.getLocationById(params.destinationId);
+    if (!destination && params.destX && params.destY) {
+      destination = {
+        id: params.destinationId,
+        name: params.destName || 'Pinned Location',
+        floor: Number(params.destFloor) || 4,
+        wing: params.destWing || 'C',
+        type: 'other',
+        position: { x: Number(params.destX), y: Number(params.destY) },
+      };
+    }
     if (destination) {
       selectDestination(destination, undefined, params.autoStart === 'true');
     }
-  }, [params.destinationId, params.autoStart]);
+  }, [params.destinationId, params.autoStart, params.destX, params.destY]);
 
   useEffect(() => {
     if (step !== 'navigating' || immersive || trackingState !== 'normal') return;
@@ -148,13 +166,32 @@ export default function NavigateScreen() {
           destination.name.toLowerCase().includes(node.label?.toLowerCase() || '')
       );
     }
+    if (!destinationNode && destination.position) {
+      // Find nearest walkable node on the same floor for pinned location
+      let nearestNode = null;
+      let minDistance = Infinity;
+      for (const node of graph.nodes) {
+        if (node.floor !== destination.floor) continue;
+        const dist = Math.hypot(node.position.x - destination.position.x, node.position.y - destination.position.y);
+        if (dist < minDistance) {
+          minDistance = dist;
+          nearestNode = node;
+        }
+      }
+      if (nearestNode) {
+        destinationNode = nearestNode;
+      }
+    }
     if (!destinationNode && destination.type) {
       destinationNode =
         graph.nodes.find((node) => node.type === destination.type && node.floor === destination.floor) ||
         graph.nodes.find((node) => node.type === destination.type);
     }
     if (!destinationNode) {
-      destinationNode = graph.nodes.find((node) => node.type !== 'corridor' && node.type !== 'junction') || graph.nodes[0];
+      destinationNode =
+        graph.nodes.find((node) => node.floor === destination.floor && node.type !== 'corridor' && node.type !== 'junction') ||
+        graph.nodes.find((node) => node.floor === destination.floor) ||
+        graph.nodes[0];
     }
     if (!startNode || !destinationNode) return;
 
