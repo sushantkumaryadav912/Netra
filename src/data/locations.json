@@ -55,50 +55,6 @@
     }
   },
   {
-    "id": "G01",
-    "name": "Classroom G01",
-    "type": "classroom",
-    "floor": 0,
-    "wing": "C",
-    "position": {
-      "x": 15,
-      "y": 26
-    }
-  },
-  {
-    "id": "G02",
-    "name": "Classroom G02",
-    "type": "classroom",
-    "floor": 0,
-    "wing": "C",
-    "position": {
-      "x": 25,
-      "y": 26
-    }
-  },
-  {
-    "id": "G03",
-    "name": "Classroom G03",
-    "type": "classroom",
-    "floor": 0,
-    "wing": "C",
-    "position": {
-      "x": 35,
-      "y": 26
-    }
-  },
-  {
-    "id": "G04",
-    "name": "Classroom G04",
-    "type": "classroom",
-    "floor": 0,
-    "wing": "C",
-    "position": {
-      "x": 42.5,
-      "y": 26
-    }
-  },
-  {
     "id": "BASIC-ENG-LAB",
     "name": "Basic Engineering Workshop",
     "type": "lab",
