@@ -11,13 +11,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
 const firebaseConfig = {
-  apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY || 'AIzaSyDemoKeyForDevelopmentOnly1234',
-  authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN || 'netra-app.firebaseapp.com',
-  projectId: process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID || 'netra-app',
-  storageBucket: process.env.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET || 'netra-app.appspot.com',
-  messagingSenderId: process.env.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || '123456789012',
-  appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID || '1:123456789012:web:abcdef1234567890',
-  measurementId: process.env.EXPO_PUBLIC_FIREBASE_MEASUREMENT_ID,
+  apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY || 'AIzaSyDxrAt2oqS9Hg8wx3Yp4c0z_29ZWxiTG80',
+  authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN || 'netra-41f32.firebaseapp.com',
+  projectId: process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID || 'netra-41f32',
+  storageBucket: process.env.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET || 'netra-41f32.firebasestorage.app',
+  messagingSenderId: process.env.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || '651002232757',
+  appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID || '1:651002232757:web:1915277d48a78a2bada3fc',
+  measurementId: process.env.EXPO_PUBLIC_FIREBASE_MEASUREMENT_ID || 'G-7FKJE5LLSY',
 };
 
 let app: FirebaseApp;
@@ -48,9 +48,7 @@ try {
   }
 } catch (error) {
   console.warn('Firebase initialization warning:', error);
-  // Fallback to safely prevent top-level module crash during Metro bundling/development
-  app = (getApps()[0] ||
-    initializeApp({ ...firebaseConfig, apiKey: 'AIzaSyDemoKeyForDevelopmentOnly1234' })) as FirebaseApp;
+  app = (getApps()[0] || initializeApp(firebaseConfig)) as FirebaseApp;
   try {
     auth = getAuth(app);
   } catch {
