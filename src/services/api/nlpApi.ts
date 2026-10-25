@@ -69,13 +69,22 @@ export const nlpApi = {
    * Primary Argus NLP Query Contract
    * Orchestrates intent detection, NER, semantic search, A* navigation, and NLG explanation.
    */
-  async query(payload: NLPQueryPayload): Promise<NLPQueryResponse> {
+  async query(
+    payload: NLPQueryPayload,
+    options?: { timeoutMs?: number; signal?: AbortSignal; retries?: number }
+  ): Promise<NLPQueryResponse> {
     try {
       return await apiRequest<NLPQueryResponse>('/nlp/query', {
         method: 'POST',
         body: JSON.stringify(payload),
+        timeoutMs: options?.timeoutMs ?? 7000,
+        signal: options?.signal,
+        retries: options?.retries ?? 0,
       });
-    } catch (err) {
+    } catch (err: any) {
+      if (err?.code === 'ABORT_ERROR') {
+        throw err;
+      }
       console.warn('[Argus NLP] Remote API query failed, generating local fallback:', err);
       const q = payload.query.toLowerCase().trim();
       const isWashroom = /\b(washroom|washrooms|toilet|toilets|loo|restroom|bathroom)\b/i.test(q);

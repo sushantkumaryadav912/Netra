@@ -41,6 +41,10 @@ export default function RootLayout() {
 
   useEffect(() => {
     const unsubscribe = initAuth();
+    // Non-blocking background health check to pre-warm Render backend if idle
+    import('@/src/services/api/mapApi')
+      .then(({ mapApi }) => mapApi.getHealth().catch(() => {}))
+      .catch(() => {});
     return () => unsubscribe();
   }, [initAuth]);
 

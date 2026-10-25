@@ -527,24 +527,32 @@ function SearchStep({
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [nlpResponse, setNlpResponse] = useState<any | null>(null);
 
-  // Dynamic Argus NLP query in navigation search
+  // Dynamic Argus NLP query in navigation search with cancellation
   useEffect(() => {
     if (query.trim().length < 2) {
       setNlpResponse(null);
       return;
     }
+    const abortController = new AbortController();
     const timer = setTimeout(async () => {
       try {
         const { nlpApi } = await import('@/src/services/api/nlpApi');
-        const res = await nlpApi.query({ query: query.trim(), current_floor: 4 });
+        const res = await nlpApi.query(
+          { query: query.trim(), current_floor: 4 },
+          { signal: abortController.signal, timeoutMs: 5000, retries: 0 }
+        );
         if (res && (res.destination || res.response_text)) {
           setNlpResponse(res);
         }
-      } catch (e) {
+      } catch (e: any) {
+        if (e?.code === 'ABORT_ERROR') return;
         // quiet fallback
       }
-    }, 250);
-    return () => clearTimeout(timer);
+    }, 280);
+    return () => {
+      clearTimeout(timer);
+      abortController.abort();
+    };
   }, [query]);
 
   const categories = [
@@ -2073,9 +2081,8 @@ function ArPreview({
             style={StyleSheet.absoluteFill}
             facing="back"
             onCameraReady={() => setCameraReady(true)}
-          >
-            {renderArHud()}
-          </CameraView>
+          />
+          {renderArHud()}
           {!cameraReady && <ArSkeletonOverlay />}
         </View>
       ) : (
