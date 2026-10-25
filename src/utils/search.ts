@@ -163,14 +163,13 @@ export function searchLocations(
       maxScore = Math.max(maxScore, 85);
     }
 
-    // Floor matching bonus & penalty
+    // Strict Floor Filtering if user explicitly requested a floor (e.g. "at 4th floor")
     if (maxScore > 0) {
       if (targetFloor !== null) {
-        if (location.floor === targetFloor) {
-          maxScore += 75; // Heavy priority to the specifically requested floor
-        } else {
-          maxScore = Math.max(10, maxScore - 40); // Penalize other floors
+        if (location.floor !== targetFloor) {
+          continue; // Skip locations on other floors completely!
         }
+        maxScore += 75; // Direct floor match
       } else if (location.floor === currentFloor) {
         maxScore += 25; // Default preference to the user's current floor
       }
