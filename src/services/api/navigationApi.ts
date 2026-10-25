@@ -63,23 +63,7 @@ export const navigationApi = {
       body: JSON.stringify(payload),
     });
 
-    const formattedWaypoints: RouteWaypoint[] = data.waypoints.map((wp, idx) => ({
-      nodeId: wp.nodeId || wp.node_id || `wp-${idx}`,
-      label: wp.label || `Waypoint ${idx + 1}`,
-      position: wp.position,
-    }));
-
-    const formattedInstructions: string[] = data.instructions.map((item) => {
-      if (typeof item === 'string') return item;
-      return item.instruction || 'Continue navigation';
-    });
-
-    const formattedRoute: Route = {
-      distance: Math.round(data.distance_m || 0),
-      estimatedTime: Math.round(data.estimated_time_s || Math.ceil((data.distance_m || 0) / 1.2)),
-      waypoints: formattedWaypoints,
-      instructions: formattedInstructions,
-    };
+    const formattedRoute = formatBackendRoute(data);
 
     return {
       rawResponse: data,
@@ -87,3 +71,23 @@ export const navigationApi = {
     };
   },
 };
+
+export function formatBackendRoute(data: BackendRouteResponse): Route {
+  const formattedWaypoints: RouteWaypoint[] = (data.waypoints || []).map((wp, idx) => ({
+    nodeId: wp.nodeId || wp.node_id || `wp-${idx}`,
+    label: wp.label || `Waypoint ${idx + 1}`,
+    position: wp.position,
+  }));
+
+  const formattedInstructions: string[] = (data.instructions || []).map((item) => {
+    if (typeof item === 'string') return item;
+    return item.instruction || 'Continue navigation';
+  });
+
+  return {
+    distance: Math.round(data.distance_m || 0),
+    estimatedTime: Math.round(data.estimated_time_s || Math.ceil((data.distance_m || 0) / 1.2)),
+    waypoints: formattedWaypoints,
+    instructions: formattedInstructions,
+  };
+}

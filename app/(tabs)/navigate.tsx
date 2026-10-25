@@ -44,14 +44,14 @@ import { formatLocationSubtitle, getLocationTypeLabel, searchLocations } from '@
 import { useHistoryStore } from '@/src/store/historyStore';
 import { useNavigationStore } from '@/src/store/navigationStore';
 import { colors, radius, spacing, typography } from '@/src/theme';
-import { navigationApi, localizationApi } from '@/src/services/api';
+import { navigationApi, localizationApi, formatBackendRoute } from '@/src/services/api';
 import type { Location, Route } from '@/src/types';
 
 type NavStep = 'search' | 'preview' | 'localize' | 'confirm' | 'navigating' | 'arrived';
 type TrackingState = 'normal' | 'off-route' | 'tracking-lost';
 
 export default function NavigateScreen() {
-  const params = useLocalSearchParams<{ destinationId?: string }>();
+  const params = useLocalSearchParams<{ destinationId?: string; autoStart?: string }>();
   const provider = getMapDataProvider();
   const locations = useMemo(() => provider.getLocations(), [provider]);
   const graph = useMemo(() => provider.getGraph(), [provider]);
@@ -83,8 +83,10 @@ export default function NavigateScreen() {
   useEffect(() => {
     if (!params.destinationId) return;
     const destination = provider.getLocationById(params.destinationId);
-    if (destination) selectDestination(destination);
-  }, [params.destinationId]);
+    if (destination) {
+      selectDestination(destination, undefined, params.autoStart === 'true');
+    }
+  }, [params.destinationId, params.autoStart]);
 
   useEffect(() => {
     if (step !== 'navigating' || immersive || trackingState !== 'normal') return;
@@ -94,7 +96,12 @@ export default function NavigateScreen() {
     return () => clearInterval(timer);
   }, [immersive, step, trackingState]);
 
-  const selectDestination = async (destination: Location, startLandmarkId?: string) => {
+  const selectDestination = async (
+    destination: Location,
+    startLandmarkId?: string,
+    autoStart: boolean = false,
+    precomputedRoute?: Route
+  ) => {
     let startNode = startLandmarkId
       ? graph.nodes.find((node) => node.locationId === startLandmarkId || node.id === startLandmarkId)
       : null;
@@ -114,6 +121,19 @@ export default function NavigateScreen() {
     setQuery('');
     setProgress(0.08);
 
+    if (precomputedRoute && precomputedRoute.waypoints && precomputedRoute.waypoints.length > 0) {
+      setRoute(precomputedRoute);
+      setLocalRoute(precomputedRoute);
+      if (autoStart) {
+        startNavigation();
+        setStep('navigating');
+        setTrackingState('normal');
+      } else {
+        setStep('preview');
+      }
+      return;
+    }
+
     // Dynamic backend navigation calculation
     try {
       const startLocId = startNode.locationId || startNode.id;
@@ -121,7 +141,13 @@ export default function NavigateScreen() {
       if (formattedRoute && formattedRoute.waypoints.length > 0) {
         setRoute(formattedRoute);
         setLocalRoute(formattedRoute);
-        setStep('preview');
+        if (autoStart) {
+          startNavigation();
+          setStep('navigating');
+          setTrackingState('normal');
+        } else {
+          setStep('preview');
+        }
         return;
       }
     } catch (err) {
@@ -133,7 +159,13 @@ export default function NavigateScreen() {
     if (!nextRoute) return;
     setRoute(nextRoute);
     setLocalRoute(nextRoute);
-    setStep('preview');
+    if (autoStart) {
+      startNavigation();
+      setStep('navigating');
+      setTrackingState('normal');
+    } else {
+      setStep('preview');
+    }
   };
 
   const handleConfirmLocation = () => {
@@ -223,6 +255,7 @@ export default function NavigateScreen() {
           results={searchResults}
           popular={popular}
           onSelect={selectDestination}
+          onNavigateNow={(loc, precomputed) => selectDestination(loc, undefined, true, precomputed)}
           onScan={() => setStep('localize')}
         />
       )}
@@ -230,7 +263,15 @@ export default function NavigateScreen() {
         selectedDestination && route ? (
           <PreviewStep destination={selectedDestination} route={route} onBack={finishNavigation} onStart={beginNavigation} onScan={() => setStep('localize')} />
         ) : (
-          <SearchStep query={query} setQuery={setQuery} results={searchResults} popular={popular} onSelect={selectDestination} onScan={() => setStep('localize')} />
+          <SearchStep
+            query={query}
+            setQuery={setQuery}
+            results={searchResults}
+            popular={popular}
+            onSelect={selectDestination}
+            onNavigateNow={(loc, precomputed) => selectDestination(loc, undefined, true, precomputed)}
+            onScan={() => setStep('localize')}
+          />
         )
       )}
       {step === 'localize' && <LocalizeStep isScanning={isScanning} onScan={scanLocation} onSkip={handleSkipLocalize} />}
@@ -250,7 +291,15 @@ export default function NavigateScreen() {
             onCancel={() => setShowCancel(true)}
           />
         ) : (
-          <SearchStep query={query} setQuery={setQuery} results={searchResults} popular={popular} onSelect={selectDestination} onScan={() => setStep('localize')} />
+          <SearchStep
+            query={query}
+            setQuery={setQuery}
+            results={searchResults}
+            popular={popular}
+            onSelect={selectDestination}
+            onNavigateNow={(loc, precomputed) => selectDestination(loc, undefined, true, precomputed)}
+            onScan={() => setStep('localize')}
+          />
         )
       )}
       {step === 'arrived' && selectedDestination && <ArrivalStep destination={selectedDestination} onDone={finishNavigation} />}
@@ -310,6 +359,7 @@ function SearchStep({
   results,
   popular,
   onSelect,
+  onNavigateNow,
   onScan,
 }: {
   query: string;
@@ -317,6 +367,7 @@ function SearchStep({
   results: ReturnType<typeof searchLocations>;
   popular: Location[];
   onSelect: (location: Location) => void;
+  onNavigateNow: (location: Location, precomputedRoute?: Route) => void;
   onScan: () => void;
 }) {
   const provider = getMapDataProvider();
@@ -328,21 +379,21 @@ function SearchStep({
 
   // Dynamic Argus NLP query in navigation search
   useEffect(() => {
-    if (query.trim().length < 3) {
+    if (query.trim().length < 2) {
       setNlpResponse(null);
       return;
     }
     const timer = setTimeout(async () => {
       try {
         const { nlpApi } = await import('@/src/services/api/nlpApi');
-        const res = await nlpApi.query({ query: query.trim() });
+        const res = await nlpApi.query({ query: query.trim(), current_floor: 4 });
         if (res && (res.destination || res.response_text)) {
           setNlpResponse(res);
         }
       } catch (e) {
         // quiet fallback
       }
-    }, 300);
+    }, 250);
     return () => clearTimeout(timer);
   }, [query]);
 
@@ -384,7 +435,7 @@ function SearchStep({
           placeholderTextColor={colors.textTertiary}
           style={styles.searchInput}
           returnKeyType="search"
-          onSubmitEditing={() => {
+          onSubmitEditing={async () => {
             if (nlpResponse?.destination) {
               const loc = provider.getLocationById(nlpResponse.destination.id) || {
                 id: nlpResponse.destination.id,
@@ -393,9 +444,32 @@ function SearchStep({
                 wing: nlpResponse.destination.wing ?? 'C',
                 type: 'classroom',
               };
-              onSelect(loc as Location);
-            } else if (filteredResults.length > 0) {
-              onSelect(filteredResults[0].location);
+              const precomputed = nlpResponse.route ? formatBackendRoute(nlpResponse.route) : undefined;
+              onNavigateNow(loc as Location, precomputed);
+              return;
+            }
+            if (query.trim().length >= 2) {
+              try {
+                const { nlpApi } = await import('@/src/services/api/nlpApi');
+                const res = await nlpApi.query({ query: query.trim(), current_floor: 4 });
+                if (res?.destination) {
+                  const loc = provider.getLocationById(res.destination.id) || {
+                    id: res.destination.id,
+                    name: res.destination.name,
+                    floor: res.destination.floor ?? 4,
+                    wing: res.destination.wing ?? 'C',
+                    type: 'classroom',
+                  };
+                  const precomputed = res.route ? formatBackendRoute(res.route) : undefined;
+                  onNavigateNow(loc as Location, precomputed);
+                  return;
+                }
+              } catch {
+                // quiet fallback
+              }
+            }
+            if (filteredResults.length > 0) {
+              onNavigateNow(filteredResults[0].location);
             }
           }}
         />
@@ -450,12 +524,13 @@ function SearchStep({
                   wing: nlpResponse.destination!.wing ?? 'C',
                   type: 'classroom',
                 };
-                onSelect(loc as Location);
+                const precomputed = nlpResponse.route ? formatBackendRoute(nlpResponse.route) : undefined;
+                onNavigateNow(loc as Location, precomputed);
               }}
             >
               <Navigation color="#FFFFFF" size={14} />
               <Text style={styles.navArgusAiBtnText}>
-                Navigate to {nlpResponse.destination.name}
+                Start AR Navigation to {nlpResponse.destination.name}
               </Text>
               <ChevronRight color="#FFFFFF" size={16} />
             </Pressable>
@@ -475,7 +550,7 @@ function SearchStep({
                       wing: cand.destination.wing ?? 'C',
                       type: 'classroom',
                     };
-                    onSelect(loc as Location);
+                    onNavigateNow(loc as Location);
                   }}
                 >
                   <MapPin size={12} color="#4F46E5" />

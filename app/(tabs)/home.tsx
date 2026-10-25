@@ -171,9 +171,13 @@ export default function HomeScreen() {
   const greeting = getGreeting();
   const firstName = user?.name?.split(' ')[0] || 'there';
 
-  const handleSelectLocation = (location: Location) => {
+  const handleSelectLocation = (location: Location, autoStart: boolean = true) => {
     setSearchQuery('');
-    router.navigate({ pathname: '/(tabs)/navigate', params: { destinationId: location.id } });
+    setNlpResponse(null);
+    router.navigate({
+      pathname: '/(tabs)/navigate',
+      params: { destinationId: location.id, autoStart: autoStart ? 'true' : 'false' },
+    });
   };
 
   return (
@@ -227,7 +231,7 @@ export default function HomeScreen() {
               placeholderTextColor={colors.textTertiary}
               style={styles.searchInput}
               returnKeyType="search"
-              onSubmitEditing={() => {
+              onSubmitEditing={async () => {
                 if (nlpResponse?.destination) {
                   const loc = provider.getLocationById(nlpResponse.destination.id) || {
                     id: nlpResponse.destination.id,
@@ -236,9 +240,30 @@ export default function HomeScreen() {
                     wing: nlpResponse.destination.wing ?? 'C',
                     type: 'classroom',
                   };
-                  handleSelectLocation(loc as Location);
-                } else if (searchResults.length > 0) {
-                  handleSelectLocation(searchResults[0].location);
+                  handleSelectLocation(loc as Location, true);
+                  return;
+                }
+                if (searchQuery.trim().length >= 2) {
+                  try {
+                    const { nlpApi } = await import('@/src/services/api/nlpApi');
+                    const res = await nlpApi.query({ query: searchQuery.trim(), current_floor: 4 });
+                    if (res?.destination) {
+                      const loc = provider.getLocationById(res.destination.id) || {
+                        id: res.destination.id,
+                        name: res.destination.name,
+                        floor: res.destination.floor ?? 4,
+                        wing: res.destination.wing ?? 'C',
+                        type: 'classroom',
+                      };
+                      handleSelectLocation(loc as Location, true);
+                      return;
+                    }
+                  } catch {
+                    // quiet fallback
+                  }
+                }
+                if (searchResults.length > 0) {
+                  handleSelectLocation(searchResults[0].location, true);
                 }
               }}
             />
@@ -278,12 +303,12 @@ export default function HomeScreen() {
                           wing: nlpResponse.destination.wing ?? 'C',
                           type: 'classroom',
                         };
-                        handleSelectLocation(loc as Location);
+                        handleSelectLocation(loc as Location, true);
                       }}
                     >
                       <Navigation color="#FFFFFF" size={13} />
                       <Text style={styles.argusAiActionBtnText}>
-                        Navigate to {nlpResponse.destination.name}
+                        Start AR Navigation to {nlpResponse.destination.name}
                       </Text>
                       <ChevronRight color="#FFFFFF" size={15} />
                     </Pressable>
@@ -303,7 +328,7 @@ export default function HomeScreen() {
                               wing: cand.destination.wing ?? 'C',
                               type: 'classroom',
                             };
-                            handleSelectLocation(loc as Location);
+                            handleSelectLocation(loc as Location, true);
                           }}
                         >
                           <MapPin size={12} color="#4F46E5" />
