@@ -1620,7 +1620,11 @@
     "description": "Block-A, Floor 4",
     "keywords": [
       "girls washroom",
-      "ladies washroom"
+      "ladies washroom",
+      "washroom",
+      "restroom",
+      "toilet",
+      "washroom block a"
     ]
   },
   {
@@ -1636,7 +1640,11 @@
     "description": "Block-A, Floor 4",
     "keywords": [
       "boys washroom",
-      "gents washroom"
+      "gents washroom",
+      "washroom",
+      "restroom",
+      "toilet",
+      "washroom block a"
     ]
   },
   {
@@ -1653,7 +1661,8 @@
     "keywords": [
       "drinking water",
       "water cooler",
-      "water block d"
+      "water block d",
+      "water"
     ]
   },
   {
@@ -1668,7 +1677,11 @@
     },
     "description": "Block-D, Floor 4",
     "keywords": [
-      "girls washroom block d"
+      "girls washroom block d",
+      "washroom",
+      "restroom",
+      "toilet",
+      "washroom block d"
     ]
   },
   {
@@ -1683,7 +1696,11 @@
     },
     "description": "Block-D, Floor 4",
     "keywords": [
-      "boys washroom block d"
+      "boys washroom block d",
+      "washroom",
+      "restroom",
+      "toilet",
+      "washroom block d"
     ]
   },
   {

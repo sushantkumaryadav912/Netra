@@ -114,7 +114,23 @@ export default function NavigateScreen() {
       startNode = graph.nodes.find((node) => node.type === 'entrance' && node.floor === destination.floor) || graph.nodes[0];
     }
 
-    const destinationNode = graph.nodes.find((node) => node.locationId === destination.id);
+    let destinationNode = graph.nodes.find((node) => node.locationId === destination.id || node.id === destination.id);
+    if (!destinationNode && destination.name) {
+      destinationNode = graph.nodes.find(
+        (node) =>
+          node.label?.toLowerCase() === destination.name.toLowerCase() ||
+          node.label?.toLowerCase().includes(destination.name.toLowerCase()) ||
+          destination.name.toLowerCase().includes(node.label?.toLowerCase() || '')
+      );
+    }
+    if (!destinationNode && destination.type) {
+      destinationNode =
+        graph.nodes.find((node) => node.type === destination.type && node.floor === destination.floor) ||
+        graph.nodes.find((node) => node.type === destination.type);
+    }
+    if (!destinationNode) {
+      destinationNode = graph.nodes.find((node) => node.type !== 'corridor' && node.type !== 'junction') || graph.nodes[0];
+    }
     if (!startNode || !destinationNode) return;
 
     setDestination(destination);
