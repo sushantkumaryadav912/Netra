@@ -37,7 +37,7 @@ import {
   Utensils,
   X,
 } from 'lucide-react-native';
-import { Badge, Button, Card, IconButton } from '@/src/components/ui';
+import { Badge, Button, Card, IconButton, ArSkeletonOverlay } from '@/src/components/ui';
 import { getMapDataProvider } from '@/src/data/MapDataProvider';
 import { findRoute } from '@/src/utils/astar';
 import { formatLocationSubtitle, getLocationTypeLabel, searchLocations } from '@/src/utils/search';
@@ -1116,8 +1116,19 @@ function ImmersiveNavigation({
   );
 }
 
-function ArPreview({ route, progress, destination, compact = false }: { route: Route; progress: number; destination: Location; compact?: boolean }) {
+function ArPreview({
+  route,
+  progress,
+  destination,
+  compact = false,
+}: {
+  route: Route;
+  progress: number;
+  destination: Location;
+  compact?: boolean;
+}) {
   const [permission, requestPermission] = useCameraPermissions();
+  const [cameraReady, setCameraReady] = useState(false);
 
   useEffect(() => {
     if (!compact && permission && !permission.granted) {
@@ -1125,26 +1136,147 @@ function ArPreview({ route, progress, destination, compact = false }: { route: R
     }
   }, [compact, permission]);
 
+  // Determine corridor curve/turn direction from waypoints and upcoming turn instructions
+  const currentWaypointIndex = Math.min(
+    route.waypoints.length - 1,
+    Math.floor(progress * route.waypoints.length)
+  );
+
+  const curvature = useMemo(() => {
+    // 1. Check current/next turn instruction
+    const nextInstruction = route.instructions?.find((inst, idx) => {
+      return idx >= Math.floor(progress * (route.instructions.length || 1));
+    });
+
+    const currentInstType = (nextInstruction || '').toLowerCase();
+    if (currentInstType.includes('turn_left') || currentInstType.includes('left')) {
+      return -0.85; // Curving Left
+    }
+    if (currentInstType.includes('turn_right') || currentInstType.includes('right')) {
+      return 0.85; // Curving Right
+    }
+
+    // 2. Geometric curvature from 3 adjacent waypoints in route graph
+    if (route.waypoints && route.waypoints.length >= 3) {
+      const idx = currentWaypointIndex;
+      const p0 = route.waypoints[Math.max(0, idx - 1)]?.position || route.waypoints[0].position;
+      const p1 = route.waypoints[idx]?.position || route.waypoints[1].position;
+      const p2 = route.waypoints[Math.min(route.waypoints.length - 1, idx + 1)]?.position || route.waypoints[route.waypoints.length - 1].position;
+
+      if (p0 && p1 && p2) {
+        const dx1 = p1.x - p0.x;
+        const dy1 = p1.y - p0.y;
+        const dx2 = p2.x - p1.x;
+        const dy2 = p2.y - p1.y;
+        const cross = dx1 * dy2 - dy1 * dx2;
+        const dot = dx1 * dx2 + dy1 * dy2;
+        const angleDeg = Math.atan2(cross, dot) * (180 / Math.PI);
+        if (angleDeg < -18) return -0.75;
+        if (angleDeg > 18) return 0.75;
+      }
+    }
+
+    return 0; // Straight corridor
+  }, [route, progress, currentWaypointIndex]);
+
+  // Calculate curve point & tangent heading angle at parameter t on quadratic Bézier
+  const getCurveSample = (t: number) => {
+    const p0x = 200;
+    const p0y = 780;
+    const p1x = 200 + curvature * 130;
+    const p1y = 570;
+    const p2x = 200 + curvature * 155;
+    const p2y = 410;
+
+    const x = (1 - t) * (1 - t) * p0x + 2 * (1 - t) * t * p1x + t * t * p2x;
+    const y = (1 - t) * (1 - t) * p0y + 2 * (1 - t) * t * p1y + t * t * p2y;
+
+    const dx = 2 * (1 - t) * (p1x - p0x) + 2 * t * (p2x - p1x);
+    const dy = 2 * (1 - t) * (p1y - p0y) + 2 * t * (p2y - p1y);
+    const angle = Math.atan2(dx, -dy) * (180 / Math.PI);
+
+    return { x, y, angle };
+  };
+
+  const arrowNear = getCurveSample(0.22);
+  const arrowMid = getCurveSample(0.52);
+  const arrowFar = getCurveSample(0.82);
+
+  // Horizon ribbon anchors
+  const horizonCenterX = 200 + curvature * 155;
+  const horizonHalfWidth = 36;
+  const horizonLeft = horizonCenterX - horizonHalfWidth;
+  const horizonRight = horizonCenterX + horizonHalfWidth;
+  const midCtrlX = 200 + curvature * 130;
+
+  const ribbonOuterPath = `M 15 780 Q ${midCtrlX - 70} 570 ${horizonLeft} 410 L ${horizonRight} 410 Q ${midCtrlX + 70} 570 385 780 Z`;
+  const ribbonInnerPath = `M 32 780 Q ${midCtrlX - 54} 570 ${horizonLeft + 9} 412 L ${horizonRight - 9} 412 Q ${midCtrlX + 54} 570 368 780 Z`;
+
   const renderArHud = () => (
     <View style={StyleSheet.absoluteFill}>
       <Svg style={StyleSheet.absoluteFill} viewBox="0 0 400 800" preserveAspectRatio="none">
-        {/* Bold 3D Blue Perspective Pathway Ribbon extending down the hallway floor */}
-        <Polygon points="10,780 390,780 235,420 165,420" fill="#1E64B0" opacity={0.96} />
-        <Polygon points="20,780 380,780 232,422 168,422" fill="#2563EB" opacity={0.65} />
+        <Defs>
+          <LinearGradient id="pathGradient" x1="0%" y1="100%" x2="0%" y2="0%">
+            <Stop offset="0%" stopColor="#1E40AF" stopOpacity="0.95" />
+            <Stop offset="60%" stopColor="#2563EB" stopOpacity="0.88" />
+            <Stop offset="100%" stopColor="#38BDF8" stopOpacity="0.75" />
+          </LinearGradient>
+          <LinearGradient id="innerGlow" x1="0%" y1="100%" x2="0%" y2="0%">
+            <Stop offset="0%" stopColor="#60A5FA" stopOpacity="0.8" />
+            <Stop offset="100%" stopColor="#93C5FD" stopOpacity="0.4" />
+          </LinearGradient>
+        </Defs>
 
-        {/* White Sequential Directional Arrows pointing straight forward */}
-        {/* Arrow 1 (Bottom / Nearest - Largest) */}
-        <Path d="M 200 660 L 224 692 H 212 V 724 H 188 V 692 H 176 Z" fill="#FFFFFF" />
-        {/* Arrow 2 (Middle) */}
-        <Path d="M 200 535 L 216 560 H 208 V 584 H 192 V 560 H 184 Z" fill="#FFFFFF" />
-        {/* Arrow 3 (Horizon / Furthest - Smallest) */}
-        <Path d="M 200 435 L 209 452 H 204 V 468 H 196 V 452 H 191 Z" fill="#FFFFFF" />
+        {/* 3D Perspective Pathway Ribbon Bending along the Corridor Floor */}
+        <Path d={ribbonOuterPath} fill="url(#pathGradient)" opacity={0.94} />
+        <Path d={ribbonInnerPath} fill="url(#innerGlow)" opacity={0.65} />
 
-        {/* Floating Target Horizon Line & Destination Door Badge */}
-        <Line x1="140" y1="410" x2="260" y2="410" stroke="#FFFFFF" strokeWidth="2" strokeDasharray="4,4" />
-        <Rect x="120" y="365" width="160" height="34" rx="17" fill="#1C3D70" stroke="#FFFFFF" strokeWidth="1.5" />
-        <SvgText x="200" y="387" fill="#FFFFFF" fontSize="13" fontWeight="800" textAnchor="middle">
-          {destination.id} Door
+        {/* Sequential Directional Arrows Bending along the Curve Tangent */}
+        {/* Arrow 1 (Nearest - Largest) */}
+        <G transform={`translate(${arrowNear.x}, ${arrowNear.y}) rotate(${arrowNear.angle}) scale(1.0)`}>
+          <Path d="M 0 -24 L 26 12 H 13 V 34 H -13 V 12 H -26 Z" fill="#FFFFFF" opacity={0.98} />
+          <Path d="M 0 -22 L 22 10 H 11 V 30 H -11 V 10 H -22 Z" fill="#F8FAFC" />
+        </G>
+
+        {/* Arrow 2 (Middle - Bending with Corrdor) */}
+        <G transform={`translate(${arrowMid.x}, ${arrowMid.y}) rotate(${arrowMid.angle}) scale(0.78)`}>
+          <Path d="M 0 -24 L 26 12 H 13 V 34 H -13 V 12 H -26 Z" fill="#FFFFFF" opacity={0.95} />
+        </G>
+
+        {/* Arrow 3 (Horizon / Furthest - Angled into destination hallway) */}
+        <G transform={`translate(${arrowFar.x}, ${arrowFar.y}) rotate(${arrowFar.angle}) scale(0.58)`}>
+          <Path d="M 0 -24 L 26 12 H 13 V 34 H -13 V 12 H -26 Z" fill="#FFFFFF" opacity={0.9} />
+        </G>
+
+        {/* Floating Target Horizon Line & Destination Door Badge following curve end */}
+        <Line
+          x1={horizonCenterX - 50}
+          y1={400}
+          x2={horizonCenterX + 50}
+          y2={400}
+          stroke="#FFFFFF"
+          strokeWidth="2"
+          strokeDasharray="4,4"
+        />
+        <Rect
+          x={horizonCenterX - 75}
+          y={355}
+          width={150}
+          height={34}
+          rx={17}
+          fill="#0F172A"
+          stroke="#38BDF8"
+          strokeWidth="1.5"
+        />
+        <SvgText
+          x={horizonCenterX}
+          y={377}
+          fill="#FFFFFF"
+          fontSize="12"
+          fontWeight="800"
+          textAnchor="middle"
+        >
+          {curvature < -0.3 ? `← ${destination.id} Wing` : curvature > 0.3 ? `${destination.id} Wing →` : `${destination.id} Door`}
         </SvgText>
       </Svg>
     </View>
@@ -1153,12 +1285,20 @@ function ArPreview({ route, progress, destination, compact = false }: { route: R
   return (
     <View style={[styles.arCanvas, compact && styles.arCanvasCompact]}>
       {permission?.granted ? (
-        <CameraView style={StyleSheet.absoluteFill} facing="back">
-          {renderArHud()}
-        </CameraView>
+        <View style={StyleSheet.absoluteFill}>
+          <CameraView
+            style={StyleSheet.absoluteFill}
+            facing="back"
+            onCameraReady={() => setCameraReady(true)}
+          >
+            {renderArHud()}
+          </CameraView>
+          {!cameraReady && <ArSkeletonOverlay />}
+        </View>
       ) : (
         <Pressable onPress={() => requestPermission()} style={StyleSheet.absoluteFill}>
           {renderArHud()}
+          <ArSkeletonOverlay />
         </Pressable>
       )}
     </View>

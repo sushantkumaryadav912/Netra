@@ -17,6 +17,7 @@ import {
 import { useFrameworkReady } from '@/hooks/useFrameworkReady';
 import { useAuthStore } from '@/src/store/authStore';
 import { useOnboardingStore } from '@/src/store/onboardingStore';
+import { AppSkeletonScreen } from '@/src/components/ui';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -70,7 +71,12 @@ export default function RootLayout() {
   }
 
   if (isInitializing) {
-    return null;
+    return (
+      <SafeAreaProvider>
+        <AppSkeletonScreen />
+        <StatusBar style="dark" animated />
+      </SafeAreaProvider>
+    );
   }
 
   return (

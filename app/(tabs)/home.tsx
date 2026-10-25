@@ -213,23 +213,6 @@ export default function HomeScreen() {
             >
               <ScanLine color={colors.primary[600]} size={20} />
             </Pressable>
-
-            <Pressable
-              style={({ pressed }) => [styles.avatar, pressed && { opacity: 0.8 }]}
-              onPress={() => router.navigate('/(tabs)/profile')}
-              accessibilityRole="button"
-              accessibilityLabel="Open Profile"
-            >
-              {user?.photoURL && !avatarLoadError ? (
-                <RNImage
-                  source={{ uri: normalizeImageUrl(user.photoURL) }}
-                  style={styles.avatarImg}
-                  onError={() => setAvatarLoadError(true)}
-                />
-              ) : (
-                <Text style={styles.avatarText}>{firstName.charAt(0).toUpperCase()}</Text>
-              )}
-            </Pressable>
           </View>
         </View>
 
