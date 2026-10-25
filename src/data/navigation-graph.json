@@ -1,246 +1,3291 @@
 {
   "nodes": [
-    { "id": "N_0_1", "position": { "x": 30, "y": 2 }, "floor": 0, "type": "entrance", "locationId": "MAIN-ENT", "label": "Main Entrance" },
-    { "id": "N_0_2", "position": { "x": 12, "y": 5 }, "floor": 0, "type": "lift", "locationId": "LIFT-0F", "label": "Lift Ground Floor" },
-    { "id": "N_0_3", "position": { "x": 10, "y": 5 }, "floor": 0, "type": "staircase", "locationId": "STAIR-0F", "label": "Staircase Ground Floor" },
-    { "id": "N_0_4", "position": { "x": 30, "y": 10 }, "floor": 0, "type": "office", "locationId": "RECEPTION", "label": "Main Reception" },
-    { "id": "N_0_5", "position": { "x": 15, "y": 10 }, "floor": 0, "type": "office", "locationId": "ADMIN-0F", "label": "Admin Office" },
-    { "id": "N_0_6", "position": { "x": 15, "y": 26 }, "floor": 0, "type": "classroom", "locationId": "G01", "label": "G01" },
-    { "id": "N_0_7", "position": { "x": 25, "y": 26 }, "floor": 0, "type": "classroom", "locationId": "G02", "label": "G02" },
-    { "id": "N_0_8", "position": { "x": 35, "y": 26 }, "floor": 0, "type": "classroom", "locationId": "G03", "label": "G03" },
-    { "id": "N_0_9", "position": { "x": 42.5, "y": 26 }, "floor": 0, "type": "classroom", "locationId": "G04", "label": "G04" },
-    { "id": "N_0_10", "position": { "x": 50, "y": 26 }, "floor": 0, "type": "lab", "locationId": "BASIC-ENG-LAB", "label": "Basic Eng Workshop" },
-    { "id": "N_0_11", "position": { "x": 50, "y": 10 }, "floor": 0, "type": "cafeteria", "locationId": "CAF-0F", "label": "Central Cafeteria" },
-    { "id": "N_0_12", "position": { "x": 80, "y": 20 }, "floor": 0, "type": "auditorium", "locationId": "AUD-MAIN", "label": "Auditorium Main Hall" },
-    { "id": "N_0_13", "position": { "x": 20, "y": 18 }, "floor": 0, "type": "washroom", "locationId": "WASH-0F", "label": "Washroom Ground Floor" },
-
-    { "id": "N_1_1", "position": { "x": 12, "y": 5 }, "floor": 1, "type": "lift", "locationId": "LIFT-1F", "label": "Lift 1st Floor" },
-    { "id": "N_1_2", "position": { "x": 10, "y": 5 }, "floor": 1, "type": "staircase", "locationId": "STAIR-1F", "label": "Staircase 1st Floor" },
-    { "id": "N_1_3", "position": { "x": 15, "y": 10 }, "floor": 1, "type": "classroom", "locationId": "C101", "label": "C101" },
-    { "id": "N_1_4", "position": { "x": 25, "y": 10 }, "floor": 1, "type": "classroom", "locationId": "C102", "label": "C102" },
-    { "id": "N_1_5", "position": { "x": 35, "y": 10 }, "floor": 1, "type": "classroom", "locationId": "C103", "label": "C103" },
-    { "id": "N_1_6", "position": { "x": 42.5, "y": 18.2 }, "floor": 1, "type": "classroom", "locationId": "C104", "label": "C104" },
-    { "id": "N_1_7", "position": { "x": 42.5, "y": 26 }, "floor": 1, "type": "classroom", "locationId": "C105", "label": "C105" },
-    { "id": "N_1_8", "position": { "x": 35, "y": 26 }, "floor": 1, "type": "classroom", "locationId": "C106", "label": "C106" },
-    { "id": "N_1_9", "position": { "x": 50, "y": 10 }, "floor": 1, "type": "lab", "locationId": "PHY-LAB-1F", "label": "Physics Lab" },
-    { "id": "N_1_10", "position": { "x": 50, "y": 26 }, "floor": 1, "type": "lab", "locationId": "CHEM-LAB-1F", "label": "Chemistry Lab" },
-    { "id": "N_1_11", "position": { "x": 8, "y": 10 }, "floor": 1, "type": "faculty_room", "locationId": "FAC-1F", "label": "Applied Sci Faculty" },
-    { "id": "N_1_12", "position": { "x": 20, "y": 18 }, "floor": 1, "type": "washroom", "locationId": "WASH-1F", "label": "Washroom 1st Floor" },
-
-    { "id": "N_2_1", "position": { "x": 12, "y": 5 }, "floor": 2, "type": "lift", "locationId": "LIFT-2F", "label": "Lift 2nd Floor" },
-    { "id": "N_2_2", "position": { "x": 10, "y": 5 }, "floor": 2, "type": "staircase", "locationId": "STAIR-2F", "label": "Staircase 2nd Floor" },
-    { "id": "N_2_3", "position": { "x": 15, "y": 10 }, "floor": 2, "type": "classroom", "locationId": "C201", "label": "C201" },
-    { "id": "N_2_4", "position": { "x": 25, "y": 10 }, "floor": 2, "type": "classroom", "locationId": "C202", "label": "C202" },
-    { "id": "N_2_5", "position": { "x": 35, "y": 10 }, "floor": 2, "type": "classroom", "locationId": "C203", "label": "C203" },
-    { "id": "N_2_6", "position": { "x": 42.5, "y": 18.2 }, "floor": 2, "type": "classroom", "locationId": "C204", "label": "C204" },
-    { "id": "N_2_7", "position": { "x": 42.5, "y": 26 }, "floor": 2, "type": "classroom", "locationId": "C205", "label": "C205" },
-    { "id": "N_2_8", "position": { "x": 35, "y": 26 }, "floor": 2, "type": "classroom", "locationId": "C206", "label": "C206" },
-    { "id": "N_2_9", "position": { "x": 50, "y": 10 }, "floor": 2, "type": "lab", "locationId": "ECE-LAB-2F", "label": "Electronics Lab" },
-    { "id": "N_2_10", "position": { "x": 50, "y": 26 }, "floor": 2, "type": "lab", "locationId": "VLSI-LAB-2F", "label": "VLSI Design Lab" },
-    { "id": "N_2_11", "position": { "x": 8, "y": 10 }, "floor": 2, "type": "faculty_room", "locationId": "FAC-2F", "label": "E&TC Faculty" },
-    { "id": "N_2_12", "position": { "x": 20, "y": 18 }, "floor": 2, "type": "washroom", "locationId": "WASH-2F", "label": "Washroom 2nd Floor" },
-
-    { "id": "N_3_1", "position": { "x": 12, "y": 5 }, "floor": 3, "type": "lift", "locationId": "LIFT-3F", "label": "Lift 3rd Floor" },
-    { "id": "N_3_2", "position": { "x": 10, "y": 5 }, "floor": 3, "type": "staircase", "locationId": "STAIR-3F", "label": "Staircase 3rd Floor" },
-    { "id": "N_3_3", "position": { "x": 15, "y": 10 }, "floor": 3, "type": "classroom", "locationId": "C301", "label": "C301" },
-    { "id": "N_3_4", "position": { "x": 25, "y": 10 }, "floor": 3, "type": "classroom", "locationId": "C302", "label": "C302" },
-    { "id": "N_3_5", "position": { "x": 35, "y": 10 }, "floor": 3, "type": "classroom", "locationId": "C303", "label": "C303" },
-    { "id": "N_3_6", "position": { "x": 42.5, "y": 18.2 }, "floor": 3, "type": "classroom", "locationId": "C304", "label": "C304" },
-    { "id": "N_3_7", "position": { "x": 42.5, "y": 26 }, "floor": 3, "type": "classroom", "locationId": "C305", "label": "C305" },
-    { "id": "N_3_8", "position": { "x": 35, "y": 26 }, "floor": 3, "type": "classroom", "locationId": "C306", "label": "C306" },
-    { "id": "N_3_9", "position": { "x": 50, "y": 10 }, "floor": 3, "type": "lab", "locationId": "MECH-LAB-3F", "label": "Robotics Lab" },
-    { "id": "N_3_10", "position": { "x": 50, "y": 26 }, "floor": 3, "type": "lab", "locationId": "CIVIL-LAB-3F", "label": "CAD/CAM Lab" },
-    { "id": "N_3_11", "position": { "x": 8, "y": 10 }, "floor": 3, "type": "faculty_room", "locationId": "FAC-3F", "label": "Mech Faculty" },
-    { "id": "N_3_12", "position": { "x": 20, "y": 18 }, "floor": 3, "type": "washroom", "locationId": "WASH-3F", "label": "Washroom 3rd Floor" },
-
-    { "id": "N1", "position": { "x": 12, "y": 2 }, "floor": 4, "type": "entrance", "locationId": "ENT-4F-C", "label": "Entrance" },
-    { "id": "N2", "position": { "x": 12, "y": 5 }, "floor": 4, "type": "lift", "locationId": "LIFT-C", "label": "Lift" },
-    { "id": "N3", "position": { "x": 10, "y": 5 }, "floor": 4, "type": "staircase", "locationId": "STAIR-C-1", "label": "Staircase" },
-    { "id": "N4", "position": { "x": 15, "y": 10 }, "floor": 4, "type": "classroom", "locationId": "C401", "label": "C401" },
-    { "id": "N5", "position": { "x": 20, "y": 18 }, "floor": 4, "type": "corridor", "locationId": "COR-C-1", "label": "Corridor C1" },
-    { "id": "N6", "position": { "x": 25, "y": 10 }, "floor": 4, "type": "classroom", "locationId": "C402", "label": "C402" },
-    { "id": "N7", "position": { "x": 30, "y": 18 }, "floor": 4, "type": "corridor", "locationId": "COR-C-2", "label": "Corridor C2" },
-    { "id": "N8", "position": { "x": 35, "y": 10 }, "floor": 4, "type": "classroom", "locationId": "C403", "label": "C403" },
-    { "id": "N9", "position": { "x": 40, "y": 18 }, "floor": 4, "type": "corridor", "locationId": "COR-C-3", "label": "Corridor C3" },
-    { "id": "N10", "position": { "x": 42.5, "y": 18.2 }, "floor": 4, "type": "classroom", "locationId": "C404", "label": "C404" },
-    { "id": "N11", "position": { "x": 42.5, "y": 26 }, "floor": 4, "type": "classroom", "locationId": "C405", "label": "C405" },
-    { "id": "N12", "position": { "x": 35, "y": 26 }, "floor": 4, "type": "classroom", "locationId": "C406", "label": "C406" },
-    { "id": "N13", "position": { "x": 25, "y": 26 }, "floor": 4, "type": "classroom", "locationId": "C407", "label": "C407" },
-    { "id": "N14", "position": { "x": 15, "y": 26 }, "floor": 4, "type": "classroom", "locationId": "C408", "label": "C408" },
-    { "id": "N15", "position": { "x": 20, "y": 22 }, "floor": 4, "type": "corridor", "locationId": "COR-C-4", "label": "Corridor C4" },
-    { "id": "N16", "position": { "x": 30, "y": 22 }, "floor": 4, "type": "corridor", "locationId": "COR-C-5", "label": "Corridor C5" },
-    { "id": "N17", "position": { "x": 40, "y": 22 }, "floor": 4, "type": "corridor", "locationId": "COR-C-6", "label": "Corridor C6" },
-    { "id": "N18", "position": { "x": 15, "y": 34 }, "floor": 4, "type": "classroom", "locationId": "C409", "label": "C409" },
-    { "id": "N19", "position": { "x": 25, "y": 34 }, "floor": 4, "type": "classroom", "locationId": "C410", "label": "C410" },
-    { "id": "N20", "position": { "x": 35, "y": 34 }, "floor": 4, "type": "classroom", "locationId": "C411", "label": "C411" },
-    { "id": "N21", "position": { "x": 42.5, "y": 34 }, "floor": 4, "type": "classroom", "locationId": "C412", "label": "C412" },
-    { "id": "N22", "position": { "x": 50, "y": 10 }, "floor": 4, "type": "lab", "locationId": "CSE-LAB-1", "label": "CSE Lab 1" },
-    { "id": "N23", "position": { "x": 50, "y": 18 }, "floor": 4, "type": "lab", "locationId": "CSE-LAB-2", "label": "CSE Lab 2" },
-    { "id": "N24", "position": { "x": 50, "y": 26 }, "floor": 4, "type": "lab", "locationId": "CSE-LAB-3", "label": "CSE Lab 3" },
-    { "id": "N25", "position": { "x": 50, "y": 34 }, "floor": 4, "type": "lab", "locationId": "CSE-LAB-4", "label": "CSE Lab 4" },
-    { "id": "N26", "position": { "x": 45, "y": 5 }, "floor": 4, "type": "staircase", "locationId": "STAIR-C-2", "label": "Staircase C2" },
-    { "id": "N27", "position": { "x": 45, "y": 2 }, "floor": 4, "type": "exit", "locationId": "EXIT-4F-C", "label": "Exit" },
-    { "id": "N28", "position": { "x": 8, "y": 10 }, "floor": 4, "type": "faculty_room", "locationId": "FAC-C-1", "label": "Faculty Room" },
-    { "id": "N29", "position": { "x": 8, "y": 18 }, "floor": 4, "type": "faculty_room", "locationId": "FAC-C-2", "label": "Faculty Cabin 2" },
-    { "id": "N30", "position": { "x": 65, "y": 20 }, "floor": 4, "type": "library", "locationId": "LIB-4F", "label": "Library" },
-    { "id": "N31", "position": { "x": 80, "y": 20 }, "floor": 4, "type": "auditorium", "locationId": "AUD-4F", "label": "Auditorium" },
-    { "id": "N32", "position": { "x": 5, "y": 40 }, "floor": 4, "type": "cafeteria", "locationId": "CAF-4F", "label": "Cafeteria" },
-
-    { "id": "N_5_1", "position": { "x": 12, "y": 5 }, "floor": 5, "type": "lift", "locationId": "LIFT-5F", "label": "Lift 5th Floor" },
-    { "id": "N_5_2", "position": { "x": 10, "y": 5 }, "floor": 5, "type": "staircase", "locationId": "STAIR-5F", "label": "Staircase 5th Floor" },
-    { "id": "N_5_3", "position": { "x": 15, "y": 10 }, "floor": 5, "type": "classroom", "locationId": "C501", "label": "C501" },
-    { "id": "N_5_4", "position": { "x": 25, "y": 10 }, "floor": 5, "type": "classroom", "locationId": "C502", "label": "C502" },
-    { "id": "N_5_5", "position": { "x": 35, "y": 10 }, "floor": 5, "type": "classroom", "locationId": "C503", "label": "C503" },
-    { "id": "N_5_6", "position": { "x": 42.5, "y": 18.2 }, "floor": 5, "type": "classroom", "locationId": "C504", "label": "C504" },
-    { "id": "N_5_7", "position": { "x": 42.5, "y": 26 }, "floor": 5, "type": "classroom", "locationId": "C505", "label": "C505" },
-    { "id": "N_5_8", "position": { "x": 35, "y": 26 }, "floor": 5, "type": "classroom", "locationId": "C506", "label": "C506" },
-    { "id": "N_5_9", "position": { "x": 50, "y": 10 }, "floor": 5, "type": "lab", "locationId": "AIML-LAB-5F", "label": "AI & ML Lab" },
-    { "id": "N_5_10", "position": { "x": 50, "y": 26 }, "floor": 5, "type": "lab", "locationId": "CLOUD-LAB-5F", "label": "Cloud Lab" },
-    { "id": "N_5_11", "position": { "x": 65, "y": 20 }, "floor": 5, "type": "auditorium", "locationId": "SEM-HALL-5F", "label": "Seminar Hall" },
-    { "id": "N_5_12", "position": { "x": 8, "y": 10 }, "floor": 5, "type": "faculty_room", "locationId": "FAC-5F", "label": "IT Faculty" },
-    { "id": "N_5_13", "position": { "x": 20, "y": 18 }, "floor": 5, "type": "washroom", "locationId": "WASH-5F", "label": "Washroom 5th Floor" },
-
-    { "id": "N_6_1", "position": { "x": 12, "y": 5 }, "floor": 6, "type": "lift", "locationId": "LIFT-6F", "label": "Lift 6th Floor" },
-    { "id": "N_6_2", "position": { "x": 10, "y": 5 }, "floor": 6, "type": "staircase", "locationId": "STAIR-6F", "label": "Staircase 6th Floor" },
-    { "id": "N_6_3", "position": { "x": 15, "y": 10 }, "floor": 6, "type": "classroom", "locationId": "C601", "label": "C601" },
-    { "id": "N_6_4", "position": { "x": 25, "y": 10 }, "floor": 6, "type": "classroom", "locationId": "C602", "label": "C602" },
-    { "id": "N_6_5", "position": { "x": 35, "y": 10 }, "floor": 6, "type": "classroom", "locationId": "C603", "label": "C603" },
-    { "id": "N_6_6", "position": { "x": 42.5, "y": 18.2 }, "floor": 6, "type": "classroom", "locationId": "C604", "label": "C604" },
-    { "id": "N_6_7", "position": { "x": 42.5, "y": 26 }, "floor": 6, "type": "classroom", "locationId": "C605", "label": "C605" },
-    { "id": "N_6_8", "position": { "x": 35, "y": 26 }, "floor": 6, "type": "classroom", "locationId": "C606", "label": "C606" },
-    { "id": "N_6_9", "position": { "x": 50, "y": 10 }, "floor": 6, "type": "lab", "locationId": "HPC-LAB-6F", "label": "HPC Lab" },
-    { "id": "N_6_10", "position": { "x": 50, "y": 26 }, "floor": 6, "type": "lab", "locationId": "CYBER-LAB-6F", "label": "Cyber Security Lab" },
-    { "id": "N_6_11", "position": { "x": 65, "y": 20 }, "floor": 6, "type": "office", "locationId": "CONF-6F", "label": "Conference Room" },
-    { "id": "N_6_12", "position": { "x": 8, "y": 10 }, "floor": 6, "type": "faculty_room", "locationId": "FAC-6F", "label": "Research Faculty" },
-    { "id": "N_6_13", "position": { "x": 20, "y": 18 }, "floor": 6, "type": "washroom", "locationId": "WASH-6F", "label": "Washroom 6th Floor" }
+    {
+      "id": "N_0_1",
+      "position": {
+        "x": 30,
+        "y": 2
+      },
+      "floor": 0,
+      "type": "entrance",
+      "locationId": "MAIN-ENT",
+      "label": "Main Entrance"
+    },
+    {
+      "id": "N_0_2",
+      "position": {
+        "x": 12,
+        "y": 5
+      },
+      "floor": 0,
+      "type": "lift",
+      "locationId": "LIFT-0F",
+      "label": "Lift Ground Floor"
+    },
+    {
+      "id": "N_0_3",
+      "position": {
+        "x": 10,
+        "y": 5
+      },
+      "floor": 0,
+      "type": "staircase",
+      "locationId": "STAIR-0F",
+      "label": "Staircase Ground Floor"
+    },
+    {
+      "id": "N_0_4",
+      "position": {
+        "x": 30,
+        "y": 10
+      },
+      "floor": 0,
+      "type": "office",
+      "locationId": "RECEPTION",
+      "label": "Main Reception"
+    },
+    {
+      "id": "N_0_5",
+      "position": {
+        "x": 15,
+        "y": 10
+      },
+      "floor": 0,
+      "type": "office",
+      "locationId": "ADMIN-0F",
+      "label": "Admin Office"
+    },
+    {
+      "id": "N_0_6",
+      "position": {
+        "x": 15,
+        "y": 26
+      },
+      "floor": 0,
+      "type": "classroom",
+      "locationId": "G01",
+      "label": "G01"
+    },
+    {
+      "id": "N_0_7",
+      "position": {
+        "x": 25,
+        "y": 26
+      },
+      "floor": 0,
+      "type": "classroom",
+      "locationId": "G02",
+      "label": "G02"
+    },
+    {
+      "id": "N_0_8",
+      "position": {
+        "x": 35,
+        "y": 26
+      },
+      "floor": 0,
+      "type": "classroom",
+      "locationId": "G03",
+      "label": "G03"
+    },
+    {
+      "id": "N_0_9",
+      "position": {
+        "x": 42.5,
+        "y": 26
+      },
+      "floor": 0,
+      "type": "classroom",
+      "locationId": "G04",
+      "label": "G04"
+    },
+    {
+      "id": "N_0_10",
+      "position": {
+        "x": 50,
+        "y": 26
+      },
+      "floor": 0,
+      "type": "lab",
+      "locationId": "BASIC-ENG-LAB",
+      "label": "Basic Eng Workshop"
+    },
+    {
+      "id": "N_0_11",
+      "position": {
+        "x": 50,
+        "y": 10
+      },
+      "floor": 0,
+      "type": "cafeteria",
+      "locationId": "CAF-0F",
+      "label": "Central Cafeteria"
+    },
+    {
+      "id": "N_0_12",
+      "position": {
+        "x": 80,
+        "y": 20
+      },
+      "floor": 0,
+      "type": "auditorium",
+      "locationId": "AUD-MAIN",
+      "label": "Auditorium Main Hall"
+    },
+    {
+      "id": "N_0_13",
+      "position": {
+        "x": 20,
+        "y": 18
+      },
+      "floor": 0,
+      "type": "washroom",
+      "locationId": "WASH-0F",
+      "label": "Washroom Ground Floor"
+    },
+    {
+      "id": "N_1_1",
+      "position": {
+        "x": 12,
+        "y": 5
+      },
+      "floor": 1,
+      "type": "lift",
+      "locationId": "LIFT-1F",
+      "label": "Lift 1st Floor"
+    },
+    {
+      "id": "N_1_2",
+      "position": {
+        "x": 10,
+        "y": 5
+      },
+      "floor": 1,
+      "type": "staircase",
+      "locationId": "STAIR-1F",
+      "label": "Staircase 1st Floor"
+    },
+    {
+      "id": "N_1_3",
+      "position": {
+        "x": 15,
+        "y": 10
+      },
+      "floor": 1,
+      "type": "classroom",
+      "locationId": "C101",
+      "label": "C101"
+    },
+    {
+      "id": "N_1_4",
+      "position": {
+        "x": 25,
+        "y": 10
+      },
+      "floor": 1,
+      "type": "classroom",
+      "locationId": "C102",
+      "label": "C102"
+    },
+    {
+      "id": "N_1_5",
+      "position": {
+        "x": 35,
+        "y": 10
+      },
+      "floor": 1,
+      "type": "classroom",
+      "locationId": "C103",
+      "label": "C103"
+    },
+    {
+      "id": "N_1_6",
+      "position": {
+        "x": 42.5,
+        "y": 18.2
+      },
+      "floor": 1,
+      "type": "classroom",
+      "locationId": "C104",
+      "label": "C104"
+    },
+    {
+      "id": "N_1_7",
+      "position": {
+        "x": 42.5,
+        "y": 26
+      },
+      "floor": 1,
+      "type": "classroom",
+      "locationId": "C105",
+      "label": "C105"
+    },
+    {
+      "id": "N_1_8",
+      "position": {
+        "x": 35,
+        "y": 26
+      },
+      "floor": 1,
+      "type": "classroom",
+      "locationId": "C106",
+      "label": "C106"
+    },
+    {
+      "id": "N_1_9",
+      "position": {
+        "x": 50,
+        "y": 10
+      },
+      "floor": 1,
+      "type": "lab",
+      "locationId": "PHY-LAB-1F",
+      "label": "Physics Lab"
+    },
+    {
+      "id": "N_1_10",
+      "position": {
+        "x": 50,
+        "y": 26
+      },
+      "floor": 1,
+      "type": "lab",
+      "locationId": "CHEM-LAB-1F",
+      "label": "Chemistry Lab"
+    },
+    {
+      "id": "N_1_11",
+      "position": {
+        "x": 8,
+        "y": 10
+      },
+      "floor": 1,
+      "type": "faculty_room",
+      "locationId": "FAC-1F",
+      "label": "Applied Sci Faculty"
+    },
+    {
+      "id": "N_1_12",
+      "position": {
+        "x": 20,
+        "y": 18
+      },
+      "floor": 1,
+      "type": "washroom",
+      "locationId": "WASH-1F",
+      "label": "Washroom 1st Floor"
+    },
+    {
+      "id": "N_2_1",
+      "position": {
+        "x": 12,
+        "y": 5
+      },
+      "floor": 2,
+      "type": "lift",
+      "locationId": "LIFT-2F",
+      "label": "Lift 2nd Floor"
+    },
+    {
+      "id": "N_2_2",
+      "position": {
+        "x": 10,
+        "y": 5
+      },
+      "floor": 2,
+      "type": "staircase",
+      "locationId": "STAIR-2F",
+      "label": "Staircase 2nd Floor"
+    },
+    {
+      "id": "N_2_3",
+      "position": {
+        "x": 15,
+        "y": 10
+      },
+      "floor": 2,
+      "type": "classroom",
+      "locationId": "C201",
+      "label": "C201"
+    },
+    {
+      "id": "N_2_4",
+      "position": {
+        "x": 25,
+        "y": 10
+      },
+      "floor": 2,
+      "type": "classroom",
+      "locationId": "C202",
+      "label": "C202"
+    },
+    {
+      "id": "N_2_5",
+      "position": {
+        "x": 35,
+        "y": 10
+      },
+      "floor": 2,
+      "type": "classroom",
+      "locationId": "C203",
+      "label": "C203"
+    },
+    {
+      "id": "N_2_6",
+      "position": {
+        "x": 42.5,
+        "y": 18.2
+      },
+      "floor": 2,
+      "type": "classroom",
+      "locationId": "C204",
+      "label": "C204"
+    },
+    {
+      "id": "N_2_7",
+      "position": {
+        "x": 42.5,
+        "y": 26
+      },
+      "floor": 2,
+      "type": "classroom",
+      "locationId": "C205",
+      "label": "C205"
+    },
+    {
+      "id": "N_2_8",
+      "position": {
+        "x": 35,
+        "y": 26
+      },
+      "floor": 2,
+      "type": "classroom",
+      "locationId": "C206",
+      "label": "C206"
+    },
+    {
+      "id": "N_2_9",
+      "position": {
+        "x": 50,
+        "y": 10
+      },
+      "floor": 2,
+      "type": "lab",
+      "locationId": "ECE-LAB-2F",
+      "label": "Electronics Lab"
+    },
+    {
+      "id": "N_2_10",
+      "position": {
+        "x": 50,
+        "y": 26
+      },
+      "floor": 2,
+      "type": "lab",
+      "locationId": "VLSI-LAB-2F",
+      "label": "VLSI Design Lab"
+    },
+    {
+      "id": "N_2_11",
+      "position": {
+        "x": 8,
+        "y": 10
+      },
+      "floor": 2,
+      "type": "faculty_room",
+      "locationId": "FAC-2F",
+      "label": "E&TC Faculty"
+    },
+    {
+      "id": "N_2_12",
+      "position": {
+        "x": 20,
+        "y": 18
+      },
+      "floor": 2,
+      "type": "washroom",
+      "locationId": "WASH-2F",
+      "label": "Washroom 2nd Floor"
+    },
+    {
+      "id": "N_3_1",
+      "position": {
+        "x": 12,
+        "y": 5
+      },
+      "floor": 3,
+      "type": "lift",
+      "locationId": "LIFT-3F",
+      "label": "Lift 3rd Floor"
+    },
+    {
+      "id": "N_3_2",
+      "position": {
+        "x": 10,
+        "y": 5
+      },
+      "floor": 3,
+      "type": "staircase",
+      "locationId": "STAIR-3F",
+      "label": "Staircase 3rd Floor"
+    },
+    {
+      "id": "N_3_3",
+      "position": {
+        "x": 15,
+        "y": 10
+      },
+      "floor": 3,
+      "type": "classroom",
+      "locationId": "C301",
+      "label": "C301"
+    },
+    {
+      "id": "N_3_4",
+      "position": {
+        "x": 25,
+        "y": 10
+      },
+      "floor": 3,
+      "type": "classroom",
+      "locationId": "C302",
+      "label": "C302"
+    },
+    {
+      "id": "N_3_5",
+      "position": {
+        "x": 35,
+        "y": 10
+      },
+      "floor": 3,
+      "type": "classroom",
+      "locationId": "C303",
+      "label": "C303"
+    },
+    {
+      "id": "N_3_6",
+      "position": {
+        "x": 42.5,
+        "y": 18.2
+      },
+      "floor": 3,
+      "type": "classroom",
+      "locationId": "C304",
+      "label": "C304"
+    },
+    {
+      "id": "N_3_7",
+      "position": {
+        "x": 42.5,
+        "y": 26
+      },
+      "floor": 3,
+      "type": "classroom",
+      "locationId": "C305",
+      "label": "C305"
+    },
+    {
+      "id": "N_3_8",
+      "position": {
+        "x": 35,
+        "y": 26
+      },
+      "floor": 3,
+      "type": "classroom",
+      "locationId": "C306",
+      "label": "C306"
+    },
+    {
+      "id": "N_3_9",
+      "position": {
+        "x": 50,
+        "y": 10
+      },
+      "floor": 3,
+      "type": "lab",
+      "locationId": "MECH-LAB-3F",
+      "label": "Robotics Lab"
+    },
+    {
+      "id": "N_3_10",
+      "position": {
+        "x": 50,
+        "y": 26
+      },
+      "floor": 3,
+      "type": "lab",
+      "locationId": "CIVIL-LAB-3F",
+      "label": "CAD/CAM Lab"
+    },
+    {
+      "id": "N_3_11",
+      "position": {
+        "x": 8,
+        "y": 10
+      },
+      "floor": 3,
+      "type": "faculty_room",
+      "locationId": "FAC-3F",
+      "label": "Mech Faculty"
+    },
+    {
+      "id": "N_3_12",
+      "position": {
+        "x": 20,
+        "y": 18
+      },
+      "floor": 3,
+      "type": "washroom",
+      "locationId": "WASH-3F",
+      "label": "Washroom 3rd Floor"
+    },
+    {
+      "id": "N_5_1",
+      "position": {
+        "x": 12,
+        "y": 5
+      },
+      "floor": 5,
+      "type": "lift",
+      "locationId": "LIFT-5F",
+      "label": "Lift 5th Floor"
+    },
+    {
+      "id": "N_5_2",
+      "position": {
+        "x": 10,
+        "y": 5
+      },
+      "floor": 5,
+      "type": "staircase",
+      "locationId": "STAIR-5F",
+      "label": "Staircase 5th Floor"
+    },
+    {
+      "id": "N_5_3",
+      "position": {
+        "x": 15,
+        "y": 10
+      },
+      "floor": 5,
+      "type": "classroom",
+      "locationId": "C501",
+      "label": "C501"
+    },
+    {
+      "id": "N_5_4",
+      "position": {
+        "x": 25,
+        "y": 10
+      },
+      "floor": 5,
+      "type": "classroom",
+      "locationId": "C502",
+      "label": "C502"
+    },
+    {
+      "id": "N_5_5",
+      "position": {
+        "x": 35,
+        "y": 10
+      },
+      "floor": 5,
+      "type": "classroom",
+      "locationId": "C503",
+      "label": "C503"
+    },
+    {
+      "id": "N_5_6",
+      "position": {
+        "x": 42.5,
+        "y": 18.2
+      },
+      "floor": 5,
+      "type": "classroom",
+      "locationId": "C504",
+      "label": "C504"
+    },
+    {
+      "id": "N_5_7",
+      "position": {
+        "x": 42.5,
+        "y": 26
+      },
+      "floor": 5,
+      "type": "classroom",
+      "locationId": "C505",
+      "label": "C505"
+    },
+    {
+      "id": "N_5_8",
+      "position": {
+        "x": 35,
+        "y": 26
+      },
+      "floor": 5,
+      "type": "classroom",
+      "locationId": "C506",
+      "label": "C506"
+    },
+    {
+      "id": "N_5_9",
+      "position": {
+        "x": 50,
+        "y": 10
+      },
+      "floor": 5,
+      "type": "lab",
+      "locationId": "AIML-LAB-5F",
+      "label": "AI & ML Lab"
+    },
+    {
+      "id": "N_5_10",
+      "position": {
+        "x": 50,
+        "y": 26
+      },
+      "floor": 5,
+      "type": "lab",
+      "locationId": "CLOUD-LAB-5F",
+      "label": "Cloud Lab"
+    },
+    {
+      "id": "N_5_11",
+      "position": {
+        "x": 65,
+        "y": 20
+      },
+      "floor": 5,
+      "type": "auditorium",
+      "locationId": "SEM-HALL-5F",
+      "label": "Seminar Hall"
+    },
+    {
+      "id": "N_5_12",
+      "position": {
+        "x": 8,
+        "y": 10
+      },
+      "floor": 5,
+      "type": "faculty_room",
+      "locationId": "FAC-5F",
+      "label": "IT Faculty"
+    },
+    {
+      "id": "N_5_13",
+      "position": {
+        "x": 20,
+        "y": 18
+      },
+      "floor": 5,
+      "type": "washroom",
+      "locationId": "WASH-5F",
+      "label": "Washroom 5th Floor"
+    },
+    {
+      "id": "N_6_1",
+      "position": {
+        "x": 12,
+        "y": 5
+      },
+      "floor": 6,
+      "type": "lift",
+      "locationId": "LIFT-6F",
+      "label": "Lift 6th Floor"
+    },
+    {
+      "id": "N_6_2",
+      "position": {
+        "x": 10,
+        "y": 5
+      },
+      "floor": 6,
+      "type": "staircase",
+      "locationId": "STAIR-6F",
+      "label": "Staircase 6th Floor"
+    },
+    {
+      "id": "N_6_3",
+      "position": {
+        "x": 15,
+        "y": 10
+      },
+      "floor": 6,
+      "type": "classroom",
+      "locationId": "C601",
+      "label": "C601"
+    },
+    {
+      "id": "N_6_4",
+      "position": {
+        "x": 25,
+        "y": 10
+      },
+      "floor": 6,
+      "type": "classroom",
+      "locationId": "C602",
+      "label": "C602"
+    },
+    {
+      "id": "N_6_5",
+      "position": {
+        "x": 35,
+        "y": 10
+      },
+      "floor": 6,
+      "type": "classroom",
+      "locationId": "C603",
+      "label": "C603"
+    },
+    {
+      "id": "N_6_6",
+      "position": {
+        "x": 42.5,
+        "y": 18.2
+      },
+      "floor": 6,
+      "type": "classroom",
+      "locationId": "C604",
+      "label": "C604"
+    },
+    {
+      "id": "N_6_7",
+      "position": {
+        "x": 42.5,
+        "y": 26
+      },
+      "floor": 6,
+      "type": "classroom",
+      "locationId": "C605",
+      "label": "C605"
+    },
+    {
+      "id": "N_6_8",
+      "position": {
+        "x": 35,
+        "y": 26
+      },
+      "floor": 6,
+      "type": "classroom",
+      "locationId": "C606",
+      "label": "C606"
+    },
+    {
+      "id": "N_6_9",
+      "position": {
+        "x": 50,
+        "y": 10
+      },
+      "floor": 6,
+      "type": "lab",
+      "locationId": "HPC-LAB-6F",
+      "label": "HPC Lab"
+    },
+    {
+      "id": "N_6_10",
+      "position": {
+        "x": 50,
+        "y": 26
+      },
+      "floor": 6,
+      "type": "lab",
+      "locationId": "CYBER-LAB-6F",
+      "label": "Cyber Security Lab"
+    },
+    {
+      "id": "N_6_11",
+      "position": {
+        "x": 65,
+        "y": 20
+      },
+      "floor": 6,
+      "type": "office",
+      "locationId": "CONF-6F",
+      "label": "Conference Room"
+    },
+    {
+      "id": "N_6_12",
+      "position": {
+        "x": 8,
+        "y": 10
+      },
+      "floor": 6,
+      "type": "faculty_room",
+      "locationId": "FAC-6F",
+      "label": "Research Faculty"
+    },
+    {
+      "id": "N_6_13",
+      "position": {
+        "x": 20,
+        "y": 18
+      },
+      "floor": 6,
+      "type": "washroom",
+      "locationId": "WASH-6F",
+      "label": "Washroom 6th Floor"
+    },
+    {
+      "id": "N_4F_C401",
+      "position": {
+        "x": 41.0,
+        "y": 51.0
+      },
+      "floor": 4,
+      "type": "classroom",
+      "locationId": "C401",
+      "label": "Classroom 401"
+    },
+    {
+      "id": "N_4F_401",
+      "position": {
+        "x": 41.0,
+        "y": 51.0
+      },
+      "floor": 4,
+      "type": "classroom",
+      "locationId": "401",
+      "label": "Classroom 401"
+    },
+    {
+      "id": "N_4F_C402",
+      "position": {
+        "x": 40.0,
+        "y": 32.0
+      },
+      "floor": 4,
+      "type": "classroom",
+      "locationId": "C402",
+      "label": "Classroom 402"
+    },
+    {
+      "id": "N_4F_402",
+      "position": {
+        "x": 40.0,
+        "y": 32.0
+      },
+      "floor": 4,
+      "type": "classroom",
+      "locationId": "402",
+      "label": "Classroom 402"
+    },
+    {
+      "id": "N_4F_C403",
+      "position": {
+        "x": 46.0,
+        "y": 42.0
+      },
+      "floor": 4,
+      "type": "classroom",
+      "locationId": "C403",
+      "label": "Classroom 403"
+    },
+    {
+      "id": "N_4F_403",
+      "position": {
+        "x": 46.0,
+        "y": 42.0
+      },
+      "floor": 4,
+      "type": "classroom",
+      "locationId": "403",
+      "label": "Classroom 403"
+    },
+    {
+      "id": "N_4F_C404",
+      "position": {
+        "x": 93.0,
+        "y": 68.0
+      },
+      "floor": 4,
+      "type": "classroom",
+      "locationId": "C404",
+      "label": "Classroom 404"
+    },
+    {
+      "id": "N_4F_404",
+      "position": {
+        "x": 93.0,
+        "y": 68.0
+      },
+      "floor": 4,
+      "type": "classroom",
+      "locationId": "404",
+      "label": "Classroom 404"
+    },
+    {
+      "id": "N_4F_C405",
+      "position": {
+        "x": 68.0,
+        "y": 69.0
+      },
+      "floor": 4,
+      "type": "classroom",
+      "locationId": "C405",
+      "label": "Classroom 405"
+    },
+    {
+      "id": "N_4F_405",
+      "position": {
+        "x": 68.0,
+        "y": 69.0
+      },
+      "floor": 4,
+      "type": "classroom",
+      "locationId": "405",
+      "label": "Classroom 405"
+    },
+    {
+      "id": "N_4F_C406",
+      "position": {
+        "x": 60.0,
+        "y": 69.0
+      },
+      "floor": 4,
+      "type": "classroom",
+      "locationId": "C406",
+      "label": "Classroom 406"
+    },
+    {
+      "id": "N_4F_406",
+      "position": {
+        "x": 60.0,
+        "y": 69.0
+      },
+      "floor": 4,
+      "type": "classroom",
+      "locationId": "406",
+      "label": "Classroom 406"
+    },
+    {
+      "id": "N_4F_C407",
+      "position": {
+        "x": 83.0,
+        "y": 49.0
+      },
+      "floor": 4,
+      "type": "classroom",
+      "locationId": "C407",
+      "label": "Classroom 407"
+    },
+    {
+      "id": "N_4F_407",
+      "position": {
+        "x": 83.0,
+        "y": 49.0
+      },
+      "floor": 4,
+      "type": "classroom",
+      "locationId": "407",
+      "label": "Classroom 407"
+    },
+    {
+      "id": "N_4F_CL-01",
+      "position": {
+        "x": 31.0,
+        "y": 46.0
+      },
+      "floor": 4,
+      "type": "lab",
+      "locationId": "CL-01",
+      "label": "Computer Lab 01"
+    },
+    {
+      "id": "N_4F_CL-02",
+      "position": {
+        "x": 35.0,
+        "y": 41.0
+      },
+      "floor": 4,
+      "type": "lab",
+      "locationId": "CL-02",
+      "label": "Computer Lab 02"
+    },
+    {
+      "id": "N_4F_CL-03",
+      "position": {
+        "x": 70.0,
+        "y": 20.0
+      },
+      "floor": 4,
+      "type": "lab",
+      "locationId": "CL-03",
+      "label": "Computer Lab 03"
+    },
+    {
+      "id": "N_4F_CL-04",
+      "position": {
+        "x": 77.0,
+        "y": 24.0
+      },
+      "floor": 4,
+      "type": "lab",
+      "locationId": "CL-04",
+      "label": "Computer Lab 04"
+    },
+    {
+      "id": "N_4F_CL-05",
+      "position": {
+        "x": 85.0,
+        "y": 30.0
+      },
+      "floor": 4,
+      "type": "lab",
+      "locationId": "CL-05",
+      "label": "Computer Lab 05"
+    },
+    {
+      "id": "N_4F_CL-06",
+      "position": {
+        "x": 93.0,
+        "y": 42.0
+      },
+      "floor": 4,
+      "type": "lab",
+      "locationId": "CL-06",
+      "label": "Computer Lab 06"
+    },
+    {
+      "id": "N_4F_CL-07",
+      "position": {
+        "x": 93.0,
+        "y": 51.0
+      },
+      "floor": 4,
+      "type": "lab",
+      "locationId": "CL-07",
+      "label": "Computer Lab 07"
+    },
+    {
+      "id": "N_4F_CL-08",
+      "position": {
+        "x": 78.0,
+        "y": 38.0
+      },
+      "floor": 4,
+      "type": "lab",
+      "locationId": "CL-08",
+      "label": "Computer Lab 08"
+    },
+    {
+      "id": "N_4F_CL-09",
+      "position": {
+        "x": 71.0,
+        "y": 33.0
+      },
+      "floor": 4,
+      "type": "lab",
+      "locationId": "CL-09",
+      "label": "Computer Lab 09"
+    },
+    {
+      "id": "N_4F_CL-10",
+      "position": {
+        "x": 63.0,
+        "y": 29.0
+      },
+      "floor": 4,
+      "type": "lab",
+      "locationId": "CL-10",
+      "label": "Computer Lab 10"
+    },
+    {
+      "id": "N_4F_CC1",
+      "position": {
+        "x": 65.0,
+        "y": 81.0
+      },
+      "floor": 4,
+      "type": "lab",
+      "locationId": "CC1",
+      "label": "Computer Center 1"
+    },
+    {
+      "id": "N_4F_CC2",
+      "position": {
+        "x": 56.0,
+        "y": 81.0
+      },
+      "floor": 4,
+      "type": "lab",
+      "locationId": "CC2",
+      "label": "Computer Center 2"
+    },
+    {
+      "id": "N_4F_D-1",
+      "position": {
+        "x": 93.0,
+        "y": 61.0
+      },
+      "floor": 4,
+      "type": "other",
+      "locationId": "D-1",
+      "label": "Drawing Hall D-1"
+    },
+    {
+      "id": "N_4F_D-2",
+      "position": {
+        "x": 75.0,
+        "y": 69.0
+      },
+      "floor": 4,
+      "type": "other",
+      "locationId": "D-2",
+      "label": "Drawing Hall D-2"
+    },
+    {
+      "id": "N_4F_HOD-CABIN",
+      "position": {
+        "x": 53.0,
+        "y": 32.0
+      },
+      "floor": 4,
+      "type": "office",
+      "locationId": "HOD-CABIN",
+      "label": "HoD Cabin"
+    },
+    {
+      "id": "N_4F_FAC-A1",
+      "position": {
+        "x": 57.0,
+        "y": 23.5
+      },
+      "floor": 4,
+      "type": "faculty_room",
+      "locationId": "FAC-A1",
+      "label": "Faculty Room A1"
+    },
+    {
+      "id": "N_4F_FAC-A2",
+      "position": {
+        "x": 54.0,
+        "y": 26.5
+      },
+      "floor": 4,
+      "type": "faculty_room",
+      "locationId": "FAC-A2",
+      "label": "Faculty Room A2"
+    },
+    {
+      "id": "N_4F_FAC-B-CORNER",
+      "position": {
+        "x": 92.0,
+        "y": 33.5
+      },
+      "floor": 4,
+      "type": "faculty_room",
+      "locationId": "FAC-B-CORNER",
+      "label": "Faculty Room B-Corner"
+    },
+    {
+      "id": "N_4F_FAC-B-INNER",
+      "position": {
+        "x": 84.0,
+        "y": 41.0
+      },
+      "floor": 4,
+      "type": "faculty_room",
+      "locationId": "FAC-B-INNER",
+      "label": "Faculty Room B-Inner"
+    },
+    {
+      "id": "N_4F_FAC-C1",
+      "position": {
+        "x": 83.0,
+        "y": 62.0
+      },
+      "floor": 4,
+      "type": "faculty_room",
+      "locationId": "FAC-C1",
+      "label": "Faculty Room C1"
+    },
+    {
+      "id": "N_4F_FAC-C2",
+      "position": {
+        "x": 83.0,
+        "y": 69.0
+      },
+      "floor": 4,
+      "type": "faculty_room",
+      "locationId": "FAC-C2",
+      "label": "Faculty Room C2"
+    },
+    {
+      "id": "N_4F_FAC-D1",
+      "position": {
+        "x": 73.0,
+        "y": 81.0
+      },
+      "floor": 4,
+      "type": "faculty_room",
+      "locationId": "FAC-D1",
+      "label": "Faculty Room D1"
+    },
+    {
+      "id": "N_4F_FAC-D2",
+      "position": {
+        "x": 77.0,
+        "y": 81.0
+      },
+      "floor": 4,
+      "type": "faculty_room",
+      "locationId": "FAC-D2",
+      "label": "Faculty Room D2"
+    },
+    {
+      "id": "N_4F_CS-COORD",
+      "position": {
+        "x": 38.0,
+        "y": 77.0
+      },
+      "floor": 4,
+      "type": "office",
+      "locationId": "CS-COORD",
+      "label": "CS Coordinator Office"
+    },
+    {
+      "id": "N_4F_FAC-E",
+      "position": {
+        "x": 36.0,
+        "y": 79.0
+      },
+      "floor": 4,
+      "type": "faculty_room",
+      "locationId": "FAC-E",
+      "label": "Faculty Room Block-E"
+    },
+    {
+      "id": "N_4F_SEM-HALL-4F",
+      "position": {
+        "x": 45.0,
+        "y": 20.0
+      },
+      "floor": 4,
+      "type": "auditorium",
+      "locationId": "SEM-HALL-4F",
+      "label": "Seminar Hall"
+    },
+    {
+      "id": "N_4F_CONF-ROOM-4F",
+      "position": {
+        "x": 25.0,
+        "y": 80.0
+      },
+      "floor": 4,
+      "type": "auditorium",
+      "locationId": "CONF-ROOM-4F",
+      "label": "Conference Room"
+    },
+    {
+      "id": "N_4F_GIRLS-COMMON-4F",
+      "position": {
+        "x": 22.0,
+        "y": 69.0
+      },
+      "floor": 4,
+      "type": "other",
+      "locationId": "GIRLS-COMMON-4F",
+      "label": "Girl's Common Room"
+    },
+    {
+      "id": "N_4F_PANTRY-4F",
+      "position": {
+        "x": 26.0,
+        "y": 62.0
+      },
+      "floor": 4,
+      "type": "cafeteria",
+      "locationId": "PANTRY-4F",
+      "label": "Pantry"
+    },
+    {
+      "id": "N_4F_SERVER-ROOM-4F",
+      "position": {
+        "x": 64.0,
+        "y": 18.0
+      },
+      "floor": 4,
+      "type": "other",
+      "locationId": "SERVER-ROOM-4F",
+      "label": "Server Room"
+    },
+    {
+      "id": "N_4F_STORE-ROOM-4F",
+      "position": {
+        "x": 61.0,
+        "y": 15.0
+      },
+      "floor": 4,
+      "type": "other",
+      "locationId": "STORE-ROOM-4F",
+      "label": "Store Room"
+    },
+    {
+      "id": "N_4F_DRINK-WATER-A",
+      "position": {
+        "x": 48.0,
+        "y": 12.8
+      },
+      "floor": 4,
+      "type": "other",
+      "locationId": "DRINK-WATER-A",
+      "label": "Drinking Water Area (Block-A)"
+    },
+    {
+      "id": "N_4F_WASH-GIRLS-A",
+      "position": {
+        "x": 50.0,
+        "y": 10.5
+      },
+      "floor": 4,
+      "type": "washroom",
+      "locationId": "WASH-GIRLS-A",
+      "label": "Girls Washroom (Block-A)"
+    },
+    {
+      "id": "N_4F_WASH-BOYS-A",
+      "position": {
+        "x": 53.0,
+        "y": 7.5
+      },
+      "floor": 4,
+      "type": "washroom",
+      "locationId": "WASH-BOYS-A",
+      "label": "Boys Washroom (Block-A)"
+    },
+    {
+      "id": "N_4F_DRINK-WATER-D",
+      "position": {
+        "x": 86.0,
+        "y": 81.0
+      },
+      "floor": 4,
+      "type": "other",
+      "locationId": "DRINK-WATER-D",
+      "label": "Drinking Water Area (Block-D)"
+    },
+    {
+      "id": "N_4F_WASH-GIRLS-D",
+      "position": {
+        "x": 91.0,
+        "y": 81.0
+      },
+      "floor": 4,
+      "type": "washroom",
+      "locationId": "WASH-GIRLS-D",
+      "label": "Girls Washroom (Block-D)"
+    },
+    {
+      "id": "N_4F_WASH-BOYS-D",
+      "position": {
+        "x": 94.0,
+        "y": 81.0
+      },
+      "floor": 4,
+      "type": "washroom",
+      "locationId": "WASH-BOYS-D",
+      "label": "Boys Washroom (Block-D)"
+    },
+    {
+      "id": "N_4F_RECYCLE-BIN-C",
+      "position": {
+        "x": 92.0,
+        "y": 74.5
+      },
+      "floor": 4,
+      "type": "other",
+      "locationId": "RECYCLE-BIN-C",
+      "label": "Recycle Bin Area"
+    },
+    {
+      "id": "N_4F_EXIT-STAIR-A",
+      "position": {
+        "x": 49.0,
+        "y": 36.0
+      },
+      "floor": 4,
+      "type": "staircase",
+      "locationId": "EXIT-STAIR-A",
+      "label": "Exit & Staircase (Block-A)"
+    },
+    {
+      "id": "N_4F_EXIT-STAIR-C",
+      "position": {
+        "x": 83.0,
+        "y": 56.5
+      },
+      "floor": 4,
+      "type": "staircase",
+      "locationId": "EXIT-STAIR-C",
+      "label": "Exit & Staircase (Block-C)"
+    },
+    {
+      "id": "N_4F_EXIT-STAIR-D",
+      "position": {
+        "x": 53.0,
+        "y": 70.0
+      },
+      "floor": 4,
+      "type": "staircase",
+      "locationId": "EXIT-STAIR-D",
+      "label": "Exit & Staircase (Block-D)"
+    },
+    {
+      "id": "N_4F_COURTYARD-4F",
+      "position": {
+        "x": 60.0,
+        "y": 48.0
+      },
+      "floor": 4,
+      "type": "other",
+      "locationId": "COURTYARD-4F",
+      "label": "Central Open Courtyard"
+    },
+    {
+      "id": "COR_4F_JUNC_AE",
+      "position": {
+        "x": 31.0,
+        "y": 63.0
+      },
+      "floor": 4,
+      "type": "corridor",
+      "locationId": null,
+      "label": "Block A-E Junction"
+    },
+    {
+      "id": "COR_4F_A1",
+      "position": {
+        "x": 34.0,
+        "y": 56.0
+      },
+      "floor": 4,
+      "type": "corridor",
+      "locationId": null,
+      "label": "Corridor Block-A (401 / CL-01)"
+    },
+    {
+      "id": "COR_4F_A2",
+      "position": {
+        "x": 38.0,
+        "y": 47.0
+      },
+      "floor": 4,
+      "type": "corridor",
+      "locationId": null,
+      "label": "Corridor Block-A (401-403 / CL-02)"
+    },
+    {
+      "id": "COR_4F_A3",
+      "position": {
+        "x": 42.0,
+        "y": 39.0
+      },
+      "floor": 4,
+      "type": "corridor",
+      "locationId": null,
+      "label": "Corridor Block-A (Exit A / 402)"
+    },
+    {
+      "id": "COR_4F_A4",
+      "position": {
+        "x": 46.0,
+        "y": 31.0
+      },
+      "floor": 4,
+      "type": "corridor",
+      "locationId": null,
+      "label": "Corridor Block-A (HoD Cabin)"
+    },
+    {
+      "id": "COR_4F_A5",
+      "position": {
+        "x": 50.0,
+        "y": 23.0
+      },
+      "floor": 4,
+      "type": "corridor",
+      "locationId": null,
+      "label": "Corridor Block-A (Seminar Hall)"
+    },
+    {
+      "id": "COR_4F_A6",
+      "position": {
+        "x": 54.0,
+        "y": 15.0
+      },
+      "floor": 4,
+      "type": "corridor",
+      "locationId": null,
+      "label": "Corridor Block-A (Washrooms A)"
+    },
+    {
+      "id": "COR_4F_JUNC_AB",
+      "position": {
+        "x": 58.0,
+        "y": 14.0
+      },
+      "floor": 4,
+      "type": "corridor",
+      "locationId": null,
+      "label": "Block A-B Junction (Store Room)"
+    },
+    {
+      "id": "COR_4F_B1",
+      "position": {
+        "x": 64.0,
+        "y": 19.0
+      },
+      "floor": 4,
+      "type": "corridor",
+      "locationId": null,
+      "label": "Corridor Block-B (Server Room)"
+    },
+    {
+      "id": "COR_4F_B2",
+      "position": {
+        "x": 70.0,
+        "y": 23.0
+      },
+      "floor": 4,
+      "type": "corridor",
+      "locationId": null,
+      "label": "Corridor Block-B (CL-03 / CL-10)"
+    },
+    {
+      "id": "COR_4F_B3",
+      "position": {
+        "x": 76.0,
+        "y": 28.0
+      },
+      "floor": 4,
+      "type": "corridor",
+      "locationId": null,
+      "label": "Corridor Block-B (CL-04 / CL-09)"
+    },
+    {
+      "id": "COR_4F_B4",
+      "position": {
+        "x": 82.0,
+        "y": 33.0
+      },
+      "floor": 4,
+      "type": "corridor",
+      "locationId": null,
+      "label": "Corridor Block-B (CL-05 / CL-08)"
+    },
+    {
+      "id": "COR_4F_JUNC_BC",
+      "position": {
+        "x": 88.0,
+        "y": 36.5
+      },
+      "floor": 4,
+      "type": "corridor",
+      "locationId": null,
+      "label": "Block B-C Corner (Faculty B)"
+    },
+    {
+      "id": "COR_4F_C1",
+      "position": {
+        "x": 88.0,
+        "y": 43.0
+      },
+      "floor": 4,
+      "type": "corridor",
+      "locationId": null,
+      "label": "Corridor Block-C (CL-06 / 407)"
+    },
+    {
+      "id": "COR_4F_C2",
+      "position": {
+        "x": 88.0,
+        "y": 50.0
+      },
+      "floor": 4,
+      "type": "corridor",
+      "locationId": null,
+      "label": "Corridor Block-C (CL-07 / 407)"
+    },
+    {
+      "id": "COR_4F_C3",
+      "position": {
+        "x": 88.0,
+        "y": 56.5
+      },
+      "floor": 4,
+      "type": "corridor",
+      "locationId": null,
+      "label": "Corridor Block-C (Exit C)"
+    },
+    {
+      "id": "COR_4F_C4",
+      "position": {
+        "x": 88.0,
+        "y": 62.0
+      },
+      "floor": 4,
+      "type": "corridor",
+      "locationId": null,
+      "label": "Corridor Block-C (D-1 / Faculty C1)"
+    },
+    {
+      "id": "COR_4F_C5",
+      "position": {
+        "x": 88.0,
+        "y": 68.0
+      },
+      "floor": 4,
+      "type": "corridor",
+      "locationId": null,
+      "label": "Corridor Block-C (404 / Faculty C2)"
+    },
+    {
+      "id": "COR_4F_JUNC_CD",
+      "position": {
+        "x": 88.0,
+        "y": 74.5
+      },
+      "floor": 4,
+      "type": "corridor",
+      "locationId": null,
+      "label": "Block C-D Corner (Washrooms D)"
+    },
+    {
+      "id": "COR_4F_D1",
+      "position": {
+        "x": 82.0,
+        "y": 74.5
+      },
+      "floor": 4,
+      "type": "corridor",
+      "locationId": null,
+      "label": "Corridor Block-D (Drinking Water D / D-2)"
+    },
+    {
+      "id": "COR_4F_D2",
+      "position": {
+        "x": 75.0,
+        "y": 74.5
+      },
+      "floor": 4,
+      "type": "corridor",
+      "locationId": null,
+      "label": "Corridor Block-D (Faculty D / 405)"
+    },
+    {
+      "id": "COR_4F_D3",
+      "position": {
+        "x": 66.0,
+        "y": 74.5
+      },
+      "floor": 4,
+      "type": "corridor",
+      "locationId": null,
+      "label": "Corridor Block-D (CC1 / 405)"
+    },
+    {
+      "id": "COR_4F_D4",
+      "position": {
+        "x": 58.0,
+        "y": 74.5
+      },
+      "floor": 4,
+      "type": "corridor",
+      "locationId": null,
+      "label": "Corridor Block-D (CC2 / 406)"
+    },
+    {
+      "id": "COR_4F_D5",
+      "position": {
+        "x": 52.0,
+        "y": 74.5
+      },
+      "floor": 4,
+      "type": "corridor",
+      "locationId": null,
+      "label": "Corridor Block-D (Exit D)"
+    },
+    {
+      "id": "COR_4F_JUNC_DE",
+      "position": {
+        "x": 43.0,
+        "y": 74.5
+      },
+      "floor": 4,
+      "type": "corridor",
+      "locationId": null,
+      "label": "Block D-E Junction"
+    },
+    {
+      "id": "COR_4F_E1",
+      "position": {
+        "x": 37.0,
+        "y": 70.0
+      },
+      "floor": 4,
+      "type": "corridor",
+      "locationId": null,
+      "label": "Corridor Block-E (CS Coordinator)"
+    },
+    {
+      "id": "COR_4F_E2",
+      "position": {
+        "x": 33.0,
+        "y": 66.0
+      },
+      "floor": 4,
+      "type": "corridor",
+      "locationId": null,
+      "label": "Corridor Block-E Junction"
+    },
+    {
+      "id": "COR_4F_E_HUB",
+      "position": {
+        "x": 28.0,
+        "y": 68.0
+      },
+      "floor": 4,
+      "type": "corridor",
+      "locationId": null,
+      "label": "Block-E Circular Hub (Common/Conf)"
+    },
+    {
+      "id": "COR_4F_NW",
+      "position": {
+        "x": 12.0,
+        "y": 10.0
+      },
+      "floor": 4,
+      "type": "corridor",
+      "locationId": null,
+      "label": "North-West Area"
+    },
+    {
+      "id": "N8",
+      "position": {
+        "x": 35.0,
+        "y": 10.0
+      },
+      "floor": 4,
+      "type": "corridor",
+      "locationId": null,
+      "label": "WayPoint N8"
+    },
+    {
+      "id": "N9",
+      "position": {
+        "x": 40.0,
+        "y": 18.0
+      },
+      "floor": 4,
+      "type": "corridor",
+      "locationId": null,
+      "label": "WayPoint N9"
+    }
   ],
   "edges": [
-    { "from": "N_0_1", "to": "N_0_4", "distance": 8 },
-    { "from": "N_0_4", "to": "N_0_5", "distance": 15 },
-    { "from": "N_0_4", "to": "N_0_2", "distance": 18 },
-    { "from": "N_0_2", "to": "N_0_3", "distance": 2 },
-    { "from": "N_0_5", "to": "N_0_6", "distance": 16 },
-    { "from": "N_0_6", "to": "N_0_7", "distance": 10 },
-    { "from": "N_0_7", "to": "N_0_8", "distance": 10 },
-    { "from": "N_0_8", "to": "N_0_9", "distance": 7.5 },
-    { "from": "N_0_9", "to": "N_0_10", "distance": 7.5 },
-    { "from": "N_0_4", "to": "N_0_11", "distance": 20 },
-    { "from": "N_0_11", "to": "N_0_12", "distance": 30 },
-    { "from": "N_0_5", "to": "N_0_13", "distance": 9 },
-
-    { "from": "N_1_1", "to": "N_1_2", "distance": 2 },
-    { "from": "N_1_1", "to": "N_1_11", "distance": 5 },
-    { "from": "N_1_11", "to": "N_1_3", "distance": 7 },
-    { "from": "N_1_3", "to": "N_1_4", "distance": 10 },
-    { "from": "N_1_4", "to": "N_1_5", "distance": 10 },
-    { "from": "N_1_5", "to": "N_1_6", "distance": 10 },
-    { "from": "N_1_6", "to": "N_1_7", "distance": 8 },
-    { "from": "N_1_7", "to": "N_1_8", "distance": 7.5 },
-    { "from": "N_1_5", "to": "N_1_9", "distance": 15 },
-    { "from": "N_1_8", "to": "N_1_10", "distance": 15 },
-    { "from": "N_1_3", "to": "N_1_12", "distance": 9 },
-
-    { "from": "N_2_1", "to": "N_2_2", "distance": 2 },
-    { "from": "N_2_1", "to": "N_2_11", "distance": 5 },
-    { "from": "N_2_11", "to": "N_2_3", "distance": 7 },
-    { "from": "N_2_3", "to": "N_2_4", "distance": 10 },
-    { "from": "N_2_4", "to": "N_2_5", "distance": 10 },
-    { "from": "N_2_5", "to": "N_2_6", "distance": 10 },
-    { "from": "N_2_6", "to": "N_2_7", "distance": 8 },
-    { "from": "N_2_7", "to": "N_2_8", "distance": 7.5 },
-    { "from": "N_2_5", "to": "N_2_9", "distance": 15 },
-    { "from": "N_2_8", "to": "N_2_10", "distance": 15 },
-    { "from": "N_2_3", "to": "N_2_12", "distance": 9 },
-
-    { "from": "N_3_1", "to": "N_3_2", "distance": 2 },
-    { "from": "N_3_1", "to": "N_3_11", "distance": 5 },
-    { "from": "N_3_11", "to": "N_3_3", "distance": 7 },
-    { "from": "N_3_3", "to": "N_3_4", "distance": 10 },
-    { "from": "N_3_4", "to": "N_3_5", "distance": 10 },
-    { "from": "N_3_5", "to": "N_3_6", "distance": 10 },
-    { "from": "N_3_6", "to": "N_3_7", "distance": 8 },
-    { "from": "N_3_7", "to": "N_3_8", "distance": 7.5 },
-    { "from": "N_3_5", "to": "N_3_9", "distance": 15 },
-    { "from": "N_3_8", "to": "N_3_10", "distance": 15 },
-    { "from": "N_3_3", "to": "N_3_12", "distance": 9 },
-
-    { "from": "N1", "to": "N2", "distance": 3 },
-    { "from": "N1", "to": "N3", "distance": 3.6 },
-    { "from": "N2", "to": "N4", "distance": 6.7 },
-    { "from": "N3", "to": "N4", "distance": 5.4 },
-    { "from": "N4", "to": "N5", "distance": 9.4 },
-    { "from": "N4", "to": "N6", "distance": 10 },
-    { "from": "N5", "to": "N6", "distance": 9.4 },
-    { "from": "N5", "to": "N7", "distance": 10 },
-    { "from": "N6", "to": "N7", "distance": 10.2 },
-    { "from": "N7", "to": "N8", "distance": 9.4 },
-    { "from": "N7", "to": "N9", "distance": 10 },
-    { "from": "N8", "to": "N9", "distance": 8.2 },
-    { "from": "N9", "to": "N10", "distance": 2.7 },
-    { "from": "N9", "to": "N17", "distance": 4.5 },
-    { "from": "N10", "to": "N11", "distance": 7.8 },
-    { "from": "N10", "to": "N17", "distance": 4.7 },
-    { "from": "N11", "to": "N12", "distance": 7.5 },
-    { "from": "N11", "to": "N17", "distance": 5 },
-    { "from": "N12", "to": "N13", "distance": 10 },
-    { "from": "N12", "to": "N16", "distance": 5.8 },
-    { "from": "N13", "to": "N14", "distance": 10 },
-    { "from": "N13", "to": "N15", "distance": 5.8 },
-    { "from": "N14", "to": "N15", "distance": 5.4 },
-    { "from": "N15", "to": "N16", "distance": 10 },
-    { "from": "N16", "to": "N17", "distance": 10 },
-    { "from": "N14", "to": "N18", "distance": 8 },
-    { "from": "N13", "to": "N19", "distance": 8 },
-    { "from": "N12", "to": "N20", "distance": 8 },
-    { "from": "N11", "to": "N21", "distance": 8 },
-    { "from": "N8", "to": "N22", "distance": 15 },
-    { "from": "N9", "to": "N23", "distance": 10.5 },
-    { "from": "N17", "to": "N24", "distance": 10.5 },
-    { "from": "N21", "to": "N25", "distance": 8 },
-    { "from": "N22", "to": "N23", "distance": 8 },
-    { "from": "N23", "to": "N24", "distance": 8 },
-    { "from": "N24", "to": "N25", "distance": 8 },
-    { "from": "N3", "to": "N26", "distance": 35 },
-    { "from": "N26", "to": "N27", "distance": 3.6 },
-    { "from": "N26", "to": "N22", "distance": 40 },
-    { "from": "N2", "to": "N28", "distance": 5 },
-    { "from": "N28", "to": "N29", "distance": 8 },
-    { "from": "N29", "to": "N5", "distance": 12 },
-    { "from": "N24", "to": "N30", "distance": 18 },
-    { "from": "N30", "to": "N31", "distance": 15 },
-    { "from": "N14", "to": "N32", "distance": 15 },
-
-    { "from": "N_5_1", "to": "N_5_2", "distance": 2 },
-    { "from": "N_5_1", "to": "N_5_12", "distance": 5 },
-    { "from": "N_5_12", "to": "N_5_3", "distance": 7 },
-    { "from": "N_5_3", "to": "N_5_4", "distance": 10 },
-    { "from": "N_5_4", "to": "N_5_5", "distance": 10 },
-    { "from": "N_5_5", "to": "N_5_6", "distance": 10 },
-    { "from": "N_5_6", "to": "N_5_7", "distance": 8 },
-    { "from": "N_5_7", "to": "N_5_8", "distance": 7.5 },
-    { "from": "N_5_5", "to": "N_5_9", "distance": 15 },
-    { "from": "N_5_8", "to": "N_5_10", "distance": 15 },
-    { "from": "N_5_9", "to": "N_5_11", "distance": 15 },
-    { "from": "N_5_3", "to": "N_5_13", "distance": 9 },
-
-    { "from": "N_6_1", "to": "N_6_2", "distance": 2 },
-    { "from": "N_6_1", "to": "N_6_12", "distance": 5 },
-    { "from": "N_6_12", "to": "N_6_3", "distance": 7 },
-    { "from": "N_6_3", "to": "N_6_4", "distance": 10 },
-    { "from": "N_6_4", "to": "N_6_5", "distance": 10 },
-    { "from": "N_6_5", "to": "N_6_6", "distance": 10 },
-    { "from": "N_6_6", "to": "N_6_7", "distance": 8 },
-    { "from": "N_6_7", "to": "N_6_8", "distance": 7.5 },
-    { "from": "N_6_5", "to": "N_6_9", "distance": 15 },
-    { "from": "N_6_8", "to": "N_6_10", "distance": 15 },
-    { "from": "N_6_9", "to": "N_6_11", "distance": 15 },
-    { "from": "N_6_3", "to": "N_6_13", "distance": 9 },
-
-    { "from": "N_0_2", "to": "N_1_1", "distance": 4 },
-    { "from": "N_1_1", "to": "N_2_1", "distance": 4 },
-    { "from": "N_2_1", "to": "N_3_1", "distance": 4 },
-    { "from": "N_3_1", "to": "N2", "distance": 4 },
-    { "from": "N2", "to": "N_5_1", "distance": 4 },
-    { "from": "N_5_1", "to": "N_6_1", "distance": 4 }
+    {
+      "from": "N_0_1",
+      "to": "N_0_4",
+      "distance": 8,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_0_4",
+      "to": "N_0_5",
+      "distance": 15,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_0_4",
+      "to": "N_0_2",
+      "distance": 18,
+      "kind": "lift",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_0_2",
+      "to": "N_0_3",
+      "distance": 2,
+      "kind": "lift",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_0_5",
+      "to": "N_0_6",
+      "distance": 16,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_0_6",
+      "to": "N_0_7",
+      "distance": 10,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_0_7",
+      "to": "N_0_8",
+      "distance": 10,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_0_8",
+      "to": "N_0_9",
+      "distance": 7.5,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_0_9",
+      "to": "N_0_10",
+      "distance": 7.5,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_0_4",
+      "to": "N_0_11",
+      "distance": 20,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_0_11",
+      "to": "N_0_12",
+      "distance": 30,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_0_5",
+      "to": "N_0_13",
+      "distance": 9,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_1_1",
+      "to": "N_1_2",
+      "distance": 2,
+      "kind": "lift",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_1_1",
+      "to": "N_1_11",
+      "distance": 5,
+      "kind": "lift",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_1_11",
+      "to": "N_1_3",
+      "distance": 7,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_1_3",
+      "to": "N_1_4",
+      "distance": 10,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_1_4",
+      "to": "N_1_5",
+      "distance": 10,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_1_5",
+      "to": "N_1_6",
+      "distance": 10,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_1_6",
+      "to": "N_1_7",
+      "distance": 8,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_1_7",
+      "to": "N_1_8",
+      "distance": 7.5,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_1_5",
+      "to": "N_1_9",
+      "distance": 15,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_1_8",
+      "to": "N_1_10",
+      "distance": 15,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_1_3",
+      "to": "N_1_12",
+      "distance": 9,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_2_1",
+      "to": "N_2_2",
+      "distance": 2,
+      "kind": "lift",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_2_1",
+      "to": "N_2_11",
+      "distance": 5,
+      "kind": "lift",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_2_11",
+      "to": "N_2_3",
+      "distance": 7,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_2_3",
+      "to": "N_2_4",
+      "distance": 10,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_2_4",
+      "to": "N_2_5",
+      "distance": 10,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_2_5",
+      "to": "N_2_6",
+      "distance": 10,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_2_6",
+      "to": "N_2_7",
+      "distance": 8,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_2_7",
+      "to": "N_2_8",
+      "distance": 7.5,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_2_5",
+      "to": "N_2_9",
+      "distance": 15,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_2_8",
+      "to": "N_2_10",
+      "distance": 15,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_2_3",
+      "to": "N_2_12",
+      "distance": 9,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_3_1",
+      "to": "N_3_2",
+      "distance": 2,
+      "kind": "lift",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_3_1",
+      "to": "N_3_11",
+      "distance": 5,
+      "kind": "lift",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_3_11",
+      "to": "N_3_3",
+      "distance": 7,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_3_3",
+      "to": "N_3_4",
+      "distance": 10,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_3_4",
+      "to": "N_3_5",
+      "distance": 10,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_3_5",
+      "to": "N_3_6",
+      "distance": 10,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_3_6",
+      "to": "N_3_7",
+      "distance": 8,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_3_7",
+      "to": "N_3_8",
+      "distance": 7.5,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_3_5",
+      "to": "N_3_9",
+      "distance": 15,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_3_8",
+      "to": "N_3_10",
+      "distance": 15,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_3_3",
+      "to": "N_3_12",
+      "distance": 9,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_5_1",
+      "to": "N_5_2",
+      "distance": 2,
+      "kind": "lift",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_5_1",
+      "to": "N_5_12",
+      "distance": 5,
+      "kind": "lift",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_5_12",
+      "to": "N_5_3",
+      "distance": 7,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_5_3",
+      "to": "N_5_4",
+      "distance": 10,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_5_4",
+      "to": "N_5_5",
+      "distance": 10,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_5_5",
+      "to": "N_5_6",
+      "distance": 10,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_5_6",
+      "to": "N_5_7",
+      "distance": 8,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_5_7",
+      "to": "N_5_8",
+      "distance": 7.5,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_5_5",
+      "to": "N_5_9",
+      "distance": 15,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_5_8",
+      "to": "N_5_10",
+      "distance": 15,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_5_9",
+      "to": "N_5_11",
+      "distance": 15,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_5_3",
+      "to": "N_5_13",
+      "distance": 9,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_6_1",
+      "to": "N_6_2",
+      "distance": 2,
+      "kind": "lift",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_6_1",
+      "to": "N_6_12",
+      "distance": 5,
+      "kind": "lift",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_6_12",
+      "to": "N_6_3",
+      "distance": 7,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_6_3",
+      "to": "N_6_4",
+      "distance": 10,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_6_4",
+      "to": "N_6_5",
+      "distance": 10,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_6_5",
+      "to": "N_6_6",
+      "distance": 10,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_6_6",
+      "to": "N_6_7",
+      "distance": 8,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_6_7",
+      "to": "N_6_8",
+      "distance": 7.5,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_6_5",
+      "to": "N_6_9",
+      "distance": 15,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_6_8",
+      "to": "N_6_10",
+      "distance": 15,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_6_9",
+      "to": "N_6_11",
+      "distance": 15,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_6_3",
+      "to": "N_6_13",
+      "distance": 9,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_0_2",
+      "to": "N_1_1",
+      "distance": 4,
+      "kind": "connector",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_1_1",
+      "to": "N_2_1",
+      "distance": 4,
+      "kind": "connector",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_2_1",
+      "to": "N_3_1",
+      "distance": 4,
+      "kind": "connector",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_5_1",
+      "to": "N_6_1",
+      "distance": 4,
+      "kind": "connector",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "COR_4F_JUNC_AE",
+      "to": "COR_4F_A1",
+      "distance": 6.2,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "COR_4F_A1",
+      "to": "COR_4F_A2",
+      "distance": 8.0,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "COR_4F_A2",
+      "to": "COR_4F_A3",
+      "distance": 7.2,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "COR_4F_A3",
+      "to": "COR_4F_A4",
+      "distance": 7.2,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "COR_4F_A4",
+      "to": "COR_4F_A5",
+      "distance": 7.2,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "COR_4F_A5",
+      "to": "COR_4F_A6",
+      "distance": 7.2,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "COR_4F_A6",
+      "to": "COR_4F_JUNC_AB",
+      "distance": 3.5,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "COR_4F_JUNC_AB",
+      "to": "COR_4F_B1",
+      "distance": 6.5,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "COR_4F_B1",
+      "to": "COR_4F_B2",
+      "distance": 6.0,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "COR_4F_B2",
+      "to": "COR_4F_B3",
+      "distance": 6.5,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "COR_4F_B3",
+      "to": "COR_4F_B4",
+      "distance": 6.5,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "COR_4F_B4",
+      "to": "COR_4F_JUNC_BC",
+      "distance": 5.8,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "COR_4F_JUNC_BC",
+      "to": "COR_4F_C1",
+      "distance": 5.2,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "COR_4F_C1",
+      "to": "COR_4F_C2",
+      "distance": 5.6,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "COR_4F_C2",
+      "to": "COR_4F_C3",
+      "distance": 5.2,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "COR_4F_C3",
+      "to": "COR_4F_C4",
+      "distance": 4.4,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "COR_4F_C4",
+      "to": "COR_4F_C5",
+      "distance": 4.8,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "COR_4F_C5",
+      "to": "COR_4F_JUNC_CD",
+      "distance": 5.2,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "COR_4F_JUNC_CD",
+      "to": "COR_4F_D1",
+      "distance": 5.1,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "COR_4F_D1",
+      "to": "COR_4F_D2",
+      "distance": 6.0,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "COR_4F_D2",
+      "to": "COR_4F_D3",
+      "distance": 7.6,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "COR_4F_D3",
+      "to": "COR_4F_D4",
+      "distance": 6.8,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "COR_4F_D4",
+      "to": "COR_4F_D5",
+      "distance": 5.1,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "COR_4F_D5",
+      "to": "COR_4F_JUNC_DE",
+      "distance": 7.6,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "COR_4F_JUNC_DE",
+      "to": "COR_4F_E1",
+      "distance": 6.2,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "COR_4F_E1",
+      "to": "COR_4F_E2",
+      "distance": 4.7,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "COR_4F_E2",
+      "to": "COR_4F_JUNC_AE",
+      "distance": 2.9,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "COR_4F_E2",
+      "to": "COR_4F_E_HUB",
+      "distance": 4.5,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "COR_4F_NW",
+      "to": "COR_4F_A6",
+      "distance": 35.9,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N8",
+      "to": "N9",
+      "distance": 7.7,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N8",
+      "to": "COR_4F_A6",
+      "distance": 16.6,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N9",
+      "to": "COR_4F_A5",
+      "distance": 9.4,
+      "kind": "corridor",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_C401",
+      "to": "COR_4F_A1",
+      "distance": 7.2,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_401",
+      "to": "COR_4F_A1",
+      "distance": 7.2,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_C402",
+      "to": "COR_4F_A3",
+      "distance": 5.9,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_402",
+      "to": "COR_4F_A3",
+      "distance": 5.9,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_C403",
+      "to": "COR_4F_A2",
+      "distance": 7.9,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_403",
+      "to": "COR_4F_A2",
+      "distance": 7.9,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_C404",
+      "to": "COR_4F_C5",
+      "distance": 4.2,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_404",
+      "to": "COR_4F_C5",
+      "distance": 4.2,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_C405",
+      "to": "COR_4F_D2",
+      "distance": 7.4,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_405",
+      "to": "COR_4F_D2",
+      "distance": 7.4,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_C406",
+      "to": "COR_4F_D4",
+      "distance": 4.7,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_406",
+      "to": "COR_4F_D4",
+      "distance": 4.7,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_C407",
+      "to": "COR_4F_C1",
+      "distance": 6.4,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_407",
+      "to": "COR_4F_C1",
+      "distance": 6.4,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_CL-01",
+      "to": "COR_4F_A1",
+      "distance": 8.4,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_CL-02",
+      "to": "COR_4F_A2",
+      "distance": 5.4,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_CL-03",
+      "to": "COR_4F_B2",
+      "distance": 2.4,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_CL-04",
+      "to": "COR_4F_B3",
+      "distance": 3.3,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_CL-05",
+      "to": "COR_4F_B4",
+      "distance": 3.5,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_CL-06",
+      "to": "COR_4F_C1",
+      "distance": 4.3,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_CL-07",
+      "to": "COR_4F_C2",
+      "distance": 4.3,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_CL-08",
+      "to": "COR_4F_B4",
+      "distance": 5.2,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_CL-09",
+      "to": "COR_4F_B3",
+      "distance": 5.8,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_CL-10",
+      "to": "COR_4F_B2",
+      "distance": 7.6,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_CC1",
+      "to": "COR_4F_D3",
+      "distance": 5.3,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_CC2",
+      "to": "COR_4F_D4",
+      "distance": 5.5,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_D-1",
+      "to": "COR_4F_C4",
+      "distance": 4.3,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_D-2",
+      "to": "COR_4F_D1",
+      "distance": 7.4,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_HOD-CABIN",
+      "to": "COR_4F_A4",
+      "distance": 6.0,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_FAC-A1",
+      "to": "COR_4F_A5",
+      "distance": 6.0,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_FAC-A2",
+      "to": "COR_4F_A4",
+      "distance": 7.7,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_FAC-B-CORNER",
+      "to": "COR_4F_JUNC_BC",
+      "distance": 4.2,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_FAC-B-INNER",
+      "to": "COR_4F_B4",
+      "distance": 6.6,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_FAC-C1",
+      "to": "COR_4F_C4",
+      "distance": 4.2,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_FAC-C2",
+      "to": "COR_4F_C5",
+      "distance": 4.3,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_FAC-D1",
+      "to": "COR_4F_D2",
+      "distance": 5.5,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_FAC-D2",
+      "to": "COR_4F_D2",
+      "distance": 5.5,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_CS-COORD",
+      "to": "COR_4F_E1",
+      "distance": 5.7,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_FAC-E",
+      "to": "COR_4F_E1",
+      "distance": 7.2,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_SEM-HALL-4F",
+      "to": "COR_4F_A5",
+      "distance": 4.9,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_SERVER-ROOM-4F",
+      "to": "COR_4F_B1",
+      "distance": 1.0,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_STORE-ROOM-4F",
+      "to": "COR_4F_JUNC_AB",
+      "distance": 2.7,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_PANTRY-4F",
+      "to": "COR_4F_E_HUB",
+      "distance": 5.1,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_GIRLS-COMMON-4F",
+      "to": "COR_4F_E_HUB",
+      "distance": 5.2,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_CONF-ROOM-4F",
+      "to": "COR_4F_E_HUB",
+      "distance": 9.9,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_DRINK-WATER-A",
+      "to": "COR_4F_A6",
+      "distance": 5.4,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_WASH-GIRLS-A",
+      "to": "COR_4F_A6",
+      "distance": 5.0,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_WASH-BOYS-A",
+      "to": "COR_4F_A6",
+      "distance": 6.1,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_DRINK-WATER-D",
+      "to": "COR_4F_D1",
+      "distance": 6.2,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_WASH-GIRLS-D",
+      "to": "COR_4F_JUNC_CD",
+      "distance": 5.8,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_WASH-BOYS-D",
+      "to": "COR_4F_JUNC_CD",
+      "distance": 7.3,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_RECYCLE-BIN-C",
+      "to": "COR_4F_JUNC_CD",
+      "distance": 3.4,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_EXIT-STAIR-A",
+      "to": "COR_4F_A3",
+      "distance": 6.4,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_EXIT-STAIR-C",
+      "to": "COR_4F_C3",
+      "distance": 4.2,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_EXIT-STAIR-D",
+      "to": "COR_4F_D5",
+      "distance": 3.7,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_COURTYARD-4F",
+      "to": "COR_4F_A3",
+      "distance": 16.9,
+      "kind": "door",
+      "accessible": true,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_EXIT-STAIR-A",
+      "to": "N_3_2",
+      "distance": 12.0,
+      "kind": "stairs",
+      "accessible": false,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_EXIT-STAIR-A",
+      "to": "N_5_2",
+      "distance": 12.0,
+      "kind": "stairs",
+      "accessible": false,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_EXIT-STAIR-C",
+      "to": "N_3_2",
+      "distance": 14.0,
+      "kind": "stairs",
+      "accessible": false,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_EXIT-STAIR-C",
+      "to": "N_5_2",
+      "distance": 14.0,
+      "kind": "stairs",
+      "accessible": false,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_EXIT-STAIR-D",
+      "to": "N_3_2",
+      "distance": 14.0,
+      "kind": "stairs",
+      "accessible": false,
+      "closed": false,
+      "bidirectional": true
+    },
+    {
+      "from": "N_4F_EXIT-STAIR-D",
+      "to": "N_5_2",
+      "distance": 14.0,
+      "kind": "stairs",
+      "accessible": false,
+      "closed": false,
+      "bidirectional": true
+    }
   ]
 }

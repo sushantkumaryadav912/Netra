@@ -6,7 +6,7 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Magnetometer } from 'expo-sensors';
 import Svg, { Circle, Defs, G, Image as SvgImage, Line, LinearGradient, Path, Polygon, Polyline, RadialGradient, Rect, Stop, Text as SvgText } from 'react-native-svg';
 
-const SIT_4TH_FLOOR_IMAGE = require('@/assets/images/sit_fourth_floor.jpg');
+const SIT_4TH_FLOOR_IMAGE = require('@/assets/images/sit_fourth_floor_new.png');
 import {
   ArrowLeft,
   ArrowRight,
@@ -76,7 +76,7 @@ export default function NavigateScreen() {
   const [arrivalSaved, setArrivalSaved] = useState(false);
 
   const searchResults = useMemo(() => query.trim() ? searchLocations(locations, query, 8) : [], [locations, query]);
-  const popular = useMemo(() => ['C404', 'CSE-LAB-3', 'LIB-4F', 'STAIR-C-1'].map((id) => provider.getLocationById(id)).filter((location): location is Location => Boolean(location)), [provider]);
+  const popular = useMemo(() => ['401', 'CL-01', 'CL-03', 'SEM-HALL-4F', 'CC1'].map((id) => provider.getLocationById(id)).filter((location): location is Location => Boolean(location)), [provider]);
   const currentWaypointIndex = route ? Math.min(route.waypoints.length - 1, Math.floor(progress * route.waypoints.length)) : 0;
   const remainingDistance = route ? Math.max(0, Math.round(route.distance * (1 - progress))) : 0;
 
@@ -137,7 +137,7 @@ export default function NavigateScreen() {
   };
 
   const handleConfirmLocation = () => {
-    const targetDest = selectedDestination || locations.find((l) => l.id === 'C404') || locations[0];
+    const targetDest = selectedDestination || locations.find((l) => l.id === '401') || locations[0];
     if (targetDest) {
       selectDestination(targetDest, locationResult?.landmark);
       beginNavigation();
@@ -148,7 +148,7 @@ export default function NavigateScreen() {
     if (selectedDestination && route) {
       setStep('preview');
     } else {
-      const fallbackTarget = locations.find((l) => l.id === 'C404') || locations[0];
+      const fallbackTarget = locations.find((l) => l.id === '401') || locations[0];
       if (fallbackTarget) {
         selectDestination(fallbackTarget);
       } else {
@@ -159,7 +159,7 @@ export default function NavigateScreen() {
 
   const beginNavigation = () => {
     if (!selectedDestination || !route) {
-      const fallbackDest = selectedDestination || locations.find((l) => l.id === 'C404') || locations[0];
+      const fallbackDest = selectedDestination || locations.find((l) => l.id === '401') || locations[0];
       if (fallbackDest) {
         selectDestination(fallbackDest, locationResult?.landmark);
       }
@@ -174,20 +174,20 @@ export default function NavigateScreen() {
     try {
       // Query dynamic backend localization engine
       const res = await localizationApi.localizeEvidence({
-        ocr_text: ['C403', 'Wing C', 'Floor 4'],
+        ocr_text: ['403', 'Wing A', 'Floor 4'],
         floor_hint: 4,
       });
 
       setLocationResult({
         floor: res.floor ?? 4,
-        wing: res.wing ?? 'C',
-        landmark: res.location_id || res.location || res.landmark_id || 'C403',
+        wing: res.wing ?? 'A',
+        landmark: res.location_id || res.location || res.landmark_id || '403',
         confidence: res.confidence || 0.94,
       });
       setStep('confirm');
     } catch (err) {
       console.warn('[Navigate] Backend localization failed, using fallback:', err);
-      setLocationResult({ floor: 4, wing: 'C', landmark: 'C403', confidence: 0.90 });
+      setLocationResult({ floor: 4, wing: 'A', landmark: '403', confidence: 0.90 });
       setStep('confirm');
     } finally {
       setIsScanning(false);
@@ -627,7 +627,7 @@ function EmptySearch() {
     <View style={styles.emptySearch}>
       <Search color={colors.neutral[400]} size={28} />
       <Text style={styles.emptyTitle}>No destination found</Text>
-      <Text style={styles.emptyText}>Try searching by room code like C404 or lab name.</Text>
+      <Text style={styles.emptyText}>Try searching by room code like 401 or lab name (CL-01).</Text>
     </View>
   );
 }

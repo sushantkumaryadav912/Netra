@@ -1,110 +1,1817 @@
 [
-  { "id": "MAIN-ENT", "name": "Main Entrance", "type": "entrance", "floor": 0, "wing": "C", "position": { "x": 30, "y": 2 } },
-  { "id": "RECEPTION", "name": "Main Reception", "type": "office", "floor": 0, "wing": "C", "position": { "x": 30, "y": 10 } },
-  { "id": "ADMIN-0F", "name": "Administrative Office", "type": "office", "floor": 0, "wing": "B", "position": { "x": 15, "y": 10 } },
-  { "id": "CAF-0F", "name": "Central Cafeteria", "type": "cafeteria", "floor": 0, "wing": "D", "position": { "x": 50, "y": 10 } },
-  { "id": "AUD-MAIN", "name": "Auditorium Main Hall", "type": "auditorium", "floor": 0, "wing": "A", "position": { "x": 80, "y": 20 } },
-  { "id": "G01", "name": "Classroom G01", "type": "classroom", "floor": 0, "wing": "C", "position": { "x": 15, "y": 26 } },
-  { "id": "G02", "name": "Classroom G02", "type": "classroom", "floor": 0, "wing": "C", "position": { "x": 25, "y": 26 } },
-  { "id": "G03", "name": "Classroom G03", "type": "classroom", "floor": 0, "wing": "C", "position": { "x": 35, "y": 26 } },
-  { "id": "G04", "name": "Classroom G04", "type": "classroom", "floor": 0, "wing": "C", "position": { "x": 42.5, "y": 26 } },
-  { "id": "BASIC-ENG-LAB", "name": "Basic Engineering Workshop", "type": "lab", "floor": 0, "wing": "C", "position": { "x": 50, "y": 26 } },
-  { "id": "WASH-0F", "name": "Washroom Ground Floor", "type": "washroom", "floor": 0, "wing": "C", "position": { "x": 20, "y": 18 } },
-  { "id": "STAIR-0F", "name": "Staircase Ground Floor", "type": "staircase", "floor": 0, "wing": "C", "position": { "x": 10, "y": 5 } },
-  { "id": "LIFT-0F", "name": "Lift Ground Floor", "type": "lift", "floor": 0, "wing": "C", "position": { "x": 12, "y": 5 } },
-
-  { "id": "C101", "name": "Classroom 101", "type": "classroom", "floor": 1, "wing": "C", "position": { "x": 15, "y": 10 } },
-  { "id": "C102", "name": "Classroom 102", "type": "classroom", "floor": 1, "wing": "C", "position": { "x": 25, "y": 10 } },
-  { "id": "C103", "name": "Classroom 103", "type": "classroom", "floor": 1, "wing": "C", "position": { "x": 35, "y": 10 } },
-  { "id": "C104", "name": "Classroom 104", "type": "classroom", "floor": 1, "wing": "C", "position": { "x": 42.5, "y": 18.2 } },
-  { "id": "C105", "name": "Classroom 105", "type": "classroom", "floor": 1, "wing": "C", "position": { "x": 42.5, "y": 26 } },
-  { "id": "C106", "name": "Classroom 106", "type": "classroom", "floor": 1, "wing": "C", "position": { "x": 35, "y": 26 } },
-  { "id": "PHY-LAB-1F", "name": "Physics Lab", "type": "lab", "floor": 1, "wing": "C", "position": { "x": 50, "y": 10 } },
-  { "id": "CHEM-LAB-1F", "name": "Chemistry Lab", "type": "lab", "floor": 1, "wing": "C", "position": { "x": 50, "y": 26 } },
-  { "id": "FAC-1F", "name": "Applied Sciences Faculty Room", "type": "faculty_room", "floor": 1, "wing": "C", "position": { "x": 8, "y": 10 } },
-  { "id": "WASH-1F", "name": "Washroom 1st Floor", "type": "washroom", "floor": 1, "wing": "C", "position": { "x": 20, "y": 18 } },
-  { "id": "STAIR-1F", "name": "Staircase 1st Floor", "type": "staircase", "floor": 1, "wing": "C", "position": { "x": 10, "y": 5 } },
-  { "id": "LIFT-1F", "name": "Lift 1st Floor", "type": "lift", "floor": 1, "wing": "C", "position": { "x": 12, "y": 5 } },
-
-  { "id": "C201", "name": "Classroom 201", "type": "classroom", "floor": 2, "wing": "C", "position": { "x": 15, "y": 10 } },
-  { "id": "C202", "name": "Classroom 202", "type": "classroom", "floor": 2, "wing": "C", "position": { "x": 25, "y": 10 } },
-  { "id": "C203", "name": "Classroom 203", "type": "classroom", "floor": 2, "wing": "C", "position": { "x": 35, "y": 10 } },
-  { "id": "C204", "name": "Classroom 204", "type": "classroom", "floor": 2, "wing": "C", "position": { "x": 42.5, "y": 18.2 } },
-  { "id": "C205", "name": "Classroom 205", "type": "classroom", "floor": 2, "wing": "C", "position": { "x": 42.5, "y": 26 } },
-  { "id": "C206", "name": "Classroom 206", "type": "classroom", "floor": 2, "wing": "C", "position": { "x": 35, "y": 26 } },
-  { "id": "ECE-LAB-2F", "name": "Electronics & Circuits Lab", "type": "lab", "floor": 2, "wing": "C", "position": { "x": 50, "y": 10 } },
-  { "id": "VLSI-LAB-2F", "name": "VLSI Design Lab", "type": "lab", "floor": 2, "wing": "C", "position": { "x": 50, "y": 26 } },
-  { "id": "FAC-2F", "name": "E&TC Faculty Room", "type": "faculty_room", "floor": 2, "wing": "C", "position": { "x": 8, "y": 10 } },
-  { "id": "WASH-2F", "name": "Washroom 2nd Floor", "type": "washroom", "floor": 2, "wing": "C", "position": { "x": 20, "y": 18 } },
-  { "id": "STAIR-2F", "name": "Staircase 2nd Floor", "type": "staircase", "floor": 2, "wing": "C", "position": { "x": 10, "y": 5 } },
-  { "id": "LIFT-2F", "name": "Lift 2nd Floor", "type": "lift", "floor": 2, "wing": "C", "position": { "x": 12, "y": 5 } },
-
-  { "id": "C301", "name": "Classroom 301", "type": "classroom", "floor": 3, "wing": "C", "position": { "x": 15, "y": 10 } },
-  { "id": "C302", "name": "Classroom 302", "type": "classroom", "floor": 3, "wing": "C", "position": { "x": 25, "y": 10 } },
-  { "id": "C303", "name": "Classroom 303", "type": "classroom", "floor": 3, "wing": "C", "position": { "x": 35, "y": 10 } },
-  { "id": "C304", "name": "Classroom 304", "type": "classroom", "floor": 3, "wing": "C", "position": { "x": 42.5, "y": 18.2 } },
-  { "id": "C305", "name": "Classroom 305", "type": "classroom", "floor": 3, "wing": "C", "position": { "x": 42.5, "y": 26 } },
-  { "id": "C306", "name": "Classroom 306", "type": "classroom", "floor": 3, "wing": "C", "position": { "x": 35, "y": 26 } },
-  { "id": "MECH-LAB-3F", "name": "Robotics & Automation Lab", "type": "lab", "floor": 3, "wing": "C", "position": { "x": 50, "y": 10 } },
-  { "id": "CIVIL-LAB-3F", "name": "CAD / CAM Lab", "type": "lab", "floor": 3, "wing": "C", "position": { "x": 50, "y": 26 } },
-  { "id": "FAC-3F", "name": "Mechanical Faculty Room", "type": "faculty_room", "floor": 3, "wing": "C", "position": { "x": 8, "y": 10 } },
-  { "id": "WASH-3F", "name": "Washroom 3rd Floor", "type": "washroom", "floor": 3, "wing": "C", "position": { "x": 20, "y": 18 } },
-  { "id": "STAIR-3F", "name": "Staircase 3rd Floor", "type": "staircase", "floor": 3, "wing": "C", "position": { "x": 10, "y": 5 } },
-  { "id": "LIFT-3F", "name": "Lift 3rd Floor", "type": "lift", "floor": 3, "wing": "C", "position": { "x": 12, "y": 5 } },
-
-  { "id": "DRAW-HALL-4F", "name": "Drawing Hall", "type": "other", "floor": 4, "wing": "E", "position": { "x": 18.5, "y": 67.9 } },
-  { "id": "ACT-CELL-4F", "name": "Student Activity Center", "type": "other", "floor": 4, "wing": "E", "position": { "x": 35.0, "y": 63.6 } },
-  { "id": "ADM-CELL-4F", "name": "Admission Cell", "type": "office", "floor": 4, "wing": "E", "position": { "x": 35.0, "y": 79.2 } },
-  { "id": "CONF-HALL-4F", "name": "Conference Hall", "type": "auditorium", "floor": 4, "wing": "E", "position": { "x": 21.1, "y": 79.2 } },
-  { "id": "C401", "name": "Classroom C401 (CS Dept)", "type": "classroom", "floor": 4, "wing": "A", "position": { "x": 36.9, "y": 36.8 } },
-  { "id": "C402", "name": "Classroom C402 (CS Dept)", "type": "classroom", "floor": 4, "wing": "A", "position": { "x": 43.5, "y": 26.9 } },
-  { "id": "C403", "name": "Classroom C403 (CS Dept)", "type": "classroom", "floor": 4, "wing": "A", "position": { "x": 50.1, "y": 17.0 } },
-  { "id": "C404", "name": "Classroom C404 (CS Dept)", "type": "classroom", "floor": 4, "wing": "B", "position": { "x": 63.3, "y": 12.7 } },
-  { "id": "C405", "name": "Classroom C405 (CS Dept)", "type": "classroom", "floor": 4, "wing": "B", "position": { "x": 73.8, "y": 18.4 } },
-  { "id": "C406", "name": "Classroom C406 (CS Dept)", "type": "classroom", "floor": 4, "wing": "C", "position": { "x": 84.4, "y": 25.5 } },
-  { "id": "C407", "name": "Classroom C407 (CS Dept)", "type": "classroom", "floor": 4, "wing": "D", "position": { "x": 79.1, "y": 80.6 } },
-  { "id": "C408", "name": "Classroom C408 (CS Dept)", "type": "classroom", "floor": 4, "wing": "D", "position": { "x": 66.0, "y": 80.6 } },
-  { "id": "C409", "name": "Classroom C409 (CS Dept)", "type": "classroom", "floor": 4, "wing": "D", "position": { "x": 54.1, "y": 80.6 } },
-  { "id": "CSE-LAB-1", "name": "CSE Lab 1", "type": "lab", "floor": 4, "wing": "A", "position": { "x": 47.5, "y": 22.6 } },
-  { "id": "CSE-LAB-2", "name": "CSE Lab 2", "type": "lab", "floor": 4, "wing": "B", "position": { "x": 72.5, "y": 19.8 } },
-  { "id": "CSE-LAB-3", "name": "CSE Lab 3", "type": "lab", "floor": 4, "wing": "C", "position": { "x": 93.7, "y": 43.8 } },
-  { "id": "CSE-LAB-4", "name": "CSE Lab 4", "type": "lab", "floor": 4, "wing": "D", "position": { "x": 93.7, "y": 67.9 } },
-  { "id": "FAC-C-1", "name": "CS Dept Head Office", "type": "faculty_room", "floor": 4, "wing": "B", "position": { "x": 58.0, "y": 9.9 } },
-  { "id": "FAC-C-2", "name": "CS Faculty Room", "type": "faculty_room", "floor": 4, "wing": "C", "position": { "x": 93.7, "y": 53.7 } },
-  { "id": "STAIR-A", "name": "Staircase & Exit Wing A", "type": "staircase", "floor": 4, "wing": "A", "position": { "x": 50.8, "y": 32.5 } },
-  { "id": "LIFT-A", "name": "Lift Wing A", "type": "lift", "floor": 4, "wing": "A", "position": { "x": 52.0, "y": 32.5 } },
-  { "id": "STAIR-C", "name": "Staircase & Exit Wing C", "type": "staircase", "floor": 4, "wing": "C", "position": { "x": 82.5, "y": 58.0 } },
-  { "id": "LIFT-C", "name": "Lift Wing C", "type": "lift", "floor": 4, "wing": "C", "position": { "x": 84.0, "y": 58.0 } },
-  { "id": "STAIR-D", "name": "Staircase & Exit Wing D", "type": "staircase", "floor": 4, "wing": "D", "position": { "x": 51.5, "y": 73.5 } },
-  { "id": "LIFT-D", "name": "Lift Wing D", "type": "lift", "floor": 4, "wing": "D", "position": { "x": 49.5, "y": 73.5 } },
-  { "id": "OPEN-SPACE-4F", "name": "Central Open Space", "type": "other", "floor": 4, "wing": "B", "position": { "x": 63.3, "y": 36.8 } },
-
-
-  { "id": "C501", "name": "Classroom 501", "type": "classroom", "floor": 5, "wing": "C", "position": { "x": 15, "y": 10 } },
-  { "id": "C502", "name": "Classroom 502", "type": "classroom", "floor": 5, "wing": "C", "position": { "x": 25, "y": 10 } },
-  { "id": "C503", "name": "Classroom 503", "type": "classroom", "floor": 5, "wing": "C", "position": { "x": 35, "y": 10 } },
-  { "id": "C504", "name": "Classroom 504", "type": "classroom", "floor": 5, "wing": "C", "position": { "x": 42.5, "y": 18.2 } },
-  { "id": "C505", "name": "Classroom 505", "type": "classroom", "floor": 5, "wing": "C", "position": { "x": 42.5, "y": 26 } },
-  { "id": "C506", "name": "Classroom 506", "type": "classroom", "floor": 5, "wing": "C", "position": { "x": 35, "y": 26 } },
-  { "id": "AIML-LAB-5F", "name": "AI & ML Innovation Lab", "type": "lab", "floor": 5, "wing": "C", "position": { "x": 50, "y": 10 } },
-  { "id": "CLOUD-LAB-5F", "name": "Cloud Computing Lab", "type": "lab", "floor": 5, "wing": "C", "position": { "x": 50, "y": 26 } },
-  { "id": "SEM-HALL-5F", "name": "5th Floor Seminar Hall", "type": "auditorium", "floor": 5, "wing": "B", "position": { "x": 65, "y": 20 } },
-  { "id": "FAC-5F", "name": "IT Faculty Room", "type": "faculty_room", "floor": 5, "wing": "C", "position": { "x": 8, "y": 10 } },
-  { "id": "WASH-5F", "name": "Washroom 5th Floor", "type": "washroom", "floor": 5, "wing": "C", "position": { "x": 20, "y": 18 } },
-  { "id": "STAIR-5F", "name": "Staircase 5th Floor", "type": "staircase", "floor": 5, "wing": "C", "position": { "x": 10, "y": 5 } },
-  { "id": "LIFT-5F", "name": "Lift 5th Floor", "type": "lift", "floor": 5, "wing": "C", "position": { "x": 12, "y": 5 } },
-
-  { "id": "C601", "name": "Classroom 601", "type": "classroom", "floor": 6, "wing": "C", "position": { "x": 15, "y": 10 } },
-  { "id": "C602", "name": "Classroom 602", "type": "classroom", "floor": 6, "wing": "C", "position": { "x": 25, "y": 10 } },
-  { "id": "C603", "name": "Classroom 603", "type": "classroom", "floor": 6, "wing": "C", "position": { "x": 35, "y": 10 } },
-  { "id": "C604", "name": "Classroom 604", "type": "classroom", "floor": 6, "wing": "C", "position": { "x": 42.5, "y": 18.2 } },
-  { "id": "C605", "name": "Classroom 605", "type": "classroom", "floor": 6, "wing": "C", "position": { "x": 42.5, "y": 26 } },
-  { "id": "C606", "name": "Classroom 606", "type": "classroom", "floor": 6, "wing": "C", "position": { "x": 35, "y": 26 } },
-  { "id": "HPC-LAB-6F", "name": "High Performance Computing Lab", "type": "lab", "floor": 6, "wing": "C", "position": { "x": 50, "y": 10 } },
-  { "id": "CYBER-LAB-6F", "name": "Cyber Security Research Lab", "type": "lab", "floor": 6, "wing": "C", "position": { "x": 50, "y": 26 } },
-  { "id": "CONF-6F", "name": "Executive Conference Room", "type": "office", "floor": 6, "wing": "B", "position": { "x": 65, "y": 20 } },
-  { "id": "FAC-6F", "name": "Research Faculty Offices", "type": "faculty_room", "floor": 6, "wing": "C", "position": { "x": 8, "y": 10 } },
-  { "id": "WASH-6F", "name": "Washroom 6th Floor", "type": "washroom", "floor": 6, "wing": "C", "position": { "x": 20, "y": 18 } },
-  { "id": "STAIR-6F", "name": "Staircase 6th Floor", "type": "staircase", "floor": 6, "wing": "C", "position": { "x": 10, "y": 5 } },
-  { "id": "LIFT-6F", "name": "Lift 6th Floor", "type": "lift", "floor": 6, "wing": "C", "position": { "x": 12, "y": 5 } }
+  {
+    "id": "MAIN-ENT",
+    "name": "Main Entrance",
+    "type": "entrance",
+    "floor": 0,
+    "wing": "C",
+    "position": {
+      "x": 30,
+      "y": 2
+    }
+  },
+  {
+    "id": "RECEPTION",
+    "name": "Main Reception",
+    "type": "office",
+    "floor": 0,
+    "wing": "C",
+    "position": {
+      "x": 30,
+      "y": 10
+    }
+  },
+  {
+    "id": "ADMIN-0F",
+    "name": "Administrative Office",
+    "type": "office",
+    "floor": 0,
+    "wing": "B",
+    "position": {
+      "x": 15,
+      "y": 10
+    }
+  },
+  {
+    "id": "CAF-0F",
+    "name": "Central Cafeteria",
+    "type": "cafeteria",
+    "floor": 0,
+    "wing": "D",
+    "position": {
+      "x": 50,
+      "y": 10
+    }
+  },
+  {
+    "id": "AUD-MAIN",
+    "name": "Auditorium Main Hall",
+    "type": "auditorium",
+    "floor": 0,
+    "wing": "A",
+    "position": {
+      "x": 80,
+      "y": 20
+    }
+  },
+  {
+    "id": "G01",
+    "name": "Classroom G01",
+    "type": "classroom",
+    "floor": 0,
+    "wing": "C",
+    "position": {
+      "x": 15,
+      "y": 26
+    }
+  },
+  {
+    "id": "G02",
+    "name": "Classroom G02",
+    "type": "classroom",
+    "floor": 0,
+    "wing": "C",
+    "position": {
+      "x": 25,
+      "y": 26
+    }
+  },
+  {
+    "id": "G03",
+    "name": "Classroom G03",
+    "type": "classroom",
+    "floor": 0,
+    "wing": "C",
+    "position": {
+      "x": 35,
+      "y": 26
+    }
+  },
+  {
+    "id": "G04",
+    "name": "Classroom G04",
+    "type": "classroom",
+    "floor": 0,
+    "wing": "C",
+    "position": {
+      "x": 42.5,
+      "y": 26
+    }
+  },
+  {
+    "id": "BASIC-ENG-LAB",
+    "name": "Basic Engineering Workshop",
+    "type": "lab",
+    "floor": 0,
+    "wing": "C",
+    "position": {
+      "x": 50,
+      "y": 26
+    }
+  },
+  {
+    "id": "WASH-0F",
+    "name": "Washroom Ground Floor",
+    "type": "washroom",
+    "floor": 0,
+    "wing": "C",
+    "position": {
+      "x": 20,
+      "y": 18
+    }
+  },
+  {
+    "id": "STAIR-0F",
+    "name": "Staircase Ground Floor",
+    "type": "staircase",
+    "floor": 0,
+    "wing": "C",
+    "position": {
+      "x": 10,
+      "y": 5
+    }
+  },
+  {
+    "id": "LIFT-0F",
+    "name": "Lift Ground Floor",
+    "type": "lift",
+    "floor": 0,
+    "wing": "C",
+    "position": {
+      "x": 12,
+      "y": 5
+    }
+  },
+  {
+    "id": "C101",
+    "name": "Classroom 101",
+    "type": "classroom",
+    "floor": 1,
+    "wing": "C",
+    "position": {
+      "x": 15,
+      "y": 10
+    }
+  },
+  {
+    "id": "C102",
+    "name": "Classroom 102",
+    "type": "classroom",
+    "floor": 1,
+    "wing": "C",
+    "position": {
+      "x": 25,
+      "y": 10
+    }
+  },
+  {
+    "id": "C103",
+    "name": "Classroom 103",
+    "type": "classroom",
+    "floor": 1,
+    "wing": "C",
+    "position": {
+      "x": 35,
+      "y": 10
+    }
+  },
+  {
+    "id": "C104",
+    "name": "Classroom 104",
+    "type": "classroom",
+    "floor": 1,
+    "wing": "C",
+    "position": {
+      "x": 42.5,
+      "y": 18.2
+    }
+  },
+  {
+    "id": "C105",
+    "name": "Classroom 105",
+    "type": "classroom",
+    "floor": 1,
+    "wing": "C",
+    "position": {
+      "x": 42.5,
+      "y": 26
+    }
+  },
+  {
+    "id": "C106",
+    "name": "Classroom 106",
+    "type": "classroom",
+    "floor": 1,
+    "wing": "C",
+    "position": {
+      "x": 35,
+      "y": 26
+    }
+  },
+  {
+    "id": "PHY-LAB-1F",
+    "name": "Physics Lab",
+    "type": "lab",
+    "floor": 1,
+    "wing": "C",
+    "position": {
+      "x": 50,
+      "y": 10
+    }
+  },
+  {
+    "id": "CHEM-LAB-1F",
+    "name": "Chemistry Lab",
+    "type": "lab",
+    "floor": 1,
+    "wing": "C",
+    "position": {
+      "x": 50,
+      "y": 26
+    }
+  },
+  {
+    "id": "FAC-1F",
+    "name": "Applied Sciences Faculty Room",
+    "type": "faculty_room",
+    "floor": 1,
+    "wing": "C",
+    "position": {
+      "x": 8,
+      "y": 10
+    }
+  },
+  {
+    "id": "WASH-1F",
+    "name": "Washroom 1st Floor",
+    "type": "washroom",
+    "floor": 1,
+    "wing": "C",
+    "position": {
+      "x": 20,
+      "y": 18
+    }
+  },
+  {
+    "id": "STAIR-1F",
+    "name": "Staircase 1st Floor",
+    "type": "staircase",
+    "floor": 1,
+    "wing": "C",
+    "position": {
+      "x": 10,
+      "y": 5
+    }
+  },
+  {
+    "id": "LIFT-1F",
+    "name": "Lift 1st Floor",
+    "type": "lift",
+    "floor": 1,
+    "wing": "C",
+    "position": {
+      "x": 12,
+      "y": 5
+    }
+  },
+  {
+    "id": "C201",
+    "name": "Classroom 201",
+    "type": "classroom",
+    "floor": 2,
+    "wing": "C",
+    "position": {
+      "x": 15,
+      "y": 10
+    }
+  },
+  {
+    "id": "C202",
+    "name": "Classroom 202",
+    "type": "classroom",
+    "floor": 2,
+    "wing": "C",
+    "position": {
+      "x": 25,
+      "y": 10
+    }
+  },
+  {
+    "id": "C203",
+    "name": "Classroom 203",
+    "type": "classroom",
+    "floor": 2,
+    "wing": "C",
+    "position": {
+      "x": 35,
+      "y": 10
+    }
+  },
+  {
+    "id": "C204",
+    "name": "Classroom 204",
+    "type": "classroom",
+    "floor": 2,
+    "wing": "C",
+    "position": {
+      "x": 42.5,
+      "y": 18.2
+    }
+  },
+  {
+    "id": "C205",
+    "name": "Classroom 205",
+    "type": "classroom",
+    "floor": 2,
+    "wing": "C",
+    "position": {
+      "x": 42.5,
+      "y": 26
+    }
+  },
+  {
+    "id": "C206",
+    "name": "Classroom 206",
+    "type": "classroom",
+    "floor": 2,
+    "wing": "C",
+    "position": {
+      "x": 35,
+      "y": 26
+    }
+  },
+  {
+    "id": "ECE-LAB-2F",
+    "name": "Electronics & Circuits Lab",
+    "type": "lab",
+    "floor": 2,
+    "wing": "C",
+    "position": {
+      "x": 50,
+      "y": 10
+    }
+  },
+  {
+    "id": "VLSI-LAB-2F",
+    "name": "VLSI Design Lab",
+    "type": "lab",
+    "floor": 2,
+    "wing": "C",
+    "position": {
+      "x": 50,
+      "y": 26
+    }
+  },
+  {
+    "id": "FAC-2F",
+    "name": "E&TC Faculty Room",
+    "type": "faculty_room",
+    "floor": 2,
+    "wing": "C",
+    "position": {
+      "x": 8,
+      "y": 10
+    }
+  },
+  {
+    "id": "WASH-2F",
+    "name": "Washroom 2nd Floor",
+    "type": "washroom",
+    "floor": 2,
+    "wing": "C",
+    "position": {
+      "x": 20,
+      "y": 18
+    }
+  },
+  {
+    "id": "STAIR-2F",
+    "name": "Staircase 2nd Floor",
+    "type": "staircase",
+    "floor": 2,
+    "wing": "C",
+    "position": {
+      "x": 10,
+      "y": 5
+    }
+  },
+  {
+    "id": "LIFT-2F",
+    "name": "Lift 2nd Floor",
+    "type": "lift",
+    "floor": 2,
+    "wing": "C",
+    "position": {
+      "x": 12,
+      "y": 5
+    }
+  },
+  {
+    "id": "C301",
+    "name": "Classroom 301",
+    "type": "classroom",
+    "floor": 3,
+    "wing": "C",
+    "position": {
+      "x": 15,
+      "y": 10
+    }
+  },
+  {
+    "id": "C302",
+    "name": "Classroom 302",
+    "type": "classroom",
+    "floor": 3,
+    "wing": "C",
+    "position": {
+      "x": 25,
+      "y": 10
+    }
+  },
+  {
+    "id": "C303",
+    "name": "Classroom 303",
+    "type": "classroom",
+    "floor": 3,
+    "wing": "C",
+    "position": {
+      "x": 35,
+      "y": 10
+    }
+  },
+  {
+    "id": "C304",
+    "name": "Classroom 304",
+    "type": "classroom",
+    "floor": 3,
+    "wing": "C",
+    "position": {
+      "x": 42.5,
+      "y": 18.2
+    }
+  },
+  {
+    "id": "C305",
+    "name": "Classroom 305",
+    "type": "classroom",
+    "floor": 3,
+    "wing": "C",
+    "position": {
+      "x": 42.5,
+      "y": 26
+    }
+  },
+  {
+    "id": "C306",
+    "name": "Classroom 306",
+    "type": "classroom",
+    "floor": 3,
+    "wing": "C",
+    "position": {
+      "x": 35,
+      "y": 26
+    }
+  },
+  {
+    "id": "MECH-LAB-3F",
+    "name": "Robotics & Automation Lab",
+    "type": "lab",
+    "floor": 3,
+    "wing": "C",
+    "position": {
+      "x": 50,
+      "y": 10
+    }
+  },
+  {
+    "id": "CIVIL-LAB-3F",
+    "name": "CAD / CAM Lab",
+    "type": "lab",
+    "floor": 3,
+    "wing": "C",
+    "position": {
+      "x": 50,
+      "y": 26
+    }
+  },
+  {
+    "id": "FAC-3F",
+    "name": "Mechanical Faculty Room",
+    "type": "faculty_room",
+    "floor": 3,
+    "wing": "C",
+    "position": {
+      "x": 8,
+      "y": 10
+    }
+  },
+  {
+    "id": "WASH-3F",
+    "name": "Washroom 3rd Floor",
+    "type": "washroom",
+    "floor": 3,
+    "wing": "C",
+    "position": {
+      "x": 20,
+      "y": 18
+    }
+  },
+  {
+    "id": "STAIR-3F",
+    "name": "Staircase 3rd Floor",
+    "type": "staircase",
+    "floor": 3,
+    "wing": "C",
+    "position": {
+      "x": 10,
+      "y": 5
+    }
+  },
+  {
+    "id": "LIFT-3F",
+    "name": "Lift 3rd Floor",
+    "type": "lift",
+    "floor": 3,
+    "wing": "C",
+    "position": {
+      "x": 12,
+      "y": 5
+    }
+  },
+  {
+    "id": "C501",
+    "name": "Classroom 501",
+    "type": "classroom",
+    "floor": 5,
+    "wing": "C",
+    "position": {
+      "x": 15,
+      "y": 10
+    }
+  },
+  {
+    "id": "C502",
+    "name": "Classroom 502",
+    "type": "classroom",
+    "floor": 5,
+    "wing": "C",
+    "position": {
+      "x": 25,
+      "y": 10
+    }
+  },
+  {
+    "id": "C503",
+    "name": "Classroom 503",
+    "type": "classroom",
+    "floor": 5,
+    "wing": "C",
+    "position": {
+      "x": 35,
+      "y": 10
+    }
+  },
+  {
+    "id": "C504",
+    "name": "Classroom 504",
+    "type": "classroom",
+    "floor": 5,
+    "wing": "C",
+    "position": {
+      "x": 42.5,
+      "y": 18.2
+    }
+  },
+  {
+    "id": "C505",
+    "name": "Classroom 505",
+    "type": "classroom",
+    "floor": 5,
+    "wing": "C",
+    "position": {
+      "x": 42.5,
+      "y": 26
+    }
+  },
+  {
+    "id": "C506",
+    "name": "Classroom 506",
+    "type": "classroom",
+    "floor": 5,
+    "wing": "C",
+    "position": {
+      "x": 35,
+      "y": 26
+    }
+  },
+  {
+    "id": "AIML-LAB-5F",
+    "name": "AI & ML Innovation Lab",
+    "type": "lab",
+    "floor": 5,
+    "wing": "C",
+    "position": {
+      "x": 50,
+      "y": 10
+    }
+  },
+  {
+    "id": "CLOUD-LAB-5F",
+    "name": "Cloud Computing Lab",
+    "type": "lab",
+    "floor": 5,
+    "wing": "C",
+    "position": {
+      "x": 50,
+      "y": 26
+    }
+  },
+  {
+    "id": "SEM-HALL-5F",
+    "name": "5th Floor Seminar Hall",
+    "type": "auditorium",
+    "floor": 5,
+    "wing": "B",
+    "position": {
+      "x": 65,
+      "y": 20
+    }
+  },
+  {
+    "id": "FAC-5F",
+    "name": "IT Faculty Room",
+    "type": "faculty_room",
+    "floor": 5,
+    "wing": "C",
+    "position": {
+      "x": 8,
+      "y": 10
+    }
+  },
+  {
+    "id": "WASH-5F",
+    "name": "Washroom 5th Floor",
+    "type": "washroom",
+    "floor": 5,
+    "wing": "C",
+    "position": {
+      "x": 20,
+      "y": 18
+    }
+  },
+  {
+    "id": "STAIR-5F",
+    "name": "Staircase 5th Floor",
+    "type": "staircase",
+    "floor": 5,
+    "wing": "C",
+    "position": {
+      "x": 10,
+      "y": 5
+    }
+  },
+  {
+    "id": "LIFT-5F",
+    "name": "Lift 5th Floor",
+    "type": "lift",
+    "floor": 5,
+    "wing": "C",
+    "position": {
+      "x": 12,
+      "y": 5
+    }
+  },
+  {
+    "id": "C601",
+    "name": "Classroom 601",
+    "type": "classroom",
+    "floor": 6,
+    "wing": "C",
+    "position": {
+      "x": 15,
+      "y": 10
+    }
+  },
+  {
+    "id": "C602",
+    "name": "Classroom 602",
+    "type": "classroom",
+    "floor": 6,
+    "wing": "C",
+    "position": {
+      "x": 25,
+      "y": 10
+    }
+  },
+  {
+    "id": "C603",
+    "name": "Classroom 603",
+    "type": "classroom",
+    "floor": 6,
+    "wing": "C",
+    "position": {
+      "x": 35,
+      "y": 10
+    }
+  },
+  {
+    "id": "C604",
+    "name": "Classroom 604",
+    "type": "classroom",
+    "floor": 6,
+    "wing": "C",
+    "position": {
+      "x": 42.5,
+      "y": 18.2
+    }
+  },
+  {
+    "id": "C605",
+    "name": "Classroom 605",
+    "type": "classroom",
+    "floor": 6,
+    "wing": "C",
+    "position": {
+      "x": 42.5,
+      "y": 26
+    }
+  },
+  {
+    "id": "C606",
+    "name": "Classroom 606",
+    "type": "classroom",
+    "floor": 6,
+    "wing": "C",
+    "position": {
+      "x": 35,
+      "y": 26
+    }
+  },
+  {
+    "id": "HPC-LAB-6F",
+    "name": "High Performance Computing Lab",
+    "type": "lab",
+    "floor": 6,
+    "wing": "C",
+    "position": {
+      "x": 50,
+      "y": 10
+    }
+  },
+  {
+    "id": "CYBER-LAB-6F",
+    "name": "Cyber Security Research Lab",
+    "type": "lab",
+    "floor": 6,
+    "wing": "C",
+    "position": {
+      "x": 50,
+      "y": 26
+    }
+  },
+  {
+    "id": "CONF-6F",
+    "name": "Executive Conference Room",
+    "type": "office",
+    "floor": 6,
+    "wing": "B",
+    "position": {
+      "x": 65,
+      "y": 20
+    }
+  },
+  {
+    "id": "FAC-6F",
+    "name": "Research Faculty Offices",
+    "type": "faculty_room",
+    "floor": 6,
+    "wing": "C",
+    "position": {
+      "x": 8,
+      "y": 10
+    }
+  },
+  {
+    "id": "WASH-6F",
+    "name": "Washroom 6th Floor",
+    "type": "washroom",
+    "floor": 6,
+    "wing": "C",
+    "position": {
+      "x": 20,
+      "y": 18
+    }
+  },
+  {
+    "id": "STAIR-6F",
+    "name": "Staircase 6th Floor",
+    "type": "staircase",
+    "floor": 6,
+    "wing": "C",
+    "position": {
+      "x": 10,
+      "y": 5
+    }
+  },
+  {
+    "id": "LIFT-6F",
+    "name": "Lift 6th Floor",
+    "type": "lift",
+    "floor": 6,
+    "wing": "C",
+    "position": {
+      "x": 12,
+      "y": 5
+    }
+  },
+  {
+    "id": "C401",
+    "name": "Classroom 401",
+    "type": "classroom",
+    "floor": 4,
+    "wing": "A",
+    "position": {
+      "x": 41.0,
+      "y": 51.0
+    },
+    "description": "Block-A, Floor 4",
+    "keywords": [
+      "401",
+      "classroom 401",
+      "room 401",
+      "c401",
+      "C401"
+    ]
+  },
+  {
+    "id": "401",
+    "name": "Classroom 401",
+    "type": "classroom",
+    "floor": 4,
+    "wing": "A",
+    "position": {
+      "x": 41.0,
+      "y": 51.0
+    },
+    "description": "Block-A, Floor 4",
+    "keywords": [
+      "401",
+      "classroom 401",
+      "room 401",
+      "c401",
+      "C401"
+    ]
+  },
+  {
+    "id": "C402",
+    "name": "Classroom 402",
+    "type": "classroom",
+    "floor": 4,
+    "wing": "A",
+    "position": {
+      "x": 40.0,
+      "y": 32.0
+    },
+    "description": "Block-A, Floor 4",
+    "keywords": [
+      "402",
+      "classroom 402",
+      "room 402",
+      "c402",
+      "C402"
+    ]
+  },
+  {
+    "id": "402",
+    "name": "Classroom 402",
+    "type": "classroom",
+    "floor": 4,
+    "wing": "A",
+    "position": {
+      "x": 40.0,
+      "y": 32.0
+    },
+    "description": "Block-A, Floor 4",
+    "keywords": [
+      "402",
+      "classroom 402",
+      "room 402",
+      "c402",
+      "C402"
+    ]
+  },
+  {
+    "id": "C403",
+    "name": "Classroom 403",
+    "type": "classroom",
+    "floor": 4,
+    "wing": "A",
+    "position": {
+      "x": 46.0,
+      "y": 42.0
+    },
+    "description": "Block-A, Floor 4",
+    "keywords": [
+      "403",
+      "classroom 403",
+      "room 403",
+      "c403",
+      "C403"
+    ]
+  },
+  {
+    "id": "403",
+    "name": "Classroom 403",
+    "type": "classroom",
+    "floor": 4,
+    "wing": "A",
+    "position": {
+      "x": 46.0,
+      "y": 42.0
+    },
+    "description": "Block-A, Floor 4",
+    "keywords": [
+      "403",
+      "classroom 403",
+      "room 403",
+      "c403",
+      "C403"
+    ]
+  },
+  {
+    "id": "C404",
+    "name": "Classroom 404",
+    "type": "classroom",
+    "floor": 4,
+    "wing": "C",
+    "position": {
+      "x": 93.0,
+      "y": 68.0
+    },
+    "description": "Block-C, Floor 4",
+    "keywords": [
+      "404",
+      "classroom 404",
+      "room 404",
+      "c404",
+      "C404"
+    ]
+  },
+  {
+    "id": "404",
+    "name": "Classroom 404",
+    "type": "classroom",
+    "floor": 4,
+    "wing": "C",
+    "position": {
+      "x": 93.0,
+      "y": 68.0
+    },
+    "description": "Block-C, Floor 4",
+    "keywords": [
+      "404",
+      "classroom 404",
+      "room 404",
+      "c404",
+      "C404"
+    ]
+  },
+  {
+    "id": "C405",
+    "name": "Classroom 405",
+    "type": "classroom",
+    "floor": 4,
+    "wing": "D",
+    "position": {
+      "x": 68.0,
+      "y": 69.0
+    },
+    "description": "Block-D, Floor 4",
+    "keywords": [
+      "405",
+      "classroom 405",
+      "room 405",
+      "c405",
+      "C405"
+    ]
+  },
+  {
+    "id": "405",
+    "name": "Classroom 405",
+    "type": "classroom",
+    "floor": 4,
+    "wing": "D",
+    "position": {
+      "x": 68.0,
+      "y": 69.0
+    },
+    "description": "Block-D, Floor 4",
+    "keywords": [
+      "405",
+      "classroom 405",
+      "room 405",
+      "c405",
+      "C405"
+    ]
+  },
+  {
+    "id": "C406",
+    "name": "Classroom 406",
+    "type": "classroom",
+    "floor": 4,
+    "wing": "D",
+    "position": {
+      "x": 60.0,
+      "y": 69.0
+    },
+    "description": "Block-D, Floor 4",
+    "keywords": [
+      "406",
+      "classroom 406",
+      "room 406",
+      "c406",
+      "C406"
+    ]
+  },
+  {
+    "id": "406",
+    "name": "Classroom 406",
+    "type": "classroom",
+    "floor": 4,
+    "wing": "D",
+    "position": {
+      "x": 60.0,
+      "y": 69.0
+    },
+    "description": "Block-D, Floor 4",
+    "keywords": [
+      "406",
+      "classroom 406",
+      "room 406",
+      "c406",
+      "C406"
+    ]
+  },
+  {
+    "id": "C407",
+    "name": "Classroom 407",
+    "type": "classroom",
+    "floor": 4,
+    "wing": "C",
+    "position": {
+      "x": 83.0,
+      "y": 49.0
+    },
+    "description": "Block-C, Floor 4",
+    "keywords": [
+      "407",
+      "classroom 407",
+      "room 407",
+      "c407",
+      "C407"
+    ]
+  },
+  {
+    "id": "407",
+    "name": "Classroom 407",
+    "type": "classroom",
+    "floor": 4,
+    "wing": "C",
+    "position": {
+      "x": 83.0,
+      "y": 49.0
+    },
+    "description": "Block-C, Floor 4",
+    "keywords": [
+      "407",
+      "classroom 407",
+      "room 407",
+      "c407",
+      "C407"
+    ]
+  },
+  {
+    "id": "CL-01",
+    "name": "Computer Lab 01",
+    "type": "lab",
+    "floor": 4,
+    "wing": "A",
+    "position": {
+      "x": 31.0,
+      "y": 46.0
+    },
+    "description": "Block-A, Floor 4",
+    "keywords": [
+      "cl-1",
+      "cl-01",
+      "cl 1",
+      "cl 01",
+      "lab 1",
+      "computer lab 1"
+    ]
+  },
+  {
+    "id": "CL-02",
+    "name": "Computer Lab 02",
+    "type": "lab",
+    "floor": 4,
+    "wing": "A",
+    "position": {
+      "x": 35.0,
+      "y": 41.0
+    },
+    "description": "Block-A, Floor 4",
+    "keywords": [
+      "cl-2",
+      "cl-02",
+      "cl 2",
+      "cl 02",
+      "lab 2",
+      "computer lab 2"
+    ]
+  },
+  {
+    "id": "CL-03",
+    "name": "Computer Lab 03",
+    "type": "lab",
+    "floor": 4,
+    "wing": "B",
+    "position": {
+      "x": 70.0,
+      "y": 20.0
+    },
+    "description": "Block-B, Floor 4",
+    "keywords": [
+      "cl-3",
+      "cl-03",
+      "cl 3",
+      "cl 03",
+      "lab 3",
+      "computer lab 3"
+    ]
+  },
+  {
+    "id": "CL-04",
+    "name": "Computer Lab 04",
+    "type": "lab",
+    "floor": 4,
+    "wing": "B",
+    "position": {
+      "x": 77.0,
+      "y": 24.0
+    },
+    "description": "Block-B, Floor 4",
+    "keywords": [
+      "cl-4",
+      "cl-04",
+      "cl 4",
+      "cl 04",
+      "lab 4",
+      "computer lab 4"
+    ]
+  },
+  {
+    "id": "CL-05",
+    "name": "Computer Lab 05",
+    "type": "lab",
+    "floor": 4,
+    "wing": "B",
+    "position": {
+      "x": 85.0,
+      "y": 30.0
+    },
+    "description": "Block-B, Floor 4",
+    "keywords": [
+      "cl-5",
+      "cl-05",
+      "cl 5",
+      "cl 05",
+      "lab 5",
+      "computer lab 5"
+    ]
+  },
+  {
+    "id": "CL-06",
+    "name": "Computer Lab 06",
+    "type": "lab",
+    "floor": 4,
+    "wing": "C",
+    "position": {
+      "x": 93.0,
+      "y": 42.0
+    },
+    "description": "Block-C, Floor 4",
+    "keywords": [
+      "cl-6",
+      "cl-06",
+      "cl 6",
+      "cl 06",
+      "lab 6",
+      "computer lab 6"
+    ]
+  },
+  {
+    "id": "CL-07",
+    "name": "Computer Lab 07",
+    "type": "lab",
+    "floor": 4,
+    "wing": "C",
+    "position": {
+      "x": 93.0,
+      "y": 51.0
+    },
+    "description": "Block-C, Floor 4",
+    "keywords": [
+      "cl-7",
+      "cl-07",
+      "cl 7",
+      "cl 07",
+      "lab 7",
+      "computer lab 7"
+    ]
+  },
+  {
+    "id": "CL-08",
+    "name": "Computer Lab 08",
+    "type": "lab",
+    "floor": 4,
+    "wing": "B",
+    "position": {
+      "x": 78.0,
+      "y": 38.0
+    },
+    "description": "Block-B, Floor 4",
+    "keywords": [
+      "cl-8",
+      "cl-08",
+      "cl 8",
+      "cl 08",
+      "lab 8",
+      "computer lab 8"
+    ]
+  },
+  {
+    "id": "CL-09",
+    "name": "Computer Lab 09",
+    "type": "lab",
+    "floor": 4,
+    "wing": "B",
+    "position": {
+      "x": 71.0,
+      "y": 33.0
+    },
+    "description": "Block-B, Floor 4",
+    "keywords": [
+      "cl-9",
+      "cl-09",
+      "cl 9",
+      "cl 09",
+      "lab 9",
+      "computer lab 9"
+    ]
+  },
+  {
+    "id": "CL-10",
+    "name": "Computer Lab 10",
+    "type": "lab",
+    "floor": 4,
+    "wing": "B",
+    "position": {
+      "x": 63.0,
+      "y": 29.0
+    },
+    "description": "Block-B, Floor 4",
+    "keywords": [
+      "cl-10",
+      "cl 10",
+      "lab 10",
+      "computer lab 10"
+    ]
+  },
+  {
+    "id": "CC1",
+    "name": "Computer Center 1",
+    "type": "lab",
+    "floor": 4,
+    "wing": "D",
+    "position": {
+      "x": 65.0,
+      "y": 81.0
+    },
+    "description": "Block-D, Floor 4",
+    "keywords": [
+      "cc1",
+      "cc-1",
+      "cc 1",
+      "computer center 1",
+      "computer centre 1"
+    ]
+  },
+  {
+    "id": "CC2",
+    "name": "Computer Center 2",
+    "type": "lab",
+    "floor": 4,
+    "wing": "D",
+    "position": {
+      "x": 56.0,
+      "y": 81.0
+    },
+    "description": "Block-D, Floor 4",
+    "keywords": [
+      "cc2",
+      "cc-2",
+      "cc 2",
+      "computer center 2",
+      "computer centre 2"
+    ]
+  },
+  {
+    "id": "D-1",
+    "name": "Drawing Hall D-1",
+    "type": "other",
+    "floor": 4,
+    "wing": "C",
+    "position": {
+      "x": 93.0,
+      "y": 61.0
+    },
+    "description": "Block-C, Floor 4",
+    "keywords": [
+      "d-1",
+      "d1",
+      "drawing hall 1"
+    ]
+  },
+  {
+    "id": "D-2",
+    "name": "Drawing Hall D-2",
+    "type": "other",
+    "floor": 4,
+    "wing": "D",
+    "position": {
+      "x": 75.0,
+      "y": 69.0
+    },
+    "description": "Block-D, Floor 4",
+    "keywords": [
+      "d-2",
+      "d2",
+      "drawing hall 2"
+    ]
+  },
+  {
+    "id": "HOD-CABIN",
+    "name": "HoD Cabin",
+    "type": "office",
+    "floor": 4,
+    "wing": "A",
+    "position": {
+      "x": 53.0,
+      "y": 32.0
+    },
+    "description": "Block-A, Floor 4",
+    "keywords": [
+      "hod cabin",
+      "hod office",
+      "head of department",
+      "cs hod"
+    ]
+  },
+  {
+    "id": "FAC-A1",
+    "name": "Faculty Room A1",
+    "type": "faculty_room",
+    "floor": 4,
+    "wing": "A",
+    "position": {
+      "x": 57.0,
+      "y": 23.5
+    },
+    "description": "Block-A, Floor 4",
+    "keywords": [
+      "faculty room a1",
+      "faculty a1"
+    ]
+  },
+  {
+    "id": "FAC-A2",
+    "name": "Faculty Room A2",
+    "type": "faculty_room",
+    "floor": 4,
+    "wing": "A",
+    "position": {
+      "x": 54.0,
+      "y": 26.5
+    },
+    "description": "Block-A, Floor 4",
+    "keywords": [
+      "faculty room a2",
+      "faculty a2"
+    ]
+  },
+  {
+    "id": "FAC-B-CORNER",
+    "name": "Faculty Room B-Corner",
+    "type": "faculty_room",
+    "floor": 4,
+    "wing": "B",
+    "position": {
+      "x": 92.0,
+      "y": 33.5
+    },
+    "description": "Block-B, Floor 4",
+    "keywords": [
+      "faculty room b",
+      "faculty b corner"
+    ]
+  },
+  {
+    "id": "FAC-B-INNER",
+    "name": "Faculty Room B-Inner",
+    "type": "faculty_room",
+    "floor": 4,
+    "wing": "B",
+    "position": {
+      "x": 84.0,
+      "y": 41.0
+    },
+    "description": "Block-B, Floor 4",
+    "keywords": [
+      "faculty room b inner",
+      "faculty b2"
+    ]
+  },
+  {
+    "id": "FAC-C1",
+    "name": "Faculty Room C1",
+    "type": "faculty_room",
+    "floor": 4,
+    "wing": "C",
+    "position": {
+      "x": 83.0,
+      "y": 62.0
+    },
+    "description": "Block-C, Floor 4",
+    "keywords": [
+      "faculty room c1",
+      "faculty c1"
+    ]
+  },
+  {
+    "id": "FAC-C2",
+    "name": "Faculty Room C2",
+    "type": "faculty_room",
+    "floor": 4,
+    "wing": "C",
+    "position": {
+      "x": 83.0,
+      "y": 69.0
+    },
+    "description": "Block-C, Floor 4",
+    "keywords": [
+      "faculty room c2",
+      "faculty c2"
+    ]
+  },
+  {
+    "id": "FAC-D1",
+    "name": "Faculty Room D1",
+    "type": "faculty_room",
+    "floor": 4,
+    "wing": "D",
+    "position": {
+      "x": 73.0,
+      "y": 81.0
+    },
+    "description": "Block-D, Floor 4",
+    "keywords": [
+      "faculty room d1",
+      "faculty d1"
+    ]
+  },
+  {
+    "id": "FAC-D2",
+    "name": "Faculty Room D2",
+    "type": "faculty_room",
+    "floor": 4,
+    "wing": "D",
+    "position": {
+      "x": 77.0,
+      "y": 81.0
+    },
+    "description": "Block-D, Floor 4",
+    "keywords": [
+      "faculty room d2",
+      "faculty d2"
+    ]
+  },
+  {
+    "id": "CS-COORD",
+    "name": "CS Coordinator Office",
+    "type": "office",
+    "floor": 4,
+    "wing": "E",
+    "position": {
+      "x": 38.0,
+      "y": 77.0
+    },
+    "description": "Block-E, Floor 4",
+    "keywords": [
+      "cs coordinator",
+      "coordinator"
+    ]
+  },
+  {
+    "id": "FAC-E",
+    "name": "Faculty Room Block-E",
+    "type": "faculty_room",
+    "floor": 4,
+    "wing": "E",
+    "position": {
+      "x": 36.0,
+      "y": 79.0
+    },
+    "description": "Block-E, Floor 4",
+    "keywords": [
+      "faculty room e"
+    ]
+  },
+  {
+    "id": "SEM-HALL-4F",
+    "name": "Seminar Hall",
+    "type": "auditorium",
+    "floor": 4,
+    "wing": "A",
+    "position": {
+      "x": 45.0,
+      "y": 20.0
+    },
+    "description": "Block-A, Floor 4",
+    "keywords": [
+      "seminar hall",
+      "seminar room"
+    ]
+  },
+  {
+    "id": "CONF-ROOM-4F",
+    "name": "Conference Room",
+    "type": "auditorium",
+    "floor": 4,
+    "wing": "E",
+    "position": {
+      "x": 25.0,
+      "y": 80.0
+    },
+    "description": "Block-E, Floor 4",
+    "keywords": [
+      "conference room",
+      "conference hall"
+    ]
+  },
+  {
+    "id": "GIRLS-COMMON-4F",
+    "name": "Girl's Common Room",
+    "type": "other",
+    "floor": 4,
+    "wing": "E",
+    "position": {
+      "x": 22.0,
+      "y": 69.0
+    },
+    "description": "Block-E, Floor 4",
+    "keywords": [
+      "girls common room",
+      "gcr"
+    ]
+  },
+  {
+    "id": "PANTRY-4F",
+    "name": "Pantry",
+    "type": "cafeteria",
+    "floor": 4,
+    "wing": "E",
+    "position": {
+      "x": 26.0,
+      "y": 62.0
+    },
+    "description": "Block-E, Floor 4",
+    "keywords": [
+      "pantry",
+      "kitchen"
+    ]
+  },
+  {
+    "id": "SERVER-ROOM-4F",
+    "name": "Server Room",
+    "type": "other",
+    "floor": 4,
+    "wing": "B",
+    "position": {
+      "x": 64.0,
+      "y": 18.0
+    },
+    "description": "Block-B, Floor 4",
+    "keywords": [
+      "server room",
+      "main server room"
+    ]
+  },
+  {
+    "id": "STORE-ROOM-4F",
+    "name": "Store Room",
+    "type": "other",
+    "floor": 4,
+    "wing": "B",
+    "position": {
+      "x": 61.0,
+      "y": 15.0
+    },
+    "description": "Block-B, Floor 4",
+    "keywords": [
+      "store room",
+      "storage",
+      "store"
+    ]
+  },
+  {
+    "id": "DRINK-WATER-A",
+    "name": "Drinking Water Area (Block-A)",
+    "type": "other",
+    "floor": 4,
+    "wing": "A",
+    "position": {
+      "x": 48.0,
+      "y": 12.8
+    },
+    "description": "Block-A, Floor 4",
+    "keywords": [
+      "drinking water",
+      "water cooler",
+      "water block a"
+    ]
+  },
+  {
+    "id": "WASH-GIRLS-A",
+    "name": "Girls Washroom (Block-A)",
+    "type": "washroom",
+    "floor": 4,
+    "wing": "A",
+    "position": {
+      "x": 50.0,
+      "y": 10.5
+    },
+    "description": "Block-A, Floor 4",
+    "keywords": [
+      "girls washroom",
+      "ladies washroom"
+    ]
+  },
+  {
+    "id": "WASH-BOYS-A",
+    "name": "Boys Washroom (Block-A)",
+    "type": "washroom",
+    "floor": 4,
+    "wing": "A",
+    "position": {
+      "x": 53.0,
+      "y": 7.5
+    },
+    "description": "Block-A, Floor 4",
+    "keywords": [
+      "boys washroom",
+      "gents washroom"
+    ]
+  },
+  {
+    "id": "DRINK-WATER-D",
+    "name": "Drinking Water Area (Block-D)",
+    "type": "other",
+    "floor": 4,
+    "wing": "D",
+    "position": {
+      "x": 86.0,
+      "y": 81.0
+    },
+    "description": "Block-D, Floor 4",
+    "keywords": [
+      "drinking water",
+      "water cooler",
+      "water block d"
+    ]
+  },
+  {
+    "id": "WASH-GIRLS-D",
+    "name": "Girls Washroom (Block-D)",
+    "type": "washroom",
+    "floor": 4,
+    "wing": "D",
+    "position": {
+      "x": 91.0,
+      "y": 81.0
+    },
+    "description": "Block-D, Floor 4",
+    "keywords": [
+      "girls washroom block d"
+    ]
+  },
+  {
+    "id": "WASH-BOYS-D",
+    "name": "Boys Washroom (Block-D)",
+    "type": "washroom",
+    "floor": 4,
+    "wing": "D",
+    "position": {
+      "x": 94.0,
+      "y": 81.0
+    },
+    "description": "Block-D, Floor 4",
+    "keywords": [
+      "boys washroom block d"
+    ]
+  },
+  {
+    "id": "RECYCLE-BIN-C",
+    "name": "Recycle Bin Area",
+    "type": "other",
+    "floor": 4,
+    "wing": "C",
+    "position": {
+      "x": 92.0,
+      "y": 74.5
+    },
+    "description": "Block-C, Floor 4",
+    "keywords": [
+      "recycle bin",
+      "trash"
+    ]
+  },
+  {
+    "id": "EXIT-STAIR-A",
+    "name": "Exit & Staircase (Block-A)",
+    "type": "staircase",
+    "floor": 4,
+    "wing": "A",
+    "position": {
+      "x": 49.0,
+      "y": 36.0
+    },
+    "description": "Block-A, Floor 4",
+    "keywords": [
+      "exit",
+      "staircase a",
+      "stairs a"
+    ]
+  },
+  {
+    "id": "EXIT-STAIR-C",
+    "name": "Exit & Staircase (Block-C)",
+    "type": "staircase",
+    "floor": 4,
+    "wing": "C",
+    "position": {
+      "x": 83.0,
+      "y": 56.5
+    },
+    "description": "Block-C, Floor 4",
+    "keywords": [
+      "exit c",
+      "staircase c",
+      "stairs c"
+    ]
+  },
+  {
+    "id": "EXIT-STAIR-D",
+    "name": "Exit & Staircase (Block-D)",
+    "type": "staircase",
+    "floor": 4,
+    "wing": "D",
+    "position": {
+      "x": 53.0,
+      "y": 70.0
+    },
+    "description": "Block-D, Floor 4",
+    "keywords": [
+      "exit d",
+      "staircase d",
+      "stairs d"
+    ]
+  },
+  {
+    "id": "COURTYARD-4F",
+    "name": "Central Open Courtyard",
+    "type": "other",
+    "floor": 4,
+    "wing": "A",
+    "position": {
+      "x": 60.0,
+      "y": 48.0
+    },
+    "description": "Block-A, Floor 4",
+    "keywords": [
+      "open area",
+      "courtyard",
+      "open sky"
+    ]
+  }
 ]

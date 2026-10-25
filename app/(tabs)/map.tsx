@@ -30,7 +30,7 @@ import { searchLocations, getLocationTypeLabel, formatLocationSubtitle } from '@
 import { colors, radius, spacing, typography } from '@/src/theme';
 import type { Location, LocationType } from '@/src/types';
 
-const SIT_4TH_FLOOR_IMAGE = require('@/assets/images/sit_fourth_floor.jpg');
+const SIT_4TH_FLOOR_IMAGE = require('@/assets/images/sit_fourth_floor_new.png');
 
 const MAP_WIDTH = 758;
 const MAP_HEIGHT = 707;

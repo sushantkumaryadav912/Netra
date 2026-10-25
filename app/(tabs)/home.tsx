@@ -73,7 +73,7 @@ const QUICK_CATEGORIES = [
   },
 ];
 
-const POPULAR_IDS = ['C404', 'CSE-LAB-3', 'LIB-4F', 'STAIR-C-1'];
+const POPULAR_IDS = ['401', 'CL-01', 'CL-03', 'SEM-HALL-4F', 'CC1'];
 
 export default function HomeScreen() {
   const user = useAuthStore((s) => s.user);
