@@ -173,7 +173,7 @@ export default function HomeScreen() {
 
   const handleSelectLocation = (location: Location) => {
     setSearchQuery('');
-    router.push({ pathname: '/(tabs)/navigate', params: { destinationId: location.id } });
+    router.navigate({ pathname: '/(tabs)/navigate', params: { destinationId: location.id } });
   };
 
   return (
@@ -183,7 +183,12 @@ export default function HomeScreen() {
         
         {/* Top Header Bar */}
         <View style={styles.header}>
-          <Pressable onPress={() => router.push('/(tabs)/profile')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <Pressable
+            onPress={() => router.navigate('/(tabs)/profile')}
+            style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12 }, pressed && { opacity: 0.85 }]}
+            accessibilityRole="button"
+            accessibilityLabel="Open Profile"
+          >
             <RNImage
               source={require('@/assets/images/Netra_Logo.png')}
               style={{ width: 44, height: 44, borderRadius: 22 }}
@@ -202,14 +207,16 @@ export default function HomeScreen() {
           <View style={styles.headerActions}>
             <Pressable
               style={({ pressed }) => [styles.scanHeaderBtn, pressed && { opacity: 0.8 }]}
-              onPress={() => router.push('/(tabs)/navigate')}
+              onPress={() => router.navigate('/(tabs)/navigate')}
+              accessibilityRole="button"
+              accessibilityLabel="Open Navigation Scanner"
             >
               <ScanLine color={colors.primary[600]} size={20} />
             </Pressable>
 
             <Pressable
               style={({ pressed }) => [styles.avatar, pressed && { opacity: 0.8 }]}
-              onPress={() => router.push('/(tabs)/profile')}
+              onPress={() => router.navigate('/(tabs)/profile')}
               accessibilityRole="button"
               accessibilityLabel="Open Profile"
             >
@@ -359,7 +366,7 @@ export default function HomeScreen() {
         {/* Hero Navigation Banner Card */}
         <Pressable
           style={({ pressed }) => [styles.heroNavCard, pressed && { opacity: 0.94 }]}
-          onPress={() => router.push('/(tabs)/navigate')}
+          onPress={() => router.navigate('/(tabs)/navigate')}
         >
           <View style={styles.heroGlowCircle} />
           <View style={styles.heroNavTop}>
@@ -443,7 +450,7 @@ export default function HomeScreen() {
               <Text style={styles.sectionTitle}>Quick Access</Text>
               <Text style={styles.sectionSubtitle}>Browse SIT campus facilities</Text>
             </View>
-            <Pressable onPress={() => router.push('/(tabs)/map')} style={styles.viewAllBtn}>
+            <Pressable onPress={() => router.navigate('/(tabs)/map')} style={styles.viewAllBtn}>
               <Text style={styles.viewAllText}>View Map</Text>
               <ChevronRight color={colors.primary[600]} size={16} />
             </Pressable>
@@ -461,7 +468,7 @@ export default function HomeScreen() {
                     { borderColor: item.borderColor },
                     pressed && styles.quickCardPressed,
                   ]}
-                  onPress={() => router.push({ pathname: '/(tabs)/map', params: { filter: item.id } })}
+                  onPress={() => router.navigate({ pathname: '/(tabs)/map', params: { filter: item.id } })}
                 >
                   <View style={styles.quickCardTop}>
                     <View style={[styles.quickIconContainer, { backgroundColor: item.bgColor }]}>
@@ -490,7 +497,7 @@ export default function HomeScreen() {
               <Text style={styles.sectionTitle}>Recent History</Text>
               <Text style={styles.sectionSubtitle}>Your past navigation routes</Text>
             </View>
-            <Pressable onPress={() => router.push('/(tabs)/history')} style={styles.viewAllBtn}>
+            <Pressable onPress={() => router.navigate('/(tabs)/history')} style={styles.viewAllBtn}>
               <Text style={styles.viewAllText}>Full History</Text>
               <ChevronRight color={colors.primary[600]} size={16} />
             </Pressable>
@@ -506,7 +513,7 @@ export default function HomeScreen() {
                 key={entry.id}
                 style={styles.recentItem}
                 onPress={() =>
-                  router.push({ pathname: '/(tabs)/navigate', params: { destinationId: entry.destinationId } })
+                  router.navigate({ pathname: '/(tabs)/navigate', params: { destinationId: entry.destinationId } })
                 }
               >
                 <View style={styles.recentIcon}>

@@ -14,6 +14,7 @@ import {
   MessageSquare,
   Lock,
   ChevronRight,
+  ChevronLeft,
   Bell,
   BarChart3,
   Bug,
@@ -164,6 +165,26 @@ export default function ProfileScreen() {
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       <StatusBar style="dark" animated />
+      {/* Top Navigation Bar with Back Button */}
+      <View style={styles.navHeader}>
+        <Pressable
+          onPress={() => {
+            if (router.canGoBack()) {
+              router.back();
+            } else {
+              router.navigate('/(tabs)/home');
+            }
+          }}
+          style={({ pressed }) => [styles.backBtn, pressed && { opacity: 0.7 }]}
+          accessibilityRole="button"
+          accessibilityLabel="Back to Home"
+        >
+          <ChevronLeft color={colors.neutral[800]} size={24} />
+        </Pressable>
+        <Text style={styles.navTitle}>Student Profile</Text>
+        <View style={{ width: 40 }} />
+      </View>
+
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 110 }}>
         {/* Enhanced Profile Hero Card */}
         <View style={styles.profileHeader}>
@@ -978,6 +999,31 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  navHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing[16],
+    paddingVertical: spacing[12],
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  backBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  navTitle: {
+    ...typography.title,
+    color: colors.textPrimary,
+    fontWeight: '700',
   },
   profileHeader: {
     alignItems: 'center',

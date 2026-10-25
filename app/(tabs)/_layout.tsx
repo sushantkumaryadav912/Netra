@@ -1,6 +1,6 @@
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Home, Map, Navigation, History } from 'lucide-react-native';
+import { Home, Map, Navigation, History, User } from 'lucide-react-native';
 import { colors } from '@/src/theme';
 
 export default function TabLayout() {
@@ -57,7 +57,8 @@ export default function TabLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          href: null,
+          title: 'Profile',
+          tabBarIcon: ({ color, size }) => <User color={color} size={size} />,
         }}
       />
     </Tabs>

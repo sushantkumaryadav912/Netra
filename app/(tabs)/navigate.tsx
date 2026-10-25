@@ -1097,10 +1097,10 @@ function ImmersiveNavigation({
 
         {/* Bottom Solid Navy Footer Bar Matching Reference Photo */}
         <View style={[styles.immersiveNavyFooter, { paddingBottom: Math.max(insets.bottom, 16) }]}>
-          <Pressable onPress={() => { onClose(); router.push('/(tabs)/home'); }} style={styles.footerIconBtn}>
+          <Pressable onPress={() => { onClose(); router.navigate('/(tabs)/home'); }} style={styles.footerIconBtn}>
             <Home color="#FFFFFF" size={26} />
           </Pressable>
-          <Pressable onPress={() => { onClose(); router.push('/(tabs)/profile'); }} style={styles.footerIconBtn}>
+          <Pressable onPress={() => { onClose(); router.navigate('/(tabs)/profile'); }} style={styles.footerIconBtn}>
             <User color="#FFFFFF" size={26} />
           </Pressable>
           <Pressable onPress={onRecenter} style={styles.footerIconBtn}>
